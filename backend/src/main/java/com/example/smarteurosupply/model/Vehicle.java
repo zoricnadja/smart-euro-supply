@@ -16,6 +16,6 @@ public class Vehicle {
     String licensePlate;
     float weightLimit;
     List<String> images;
-    float longitude;
-    float latitude;
+    VehicleModel model;
+    VehicleLocation location;
 }
