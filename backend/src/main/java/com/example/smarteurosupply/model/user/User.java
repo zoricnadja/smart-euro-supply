@@ -1,4 +1,4 @@
-package com.example.smarteurosupply.model.users;
+package com.example.smarteurosupply.model.user;
 
 import com.example.smarteurosupply.model.BaseEntity;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -60,6 +60,14 @@ public class User extends BaseEntity implements UserDetails {
         Timestamp now = new Timestamp(new Date().getTime());
         this.setLastPasswordResetDate(now);
         this.password = password;
+    }
+
+    public boolean isInactive(){
+        return this.status.equals(UserStatus.INACTIVE);
+    }
+
+    public boolean isSuspended(){
+        return this.status.equals(UserStatus.SUSPENDED);
     }
 
     @Override

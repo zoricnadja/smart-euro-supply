@@ -1,7 +1,7 @@
 package com.example.smarteurosupply.repository;
 
-import com.example.smarteurosupply.model.users.User;
-import com.example.smarteurosupply.model.users.UserRole;
+import com.example.smarteurosupply.model.user.User;
+import com.example.smarteurosupply.model.user.UserRole;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

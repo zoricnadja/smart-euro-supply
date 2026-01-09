@@ -1,4 +1,4 @@
-package com.example.smarteurosupply.model.users;
+package com.example.smarteurosupply.model.user;
 
 public enum UserStatus {
     ACTIVE,

@@ -13,6 +13,6 @@ import org.hibernate.annotations.SQLRestriction;
 public abstract class BaseEntity {
 
     @Column(name = "is_deleted", nullable = false)
-    protected boolean isDeleted = false;
+    private boolean isDeleted = false;
 }
 
