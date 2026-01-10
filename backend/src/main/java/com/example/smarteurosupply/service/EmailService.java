@@ -16,8 +16,6 @@ public class EmailService {
 
     @Value("${spring.mail.username}")
     private String fromEmail;
-    @Value("${app.base-url}")
-    private String appBaseUrl;
 
     @Autowired
     public EmailService(JavaMailSender mailSender) {
@@ -53,7 +51,7 @@ public class EmailService {
         return String.format("""
         <html>
             <body>
-                <h2>Welcome to EuroSUpplyChain!</h2>
+                <h2>Welcome to EuroSupplyChain!</h2>
                 <p>Please click the link below to activate your account:</p>
                 <a href="%s">Activate Account</a>
             </body>

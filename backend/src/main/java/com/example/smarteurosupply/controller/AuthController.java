@@ -11,6 +11,7 @@ import com.example.smarteurosupply.model.user.UserStatus;
 import com.example.smarteurosupply.service.EmailService;
 import com.example.smarteurosupply.service.UserService;
 import com.example.smarteurosupply.util.TokenUtils;
+import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.jspecify.annotations.NonNull;
@@ -18,23 +19,21 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.objenesis.instantiator.sun.MagicInstantiator;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.IOException;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -89,9 +88,10 @@ public class AuthController {
         return user;
     }
 
-    @PostMapping(value = "/register", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<UserResponse> register(@Valid @RequestBody RegisterRequest request,
-                                                 @RequestHeader(value = "X-Base-URL", defaultValue = "http://localhost:8080") String baseUrl) {
+    @PostMapping(value = "/register", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<UserResponse> register(@Valid @RequestPart("data") RegisterRequest request,
+                                                 @RequestPart("image") MultipartFile image,
+                                                 @RequestHeader(value = "X-Base-URL", defaultValue = "http://localhost:8080") String baseUrl) throws IOException {
         Optional<User> existUser = this.userService.findByEmail(request.getEmail());
         if (existUser.isPresent()) {
             User user = existUser.get();
@@ -100,14 +100,15 @@ public class AuthController {
             else
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already exists");
         }
-        String token = UUID.randomUUID().toString();
 
-        User user = userMapper.toUser(request);
-        user.setRole(UserRole.BUYER);
-        user.setStatus(UserStatus.INACTIVE);
-        user.setActivationToken(token);
-        user = userService.insert(user);
-        emailService.sendActivationEmail(user.getEmail(), token, baseUrl);
+        User user = this.userService.registerUser(userMapper.toUser(request), image);
+        try{
+            emailService.sendActivationEmail(user.getEmail(), user.getActivationToken(), baseUrl);
+        } catch (Exception e) {
+            logger.error("Something went wrong while trying to send activation email.");
+            logger.error(e.getMessage());
+            //todo notify admin?
+        }
         return new ResponseEntity<>(userMapper.toDto(user), HttpStatus.CREATED);
     }
 

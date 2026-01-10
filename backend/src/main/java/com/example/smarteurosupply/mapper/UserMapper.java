@@ -21,5 +21,4 @@ public class UserMapper {
     public User toUser(RegisterRequest dto){
         return modelMapper.map(dto, User.class);
     }
-
 }

@@ -3,15 +3,17 @@ services:
     build: backend
     container_name: backend-smarteurosupply
     environment:
-      - SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
-      - SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
-      - SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
-      - MAIL_HOST=${MAIL_HOST}
-      - MAIL_PORT=${MAIL_PORT}
-      - MAIL_USERNAME=${MAIL_USERNAME}
-      - MAIL_PASSWORD=${MAIL_PASSWORD}
+      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
+      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
+      MAIL_HOST: ${MAIL_HOST}
+      MAIL_PORT: ${MAIL_PORT}
+      MAIL_USERNAME: ${MAIL_USERNAME}
+      MAIL_PASSWORD: ${MAIL_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
     volumes:
       - ./backend:/app
+      - ./backend/uploads/profile_images:/app/uploads/profile_images
       - maven-repo:/root/.m2
     ports:
       - "8080:8080"

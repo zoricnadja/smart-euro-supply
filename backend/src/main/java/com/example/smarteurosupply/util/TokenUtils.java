@@ -1,30 +1,34 @@
 package com.example.smarteurosupply.util;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import com.example.smarteurosupply.model.user.User;
+import lombok.Getter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
 import io.jsonwebtoken.SignatureAlgorithm;
 import jakarta.servlet.http.HttpServletRequest;
 
 @Component
 public class TokenUtils {
 
-    @Value("smart-euro-supply")
-    private String APP_NAME;
+    @Value("${spring.jwt.app-name}")
+    private String appName;
 
-    @Value("somesecret")
-    public String SECRET;
+    @Value("${spring.jwt.secret}")
+    private String secret;
 
-    @Value("1800000")
-    private int EXPIRES_IN;
+    @Getter
+    @Value("${spring.jwt.expires-in}")
+    private int expiresIn;
 
-    @Value("Authorization")
-    private String AUTH_HEADER;
+    @Value("${spring.jwt.auth-header}")
+    private String authHeader;
 
     private static final String AUDIENCE_WEB = "web";
 
@@ -32,17 +36,18 @@ public class TokenUtils {
 
     public String generateToken(User user) {
         return Jwts.builder()
-                .setIssuer(APP_NAME)
+                .setIssuer(appName)
                 .setSubject(user.getUsername())
                 .setAudience(AUDIENCE_WEB)
                 .setIssuedAt(new Date())
                 .claim("role", user.getRole().name())
                 .setExpiration(generateExpirationDate())
-                .signWith(SIGNATURE_ALGORITHM, SECRET).compact();
+                .signWith(Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8)), SIGNATURE_ALGORITHM)
+                .compact();
     }
 
     private Date generateExpirationDate() {
-        return new Date(new Date().getTime() + EXPIRES_IN);
+        return new Date(new Date().getTime() + expiresIn);
     }
 
     public String getToken(HttpServletRequest request) {
@@ -118,8 +123,9 @@ public class TokenUtils {
     private Claims getAllClaimsFromToken(String token) {
         Claims claims;
         try {
-            claims = Jwts.parser()
-                    .setSigningKey(SECRET)
+            claims = Jwts.parserBuilder()
+                    .setSigningKey(Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8)))
+                    .build()
                     .parseClaimsJws(token)
                     .getBody();
         } catch (ExpiredJwtException ex) {
@@ -146,11 +152,7 @@ public class TokenUtils {
         return (lastPasswordReset != null && created.before(lastPasswordReset));
     }
 
-    public int getExpiresIn() {
-        return EXPIRES_IN;
-    }
-
     public String getAuthHeaderFromHeader(HttpServletRequest request) {
-        return request.getHeader(AUTH_HEADER);
+        return request.getHeader(authHeader);
     }
 }

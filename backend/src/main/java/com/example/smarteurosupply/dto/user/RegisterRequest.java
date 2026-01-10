@@ -1,6 +1,5 @@
 package com.example.smarteurosupply.dto.user;
 
-import jakarta.annotation.Nullable;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -18,6 +17,4 @@ public class RegisterRequest {
     private String password;
     @NotBlank(message = "Username is required")
     private String username;
-    @Nullable
-    private String photo;
 }
