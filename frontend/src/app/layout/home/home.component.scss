@@ -2,7 +2,10 @@
     background: #2c3e50;
     color: #fff;
     padding: 20px;
-    text-align: center;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
 }
 
 nav {
@@ -35,6 +38,9 @@ nav button:hover {
     box-shadow: 0 2px 8px rgba(0,0,0,0.1);
 }
 
+.header h1 {
+    margin-left: 45%;
+}
 .hero h2 {
     font-size: 1.8rem;
     margin-bottom: 10px;
@@ -56,3 +62,15 @@ nav button:hover {
   object-fit: cover;
 }
 
+.logout-button {
+    padding: 15px 25px;
+    background: #5f707b;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 5px;
+    transition: background 0.3s ease;
+    border: none;
+    &:hover {
+      background: #718dae;
+    }
+  }

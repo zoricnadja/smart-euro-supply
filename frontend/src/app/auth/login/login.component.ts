@@ -38,8 +38,10 @@ export class LoginComponent {
     this.authService.login(this.user).subscribe({
       next: () => {
         console.log('Token:', localStorage.getItem('jwt'));
-        this.userService.getMyInfo().subscribe();
-        this.router.navigate(["/"]);
+        this.userService.getMyInfo().subscribe(_ => {
+          this.router.navigate(['']);
+        }
+        );
       },
       error:(error) => {
           this.snackBar.open(error.error.message, "Close", { duration: 3000 });

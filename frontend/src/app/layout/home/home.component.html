@@ -1,9 +1,9 @@
 <div class="header">
   <h1>Laptop Webshop</h1>
+  <button class="logout-button" (click)="logout()" *ngIf="currentUser">Logout</button>
 </div>
 
 <section class="hero">
-  <!-- NOT logged in -->
   <div *ngIf="!currentUser">
     <h2>Welcome to the Best Laptop Deals!</h2>
     <p>Find your perfect laptop at unbeatable prices.</p>
@@ -13,7 +13,6 @@
     </nav>
   </div>
 
-  <!-- Logged in -->
   <div *ngIf="currentUser" class="logged-in">
     <h2>Hi, {{ currentUser.username }}!</h2>
 

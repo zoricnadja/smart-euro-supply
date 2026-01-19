@@ -36,9 +36,7 @@ export class AuthService {
     return this.httpClient.post<UserTokenState>(this.baseUrl + "/auth/login", user).pipe(
       map((response) => {
       this.token = response;
-      console.log('Received token:', this.token);
       localStorage.setItem("jwt", response.accessToken);
-      console.log('Stored token:', localStorage.getItem('jwt'));
       })
     );
   }
@@ -48,8 +46,9 @@ export class AuthService {
     localStorage.removeItem("currentUser");
     localStorage.removeItem("jwt");
     this.token = null;
-    this.router.navigate(['/']);
-    this.snackBar.open("Successful logout", "Close", { duration: 3000 });
+    this.router.navigateByUrl('/', { skipLocationChange: false }).then(() => {
+      window.location.reload();
+    });
   }
 
   isLoggedIn(): boolean {
