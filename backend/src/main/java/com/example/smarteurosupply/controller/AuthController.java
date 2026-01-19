@@ -12,6 +12,7 @@ import com.example.smarteurosupply.service.UserService;
 import com.example.smarteurosupply.util.TokenUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
@@ -66,6 +67,7 @@ public class AuthController {
             @RequestHeader(value = "X-Base-URL", defaultValue = "http://localhost:8080") String baseUrl) throws IOException {
 
         validateEmailNotExists(request.getEmail());
+        validateUsernameNotExists(request.getUsername());
 
         User user = userService.registerUser(userMapper.toUser(request), image);
         sendActivationEmail(user, baseUrl);
@@ -126,6 +128,12 @@ public class AuthController {
         }
     }
 
+    private void validateUsernameNotExists(@NotBlank(message = "Username is required") String username) {
+        Optional<User> existingUser = userService.findByUsername(username);
+        if (existingUser.isPresent())
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Username already exists");
+    }
+
     private void sendActivationEmail(User user, String baseUrl) {
         try {
             emailService.sendActivationEmail(user.getEmail(), user.getActivationToken(), baseUrl);
@@ -156,20 +164,15 @@ public class AuthController {
     }
 
     private ResponseEntity<Void> buildLoginRedirectResponse() {
-        return ResponseEntity.status(HttpStatus.SEE_OTHER) 
+        return ResponseEntity.status(HttpStatus.SEE_OTHER)
                 .location(URI.create("http://localhost:4200/login"))
                 .build();
     }
 
-
-    private ResponseEntity<String> buildErrorHtmlResponse(String errorMessage) {
-        return buildActivationHtmlResponse("Activation Error", errorMessage);
-    }
-
-    private ResponseEntity<String> buildActivationHtmlResponse(String title, String message) {
+    private ResponseEntity<String> buildErrorHtmlResponse(String message) {
         return ResponseEntity.ok()
                 .contentType(MediaType.TEXT_HTML)
-                .body(HtmlTemplates.ACTIVATION_PAGE.formatted(title, title, message));
+                .body(HtmlTemplates.ACTIVATION_PAGE.formatted("Activation Error", "Activation Error", message));
     }
 
     private static class HtmlTemplates {
