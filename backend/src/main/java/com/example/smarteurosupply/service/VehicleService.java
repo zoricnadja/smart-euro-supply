@@ -1,0 +1,54 @@
+package com.example.smarteurosupply.service;
+import com.example.smarteurosupply.dto.vehicle.CreateVehicleDTO;
+import com.example.smarteurosupply.dto.vehicle.CreatedVehicleDTO;
+import com.example.smarteurosupply.dto.vehicle.UpdateVehicleDTO;
+import com.example.smarteurosupply.dto.vehicle.UpdatedVehicleDTO;
+import com.example.smarteurosupply.model.Vehicle;
+import com.example.smarteurosupply.model.VehicleLocation;
+import com.example.smarteurosupply.model.VehicleModel;
+import com.example.smarteurosupply.repository.VehicleLocationRepository;
+import com.example.smarteurosupply.repository.VehicleModelRepository;
+import com.example.smarteurosupply.repository.VehicleRepository;
+import org.modelmapper.ModelMapper;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+@Service
+public class VehicleService {
+
+    private final VehicleRepository vehicleRepository;
+    private final VehicleModelRepository vehicleModelRepository;
+    private final VehicleLocationRepository vehicleLocationRepository;
+    private final ModelMapper modelMapper;
+
+    @Autowired
+    public VehicleService(VehicleRepository vehicleRepository, VehicleModelRepository vehicleModelRepository, VehicleLocationRepository vehicleLocationRepository, ModelMapper modelMapper) {
+        this.vehicleRepository = vehicleRepository;
+        this.vehicleModelRepository = vehicleModelRepository;
+        this.vehicleLocationRepository = vehicleLocationRepository;
+        this.modelMapper = modelMapper;
+    }
+
+    public CreatedVehicleDTO createVehicle(CreateVehicleDTO createVehicleDTO) {
+        Vehicle vehicle = modelMapper.map(createVehicleDTO, Vehicle.class);
+
+        VehicleModel vehicleModel = vehicleModelRepository.findById(createVehicleDTO.getModelId())
+                .orElseThrow(() -> new IllegalArgumentException("Invalid model ID"));
+        vehicle.setModel(vehicleModel);
+
+        //TODO check image upload
+        vehicle.setImages(createVehicleDTO.getImages());
+
+        VehicleLocation location = new VehicleLocation();
+        location = vehicleLocationRepository.save(location);
+        vehicle.setLocation(location);
+
+        vehicle = vehicleRepository.save(vehicle);
+
+        CreatedVehicleDTO createdVehicleDTO = modelMapper.map(vehicle, CreatedVehicleDTO.class);
+        createdVehicleDTO.setModelId(vehicleModel.getId());
+        createdVehicleDTO.setLocationId(location.getId());
+
+        return createdVehicleDTO;
+    }
+}
