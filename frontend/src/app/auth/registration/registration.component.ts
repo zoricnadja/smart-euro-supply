@@ -9,7 +9,7 @@ import { RegistrationRequest } from '../../models/user.model';
   selector: 'app-registration.component',
   standalone: false,
   templateUrl: './registration.component.html',
-  styleUrl: './registration.component.scss',
+  styleUrl: '../auth.scss',
 })
 export class RegistrationComponent {
   isProviderChecked = false;
@@ -92,7 +92,7 @@ export function initializeForm():FormGroup{
       password: new FormControl('', [Validators.required, Validators.minLength(8)]),
       confirmPassword: new FormControl('', [Validators.required]),
       username: new FormControl('', Validators.required),
-      image: new FormControl(null),
+      image: new FormControl('', Validators.required),
     },
     {validators: passwordMatchValidator});
 }

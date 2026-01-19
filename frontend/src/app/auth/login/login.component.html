@@ -1,31 +1,46 @@
-<div >
-  <div class="modal-header">
-    <h2>LOGIN</h2>
-  </div>
-  <div class="modal-content">
-    <ng-content>
-      <form [formGroup]="loginForm" class="loginForm" (ngSubmit)="onSubmit()">
-        <mat-form-field  class="full-width">
-          <mat-label>Username</mat-label>
-          <input matInput type="text" formControlName="username" placeholder="Input username">
-          <mat-error *ngIf="loginForm.get('username')?.hasError('required')">
-            Username is required
-          </mat-error>
-        </mat-form-field>
-        <mat-form-field class="full-width">
-          <mat-label>Password</mat-label>
-          <input matInput type="password" formControlName="password" placeholder="Input password">
-          <mat-error *ngIf="loginForm.get('password')?.hasError('required')">
-            Password is required
-          </mat-error>
-        </mat-form-field>
-        <button mat-stroked-button color="primary" class="login-button" type="submit" 
-          [disabled]="!loginForm.valid"> LOGIN </button>
-        <div class="register-prompt">
-          Not a member? 
-          <a routerLink="/register" tabindex="0" class="register-link">Register now</a>
-        </div>
-      </form>
-    </ng-content>
+
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="modal-header">
+      <h2>LOGIN</h2>
+    </div>
+
+    <div class="modal-content">
+      <ng-content>
+        <form [formGroup]="loginForm" class="loginForm" (ngSubmit)="onSubmit()">
+          <mat-form-field class="full-width">
+            <mat-label>Username</mat-label>
+            <input matInput type="text" formControlName="username" placeholder="Input username" />
+            <mat-error *ngIf="loginForm.get('username')?.hasError('required')">
+              Username is required
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field class="full-width">
+            <mat-label>Password</mat-label>
+            <input matInput type="password" formControlName="password" placeholder="Input password" />
+            <mat-error *ngIf="loginForm.get('password')?.hasError('required')">
+              Password is required
+            </mat-error>
+          </mat-form-field>
+
+          <button
+            mat-stroked-button
+            color="primary"
+            class="submit-btn"
+            type="submit"
+            [disabled]="!loginForm.valid"
+          >
+            LOGIN
+          </button>
+
+          <div class="register-prompt">
+            Not a member?
+            <a routerLink="/register" tabindex="0" class="register-link">Register now</a>
+          </div>
+        </form>
+      </ng-content>
+    </div>
   </div>
 </div>
+``

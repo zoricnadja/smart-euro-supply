@@ -10,7 +10,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
   selector: 'app-login',
   standalone: false,
   templateUrl: './login.component.html',
-  styleUrl: './login.component.scss',
+  styleUrl: '../auth.scss',
 })
 export class LoginComponent {
   loginForm: FormGroup;
