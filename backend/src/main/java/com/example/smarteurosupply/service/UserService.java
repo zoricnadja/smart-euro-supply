@@ -13,11 +13,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.Resource;
-import org.springframework.core.io.UrlResource;
-import org.springframework.data.crossstore.ChangeSetPersister;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -116,7 +112,7 @@ public class UserService {
     }
 
     @Transactional
-    public User registerUser(User user, MultipartFile image) throws IOException {
+    public User register(User user, MultipartFile image) throws IOException {
         String token = UUID.randomUUID().toString();
 
         user.setRole(UserRole.BUYER);
@@ -131,4 +127,50 @@ public class UserService {
     public Path findImagePath(String filename) throws IOException {
         return ImageUtils.getImagePath(profileDir, filename);
     }
+
+    public User validateUserForLogin(User user) {
+        if (user.isDeleted()) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User account has been deleted.");
+        }
+        if (user.isInactive()) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,
+                    "Your account is not activated. Please activate it using the link sent to your email.");
+        }
+        if (user.isSuspended()) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,
+                    "Your account is suspended. You can no longer log in with this account.");
+        }
+        return user;
+    }
+
+    public void validateEmailAvailable(String email) {
+        Optional<User> existingUser = findByEmail(email);
+        if (existingUser.isPresent()) {
+            User user = existingUser.get();
+            String message = user.isInactive()
+                    ? "Account already exists and must be activated"
+                    : "Email already exists";
+            throw new ResponseStatusException(HttpStatus.CONFLICT, message);
+        }
+    }
+
+    public void validateUsernameAvailable(String username) {
+        Optional<User> existingUser = findByUsername(username);
+        if (existingUser.isPresent()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Username already exists");
+        }
+    }
+
+    @Transactional
+    public User activateUserByToken(String token) {
+        User user = (User) findByActivationToken(token)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Invalid verification token"));
+
+        user.setStatus(UserStatus.ACTIVE);
+        user.setActivationToken(null);
+        update(user, null);
+
+        return user;
+    }
+
 }
