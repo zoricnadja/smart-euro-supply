@@ -10,7 +10,7 @@ spring:
   jwt:
     app-name: smart-euro-supply
     secret: ${JWT_SECRET}
-    expires-in: 1800000
+    expires-in: 86400000
     auth-header: Authorization
   datasource:
     url: ${SPRING_DATASOURCE_URL}

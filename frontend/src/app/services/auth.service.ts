@@ -36,7 +36,9 @@ export class AuthService {
     return this.httpClient.post<UserTokenState>(this.baseUrl + "/auth/login", user).pipe(
       map((response) => {
       this.token = response;
+      console.log('Received token:', this.token);
       localStorage.setItem("jwt", response.accessToken);
+      console.log('Stored token:', localStorage.getItem('jwt'));
       })
     );
   }

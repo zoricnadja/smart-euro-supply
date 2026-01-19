@@ -10,6 +10,6 @@ public class UserResponse {
     private Long id;
     private String email;
     private String username;
-    private String image;
+    private String imageUrl;
     private UserRole role;
 }

@@ -5,21 +5,42 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
+import java.nio.file.*;
 
 @Slf4j
 public class ImageUtils {
 
     public static void saveImage(MultipartFile file, String dir, String filename) throws IOException {
         if (file.isEmpty()) throw new IllegalArgumentException("File is empty");
-
         String extension = StringUtils.getFilenameExtension(file.getOriginalFilename());
-        filename = filename + "." + extension;
-        Path path = Paths.get(dir, filename);
-        log.error("Path is {}", path);
-        Files.copy(file.getInputStream(), path, StandardCopyOption.REPLACE_EXISTING);
+        if (extension == null) {
+            throw new IllegalArgumentException("File has no extension");
+        }
+        Path directory = Paths.get(dir);
+        try (DirectoryStream<Path> stream = Files.newDirectoryStream(directory, filename + ".*")) {
+            for (Path existingFile : stream) {
+                Files.deleteIfExists(existingFile);
+            }
+        }
+        Path targetPath = directory.resolve(filename + "." + extension);
+        Files.copy(file.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
     }
+
+    public static Path getImagePath(String dir, String filename) throws IOException {
+        if (dir == null || filename == null || dir.isBlank() || filename.isBlank()) {
+            return null;
+        }
+
+        Path directory = Paths.get(dir).toAbsolutePath().normalize();
+
+        try (DirectoryStream<Path> stream =
+                     Files.newDirectoryStream(directory, filename + ".*")) {
+            for (Path path : stream) {
+                return path;
+            }
+        }
+
+        return null;
+    }
+
 }

@@ -37,9 +37,10 @@ export class LoginComponent {
     this.user.password = this.loginForm.value.password;
     this.authService.login(this.user).subscribe({
       next: () => {
-          this.userService.getMyInfo().subscribe();
-          this.router.navigate(["/"]);
-        },
+        console.log('Token:', localStorage.getItem('jwt'));
+        this.userService.getMyInfo().subscribe();
+        this.router.navigate(["/"]);
+      },
       error:(error) => {
           this.snackBar.open(error.error.message, "Close", { duration: 3000 });
       }});

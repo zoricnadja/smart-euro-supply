@@ -8,11 +8,4 @@ import { Router } from '@angular/router';
   styleUrl: './app.component.scss'
 })
 export class AppComponent {
-  constructor(private router: Router) {}
-  login() {
-    this.router.navigate(['/login']);
-  }
-  register() {
-    this.router.navigate(['/register']);
-  }
 }
