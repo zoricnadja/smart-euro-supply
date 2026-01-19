@@ -14,6 +14,12 @@
 # Mobile Tools for Java (J2ME)
 .mtj.tmp/
 
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+out/
+
 # Package Files #
 *.jar
 *.war
@@ -46,4 +52,6 @@ buildNumber.properties
 # JDT-specific (Eclipse Java Development Tools)
 .classpath
 
+#images
+uploads/
 # End of https://www.toptal.com/developers/gitignore/api/java,maven

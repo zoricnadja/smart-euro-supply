@@ -1,6 +1,17 @@
 spring:
   application:
     name: smarteurosupply
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+  app:
+    profile-dir: "/app/uploads/profile_images"
+  jwt:
+    app-name: smart-euro-supply
+    secret: ${JWT_SECRET}
+    expires-in: 86400000
+    auth-header: Authorization
   datasource:
     url: ${SPRING_DATASOURCE_URL}
     username: ${SPRING_DATASOURCE_USERNAME}
@@ -19,7 +30,21 @@ spring:
       enabled: true
     livereload:
       enabled: true
-
+  mail:
+    host: ${MAIL_HOST}
+    port: ${MAIL_PORT}
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          ssl:
+            trust: ${MAIL_HOST}
+            checkserveridentity: false
 management:
   endpoints:
     web:
