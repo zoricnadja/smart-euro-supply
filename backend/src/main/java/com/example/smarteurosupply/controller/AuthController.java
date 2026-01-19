@@ -62,9 +62,6 @@ public class AuthController {
             @RequestPart("image") MultipartFile image,
             @RequestHeader(value = "X-Base-URL", defaultValue = "http://localhost:8080") String baseUrl) throws IOException {
 
-        userService.validateEmailAvailable(request.getEmail());
-        userService.validateUsernameAvailable(request.getUsername());
-
         User user = userService.register(userMapper.toUser(request), image);
         sendActivationEmail(user, baseUrl);
 

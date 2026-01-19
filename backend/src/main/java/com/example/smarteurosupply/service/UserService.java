@@ -113,6 +113,8 @@ public class UserService {
 
     @Transactional
     public User register(User user, MultipartFile image) throws IOException {
+        validateEmailAvailable(user.getEmail());
+        validateUsernameAvailable(user.getUsername());
         String token = UUID.randomUUID().toString();
 
         user.setRole(UserRole.BUYER);
