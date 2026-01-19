@@ -51,4 +51,26 @@ public class VehicleService {
 
         return createdVehicleDTO;
     }
+
+    public UpdatedVehicleDTO updateVehicle(int vehicleId, UpdateVehicleDTO updateVehicleDTO) {
+        Vehicle vehicle = vehicleRepository.findById(vehicleId)
+                .orElseThrow(() -> new IllegalArgumentException("Vehicle not found"));
+
+        VehicleModel vehicleModel = vehicleModelRepository.findById(updateVehicleDTO.getModelId())
+                .orElseThrow(() -> new IllegalArgumentException("Invalid model ID"));
+        vehicle.setModel(vehicleModel);
+
+        //TODO check image upload
+        vehicle.setImages(updateVehicleDTO.getImages());
+
+        vehicle.setLicensePlate(updateVehicleDTO.getLicensePlate());
+        vehicle.setWeightLimit(updateVehicleDTO.getWeightLimit());
+
+        vehicle = vehicleRepository.save(vehicle);
+
+        UpdatedVehicleDTO updatedVehicleDTO = modelMapper.map(vehicle, UpdatedVehicleDTO.class);
+        updatedVehicleDTO.setModelId(vehicleModel.getId());
+
+        return updatedVehicleDTO;
+    }
 }
