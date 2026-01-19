@@ -29,6 +29,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
+import java.net.URI;
 import java.util.Optional;
 
 @Slf4j
@@ -78,7 +79,7 @@ public class AuthController {
             User user = activateUserAccount(token);
 
             if (isHtmlRequest()) {
-                return buildSuccessHtmlResponse();
+                return buildLoginRedirectResponse();
             }
             return ResponseEntity.ok(userMapper.toDto(user));
 
@@ -154,12 +155,12 @@ public class AuthController {
         return false;
     }
 
-    private ResponseEntity<String> buildSuccessHtmlResponse() {
-        return buildActivationHtmlResponse(
-                "Account Activation Successful",
-                "Your account has been successfully activated."
-        );
+    private ResponseEntity<Void> buildLoginRedirectResponse() {
+        return ResponseEntity.status(HttpStatus.SEE_OTHER) 
+                .location(URI.create("http://localhost:4200/login"))
+                .build();
     }
+
 
     private ResponseEntity<String> buildErrorHtmlResponse(String errorMessage) {
         return buildActivationHtmlResponse("Activation Error", errorMessage);
