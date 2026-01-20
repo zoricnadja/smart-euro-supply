@@ -1,7 +1,5 @@
 package com.example.smarteurosupply.service;
 
-import com.example.smarteurosupply.dto.warehouse.UpdateWarehouseRequest;
-import com.example.smarteurosupply.dto.warehouse.WarehouseResponse;
 import com.example.smarteurosupply.model.Warehouse;
 import com.example.smarteurosupply.repository.*;
 import lombok.RequiredArgsConstructor;
@@ -24,10 +22,15 @@ public class WarehouseService {
     private final LocationRepository locationRepository;
 
     public Warehouse createWarehouse(Warehouse warehouse, List<MultipartFile> images) {
+        log.error("createWarehouse called, images={}", images.size());
         validateNameAvailable(warehouse.getName());
+        log.error("name={}", warehouse.getName());
         validateCity(warehouse.getCity().getId());
+        log.error("city={}", warehouse.getCity().getId());
         validateCountry(warehouse.getCountry().getId());
-
+        log.error("country={}", warehouse.getCountry().getId());
+        warehouse = warehouseRepository.save(warehouse);
+        log.error("warehouse={}", warehouse);
         return warehouse;
     }
 
@@ -47,26 +50,15 @@ public class WarehouseService {
         }
     }
 
-
-    public Warehouse updateWarehouse(int warehouseId, UpdateWarehouseRequest updateWarehouseDTO) {
-        Warehouse warehouse = warehouseRepository.findById(warehouseId)
-                .orElseThrow(() -> new IllegalArgumentException("Warehouse not found"));
-
-        WarehouseModel warehouseModel = warehouseModelRepository.findById(updateWarehouseDTO.getModelId())
-                .orElseThrow(() -> new IllegalArgumentException("Invalid model ID"));
-        warehouse.setModel(warehouseModel);
-
-        //TODO check image upload
-        warehouse.setImages(updateWarehouseDTO.getImages());
-
-        warehouse.setLicensePlate(updateWarehouseDTO.getLicensePlate());
-        warehouse.setWeightLimit(updateWarehouseDTO.getWeightLimit());
-
+    public Warehouse updateWarehouse(Warehouse warehouse) {
+        warehouseRepository.findById(warehouse.getId()).orElseThrow(() -> new IllegalArgumentException("Warehouse not found"));
+        log.error("updateWarehouse called, warehouse={}", warehouse);
         warehouse = warehouseRepository.save(warehouse);
+        log.error("warehouse={}", warehouse);
+        return warehouse;
+    }
 
-        WarehouseResponse updatedWarehouseDTO = modelMapper.map(warehouse, WarehouseResponse.class);
-        updatedWarehouseDTO.setModelId(warehouseModel.getId());
-
-        return updatedWarehouseDTO;
+    public void deleteWarehouse(int warehouseId) {
+        warehouseRepository.deleteById(warehouseId);
     }
 }
