@@ -1,5 +1,7 @@
 package com.example.smarteurosupply.service;
 
+import com.example.smarteurosupply.dto.warehouse.CreateWarehouseRequest;
+import com.example.smarteurosupply.dto.warehouse.WarehouseResponse;
 import com.example.smarteurosupply.model.Warehouse;
 import com.example.smarteurosupply.repository.LocationRepository;
 import com.example.smarteurosupply.repository.SectorRepository;
@@ -19,7 +21,7 @@ public class WarehouseService {
     private final LocationRepository locationRepository;
     private final ModelMapper modelMapper;
 
-    public CreatedWarehouseDTO createWarehouse(CreateWarehouseDTO createWarehouseDTO) {
+    public WarehouseResponse createWarehouse(CreateWarehouseRequest createWarehouseDTO) {
         Warehouse warehouse = modelMapper.map(createWarehouseDTO, Warehouse.class);
 
         WarehouseModel warehouseModel = warehouseModelRepository.findById(createWarehouseDTO.getModelId())
@@ -35,14 +37,14 @@ public class WarehouseService {
 
         warehouse = warehouseRepository.save(warehouse);
 
-        CreatedWarehouseDTO createdWarehouseDTO = modelMapper.map(warehouse, CreatedWarehouseDTO.class);
+        WarehouseResponse createdWarehouseDTO = modelMapper.map(warehouse, WarehouseResponse.class);
         createdWarehouseDTO.setModelId(warehouseModel.getId());
         createdWarehouseDTO.setLocationId(location.getId());
 
         return createdWarehouseDTO;
     }
 
-    public UpdatedWarehouseDTO updateWarehouse(int warehouseId, UpdateWarehouseDTO updateWarehouseDTO) {
+    public UpdatedWarehouseDTO updateWarehouse(int warehouseId, UpdateWarehouseRequest updateWarehouseDTO) {
         Warehouse warehouse = warehouseRepository.findById(warehouseId)
                 .orElseThrow(() -> new IllegalArgumentException("Warehouse not found"));
 
@@ -58,7 +60,7 @@ public class WarehouseService {
 
         warehouse = warehouseRepository.save(warehouse);
 
-        UpdatedWarehouseDTO updatedWarehouseDTO = modelMapper.map(warehouse, UpdatedWarehouseDTO.class);
+        WarehouseResponse updatedWarehouseDTO = modelMapper.map(warehouse, WarehouseResponse.class);
         updatedWarehouseDTO.setModelId(warehouseModel.getId());
 
         return updatedWarehouseDTO;
