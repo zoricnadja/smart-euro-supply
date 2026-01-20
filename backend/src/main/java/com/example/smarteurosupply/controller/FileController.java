@@ -4,9 +4,7 @@ import com.example.smarteurosupply.service.UserService;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 
@@ -24,9 +22,6 @@ public class FileController {
             HttpServletResponse response) throws IOException {
 
         String filename = userService.getImageFilename(username);
-        if (filename == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Profile image not found");
-        }
 
         String internalPath = "/internal/files/profile_images/" + filename;
         response.setHeader("X-Accel-Redirect", internalPath);
