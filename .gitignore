@@ -136,4 +136,7 @@ fabric.properties
 .history
 .ionide
 
+
+#images
+uploads/
 # End of https://www.toptal.com/developers/gitignore/api/visualstudiocode,intellij,dotenv
