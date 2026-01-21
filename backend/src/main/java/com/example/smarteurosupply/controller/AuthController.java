@@ -6,16 +6,13 @@ import com.example.smarteurosupply.dto.user.UserResponse;
 import com.example.smarteurosupply.dto.user.UserTokenState;
 import com.example.smarteurosupply.mapper.UserMapper;
 import com.example.smarteurosupply.model.user.User;
-import com.example.smarteurosupply.model.user.UserStatus;
 import com.example.smarteurosupply.service.EmailService;
 import com.example.smarteurosupply.service.UserService;
 import com.example.smarteurosupply.util.TokenUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.jspecify.annotations.NonNull;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -31,7 +28,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.net.URI;
-import java.util.Optional;
 
 @Slf4j
 @RestController
@@ -53,7 +49,7 @@ public class AuthController {
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
 
-        User user = validateAndGetUser(authentication);
+        User user = userService.validateUserForLogin((User) authentication.getPrincipal());
         String jwt = tokenUtils.generateToken(user);
         int expiresIn = tokenUtils.getExpiresIn();
 
@@ -66,10 +62,7 @@ public class AuthController {
             @RequestPart("image") MultipartFile image,
             @RequestHeader(value = "X-Base-URL", defaultValue = "http://localhost:8080") String baseUrl) throws IOException {
 
-        validateEmailNotExists(request.getEmail());
-        validateUsernameNotExists(request.getUsername());
-
-        User user = userService.registerUser(userMapper.toUser(request), image);
+        User user = userService.register(userMapper.toUser(request), image);
         sendActivationEmail(user, baseUrl);
 
         return new ResponseEntity<>(userMapper.toDto(user), HttpStatus.CREATED);
@@ -78,7 +71,7 @@ public class AuthController {
     @GetMapping(value = "/activate/{token}", produces = {MediaType.APPLICATION_JSON_VALUE, MediaType.TEXT_HTML_VALUE})
     public Object activateUser(@PathVariable String token) {
         try {
-            User user = activateUserAccount(token);
+            User user = userService.activateUserByToken(token);
 
             if (isHtmlRequest()) {
                 return buildLoginRedirectResponse();
@@ -99,40 +92,6 @@ public class AuthController {
         }
     }
 
-    private @NonNull User validateAndGetUser(Authentication authentication) {
-        User user = (User) authentication.getPrincipal();
-
-        if (user.isDeleted()) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User account has been deleted.");
-        }
-        if (user.isInactive()) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,
-                    "Your account is not activated. Please activate it using the link sent to your email.");
-        }
-        if (user.isSuspended()) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,
-                    "Your account is suspended. You can no longer log in with this account.");
-        }
-
-        return user;
-    }
-
-    private void validateEmailNotExists(String email) {
-        Optional<User> existingUser = userService.findByEmail(email);
-        if (existingUser.isPresent()) {
-            User user = existingUser.get();
-            String message = user.isInactive()
-                    ? "Account already exists and must be activated"
-                    : "Email already exists";
-            throw new ResponseStatusException(HttpStatus.CONFLICT, message);
-        }
-    }
-
-    private void validateUsernameNotExists(@NotBlank(message = "Username is required") String username) {
-        Optional<User> existingUser = userService.findByUsername(username);
-        if (existingUser.isPresent())
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Username already exists");
-    }
 
     private void sendActivationEmail(User user, String baseUrl) {
         try {
@@ -141,17 +100,6 @@ public class AuthController {
             log.error("Failed to send activation email to {}: {}", user.getEmail(), e.getMessage(), e);
             // TODO: Implement admin notification system
         }
-    }
-
-    private User activateUserAccount(String token) {
-        User user = (User) userService.findByActivationToken(token)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Invalid verification token"));
-
-        user.setStatus(UserStatus.ACTIVE);
-        user.setActivationToken(null);
-        userService.update(user, null);
-
-        return user;
     }
 
     private boolean isHtmlRequest() {
