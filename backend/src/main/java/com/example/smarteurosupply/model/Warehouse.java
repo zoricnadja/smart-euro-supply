@@ -24,9 +24,8 @@ public class Warehouse extends BaseEntity{
     @OneToOne
     @JoinColumn(name = "country_id")
     private Country country;
-    @OneToOne
-    @JoinColumn(name = "location_id")
-    private Location location;
+    private Double latitude;
+    private Double longitude;
     @OneToMany
     private List<Sector> sectors;
     @ElementCollection(fetch = FetchType.EAGER)

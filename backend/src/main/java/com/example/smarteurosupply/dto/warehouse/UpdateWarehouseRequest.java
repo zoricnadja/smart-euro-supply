@@ -2,7 +2,6 @@ package com.example.smarteurosupply.dto.warehouse;
 
 import com.example.smarteurosupply.dto.CityDTO;
 import com.example.smarteurosupply.dto.CountryDTO;
-import com.example.smarteurosupply.dto.LocationDTO;
 import lombok.Data;
 
 import java.util.List;
@@ -14,7 +13,8 @@ public class UpdateWarehouseRequest {
     private String address;
     private CityDTO city;
     private CountryDTO country;
-    private LocationDTO location;
+    private Double longitude;
+    private Double latitude;
     //todo think about modifying
     private List<CreateSectorRequest> sectors;
 //    private List<String> images;
