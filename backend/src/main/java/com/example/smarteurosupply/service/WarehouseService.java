@@ -1,5 +1,6 @@
 package com.example.smarteurosupply.service;
 
+import com.example.smarteurosupply.dto.warehouse.WarehouseResponse;
 import com.example.smarteurosupply.model.Warehouse;
 import com.example.smarteurosupply.repository.*;
 import com.example.smarteurosupply.util.ImageUtils;
@@ -9,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -43,9 +45,9 @@ public class WarehouseService {
         return ImageUtils.saveImages(images, dir, url);
     }
 
-    public List<String> getImages(int warehouseId) throws IOException {
+    public List<String> getImages(int warehouseId, String url) throws IOException {
         Path dir = Paths.get(warehouseDir, String.valueOf(warehouseId));
-        return ImageUtils.getImages(dir);
+        return ImageUtils.getImages(dir, url);
     }
 
     private void validateNameAvailable(String name) {
@@ -69,5 +71,9 @@ public class WarehouseService {
 
     public Page<Warehouse> getAll(Pageable pageable) {
         return warehouseRepository.findAll(pageable);
+    }
+
+    public Warehouse findById(Integer id) {
+        return warehouseRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Warehouse not found"));
     }
 }

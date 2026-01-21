@@ -6,7 +6,8 @@ export interface Warehouse {
     address: string;
     country: Country;
     city: City;
-    location: Location;
+    longitude: number;
+    latitude: number;
     sectors: Sector[];
     imageUrls: string[];
 }

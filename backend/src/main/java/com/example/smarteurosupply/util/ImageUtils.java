@@ -81,7 +81,7 @@ public final class ImageUtils {
         return savedFiles;
     }
 
-    public static List<String> getImages(Path directory) throws IOException {
+    public static List<String> getImages(Path directory, String url) throws IOException {
         if (!Files.exists(directory) || !Files.isDirectory(directory)) {
             return List.of();
         }
@@ -89,7 +89,7 @@ public final class ImageUtils {
         try (var stream = Files.list(directory)) {
             return stream
                     .filter(Files::isRegularFile)
-                    .map(path -> path.getFileName().toString())
+                    .map(path -> url + path.getFileName().toString())
                     .sorted()
                     .collect(Collectors.toList());
         }

@@ -36,7 +36,15 @@ public class WarehouseController {
         return warehouseService.getAll(pageable).map(warehouseMapper::toDto);
     }
 
-    //todo images
+    @GetMapping(value = "/{id}")
+    public ResponseEntity<WarehouseResponse> getWarehouseById(@PathVariable Integer id, HttpServletRequest request) throws IOException {
+        WarehouseResponse response = warehouseMapper.toDto(warehouseService.findById(id));
+        String url = request.getScheme() + "://" +
+                request.getServerName() + "/api/v1/files/warehouses/" + id + "/";
+        response.setImageUrls(warehouseService.getImages(id, url));
+        return ResponseEntity.ok(response);
+    }
+
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasAuthority('MANAGER')")
     public ResponseEntity<WarehouseResponse> createWarehouse(
@@ -51,7 +59,7 @@ public class WarehouseController {
         String url = request.getScheme() + "://" +
                 request.getServerName() + "/api/v1/files/warehouses/" + warehouse.getId() + "/";
 
-        warehouseResponse.setImages(warehouseService.saveImages(images, warehouseResponse.getId(), url));
+        warehouseResponse.setImageUrls(warehouseService.saveImages(images, warehouseResponse.getId(), url));
         return new ResponseEntity<>(warehouseResponse, HttpStatus.CREATED);
     }
 

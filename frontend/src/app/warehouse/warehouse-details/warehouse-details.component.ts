@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Warehouse } from '../../models/warehouse.model';
 import { WarehouseService } from '../../services/warehouse.service';
@@ -6,7 +6,6 @@ import { WarehouseService } from '../../services/warehouse.service';
   selector: 'app-warehouse-details.component',
   standalone: false,
   templateUrl: './warehouse-details.component.html',
-  styleUrl: './warehouse-details.component.scss',
 })
 export class WarehouseDetailsComponent implements OnInit {
   warehouse?: Warehouse;
@@ -14,7 +13,8 @@ export class WarehouseDetailsComponent implements OnInit {
 
   constructor(
     private route: ActivatedRoute,
-    private warehouseService: WarehouseService
+    private warehouseService: WarehouseService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -25,6 +25,7 @@ export class WarehouseDetailsComponent implements OnInit {
         next: (data) => {
           this.warehouse = data;
           this.loading = false;
+          this.cdr.detectChanges();
         },
         error: () => {
           this.loading = false;

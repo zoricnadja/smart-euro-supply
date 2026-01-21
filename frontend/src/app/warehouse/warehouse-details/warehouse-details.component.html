@@ -1,83 +1,90 @@
 
-<div class="page-container" *ngIf="!loading && warehouse">
+<div class="page baseline-content">
+  <div class="width-90 card">
+   <div class="modal-header">
+      <h2>Warehouse details</h2>
+      <h2>{{ warehouse?.name }}</h2>
+    </div>
+    @if (warehouse) {
+        @if (warehouse.imageUrls && warehouse.imageUrls.length != 0) {
+            <div class="image-gallery bottom-margin">
+                @for (imageUrl of warehouse.imageUrls; track $index) {
+                    <img
+                        [src]="imageUrl"
+                        alt="Warehouse image"
+                        />
+                }
+            </div>
+        }
+        <div class="bottom-margin">
+            <div class="row">
+                <span class="label">Name:  </span>
+                <span class="value">{{ warehouse.name }}</span>
+            </div>
 
-  <h2 class="page-title">Warehouse Details</h2>
+            <div class="row">
+                <span class="label">Address:  </span>
+                <span class="value">{{ warehouse.address }}</span>
+            </div>
 
-  <!-- Images -->
-  <div class="image-gallery" *ngIf="warehouse.imageUrls.length">
-    <img
-      *ngFor="let image of warehouse.imageUrls"
-      [src]="image"
-      alt="Warehouse image"
-    />
+            <div class="row">
+                <span class="label">Country:  </span>
+                <span class="value">{{ warehouse.country.name }}</span>
+            </div>
+
+            <div class="row">
+                <span class="label">City:  </span>
+                <span class="value">{{ warehouse.city.name }}</span>
+            </div>
+
+            <div class="row">
+                <span class="label">Latitude:  </span>
+                <span class="value">{{ warehouse.latitude }}</span>
+            </div>
+
+            <div class="row">
+                <span class="label">Longitude:  </span>
+                <span class="value">{{ warehouse.longitude }}</span>
+            </div>
+        </div>
+
+        <h3 class="section-title">Sectors</h3>
+
+        @if (warehouse.sectors) {
+            <div class="sectors-grid">
+                @for (sector of warehouse.sectors; track $index) {
+                    <div class="sector-card">
+                        <h4>{{ sector.name }}</h4>
+
+                            <p class="description">
+                                {{ sector.description }}
+                            </p>
+                        <div class="sector-row">
+                            <span class="label">Last Measured Temp</span>
+                            <span class="value">
+                            {{ sector.lastMeasuredTemperature }} °C
+                            </span>
+                        </div>
+
+                        <div class="sector-row">
+                            <span class="label">Temperature Setpoint</span>
+                            <span class="value">
+                            {{ sector.temperatureSetpoint }} °C
+                            </span>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        @else {
+            <p class="empty">No sectors assigned to this warehouse.</p>
+        }
+
+    }
+    @else {
+        <div class="loading">
+        Loading warehouse details...
+        </div>
+    }
   </div>
-
-  <!-- Warehouse info -->
-  <div class="card">
-    <div class="row">
-      <span class="label">Name</span>
-      <span class="value">{{ warehouse.name }}</span>
-    </div>
-
-    <div class="row">
-      <span class="label">Address</span>
-      <span class="value">{{ warehouse.address }}</span>
-    </div>
-
-    <div class="row">
-      <span class="label">Country</span>
-      <span class="value">{{ warehouse.country.name }}</span>
-    </div>
-
-    <div class="row">
-      <span class="label">City</span>
-      <span class="value">{{ warehouse.city.name }}</span>
-    </div>
-
-    <div class="row">
-      <span class="label">Latitude</span>
-      <span class="value">{{ warehouse.location.latitude }}</span>
-    </div>
-
-    <div class="row">
-      <span class="label">Longitude</span>
-      <span class="value">{{ warehouse.location.longitude }}</span>
-    </div>
-  </div>
-
-  <!-- SECTORS SECTION -->
-  <h3 class="section-title">Sectors</h3>
-
-  <div class="sectors-grid" *ngIf="warehouse.sectors.length; else noSectors">
-    <div class="sector-card" *ngFor="let sector of warehouse.sectors">
-      <h4>{{ sector.name }}</h4>
-
-      <p class="description">
-        {{ sector.description }}
-      </p>
-
-      <div class="sector-row">
-        <span class="label">Last Measured Temp</span>
-        <span class="value">
-          {{ sector.lastMeasuredTemperature }} °C
-        </span>
-      </div>
-
-      <div class="sector-row">
-        <span class="label">Temperature Setpoint</span>
-        <span class="value">
-          {{ sector.temperatureSetpoint }} °C
-        </span>
-      </div>
-    </div>
-  </div>
-
-  <ng-template #noSectors>
-    <p class="empty">No sectors assigned to this warehouse.</p>
-  </ng-template>
-
-</div>
-
-<div class="loading" *ngIf="loading">
-  Loading warehouse details...
 </div>

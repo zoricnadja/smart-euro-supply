@@ -84,6 +84,10 @@ $radius: 10px;
   }
 }
 
+.bottom-margin {
+  margin-bottom: 16px;
+}
+
 .center-content {
   display: flex;
   flex-direction: column;
@@ -111,10 +115,10 @@ $radius: 10px;
       border-bottom: 1px solid $border;
 
       h2 {
-        margin: 0;
         font-size: 1.6rem;
         color: $primary-bg;
         letter-spacing: 0.3px;
+        justify-self: center;
       }
     }
   }
@@ -129,6 +133,22 @@ $radius: 10px;
 
   .width-90 {
     width: 90%;
+  }
+
+  .row{
+    display: flex;
+    margin-bottom: 8px;
+    font-size: 16px;
+
+    .label {
+      font-weight: 600;
+      width: 120px;
+      color: $primary-bg;
+    }
+
+    .value {
+      color: $text-muted;
+    }
   }
 
 /* ===============================
@@ -226,6 +246,21 @@ mat-form-field {
     border-radius: 50%;
 
     &:hover { background: #ffecec; }
+  }
+}
+
+.image-gallery {
+    display: grid;
+    grid-auto-flow: column;
+    margin-bottom: 24px;
+    width: 70%;
+    overflow: auto;
+
+  img {
+    height: 16rem;
+    margin: 0 1rem;
+    object-fit: cover;
+    border-radius: 6px;
   }
 }
 
