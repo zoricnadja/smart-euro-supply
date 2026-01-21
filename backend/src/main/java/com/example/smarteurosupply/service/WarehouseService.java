@@ -2,11 +2,18 @@ package com.example.smarteurosupply.service;
 
 import com.example.smarteurosupply.model.Warehouse;
 import com.example.smarteurosupply.repository.*;
+import com.example.smarteurosupply.util.ImageUtils;
+import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
 import java.util.Optional;
 
@@ -16,31 +23,27 @@ import java.util.Optional;
 public class WarehouseService {
 
     private final WarehouseRepository warehouseRepository;
-    private final SectorRepository sectorRepository;
-    private final CityRepository cityRepository;
-    private final CountryRepository countryRepository;
-    private final LocationRepository locationRepository;
+    @Value("${spring.app.warehouse-dir}")
+    private String warehouseDir;
 
-    public Warehouse createWarehouse(Warehouse warehouse, List<MultipartFile> images) {
-        log.error("createWarehouse called, images={}", images.size());
+    @PostConstruct
+    public void init() throws IOException {
+        Files.createDirectories(Paths.get(warehouseDir));
+    }
+    public Warehouse createWarehouse(Warehouse warehouse) throws IOException {
         validateNameAvailable(warehouse.getName());
-        log.error("name={}", warehouse.getName());
-        validateCity(warehouse.getCity().getId());
-        log.error("city={}", warehouse.getCity().getId());
-        validateCountry(warehouse.getCountry().getId());
-        log.error("country={}", warehouse.getCountry().getId());
         warehouse = warehouseRepository.save(warehouse);
-        log.error("warehouse={}", warehouse);
         return warehouse;
     }
 
-    //todo - maybe save the last sent ones and then compare with them
-    private void validateCity(int cityId) {
-        cityRepository.findById(cityId).orElseThrow(() -> new IllegalArgumentException("City not found"));
+    public List<String> saveImages(List<MultipartFile> images, int warehouseId, String url) throws IOException {
+        Path dir = Paths.get(warehouseDir, String.valueOf(warehouseId));
+        return ImageUtils.saveImages(images, dir, url);
     }
 
-    private void validateCountry(int countryId) {
-        countryRepository.findById(countryId).orElseThrow(() -> new IllegalArgumentException("Country not found"));
+    public List<String> getImages(int warehouseId) throws IOException {
+        Path dir = Paths.get(warehouseDir, String.valueOf(warehouseId));
+        return ImageUtils.getImages(dir);
     }
 
     private void validateNameAvailable(String name) {

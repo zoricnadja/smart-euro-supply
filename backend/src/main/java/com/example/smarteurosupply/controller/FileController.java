@@ -29,6 +29,19 @@ public class FileController {
         response.setHeader("Cache-Control", "public, max-age=86400");
     }
 
+    @GetMapping("/warehouses/{warehouseId}")
+    public void getWarehouseImages(
+            @PathVariable int warehouseId,
+            HttpServletResponse response) throws IOException {
+
+        String filename = userService.getImageFilename(String.valueOf(warehouseId));
+
+        String internalPath = "/internal/files/profile_images/" + filename;
+        response.setHeader("X-Accel-Redirect", internalPath);
+        response.setHeader("Content-Type", getContentType(String.valueOf(warehouseId)));
+        response.setHeader("Cache-Control", "public, max-age=86400");
+    }
+
     private String getContentType(String filename) {
         String extension = filename.substring(filename.lastIndexOf(".") + 1).toLowerCase();
         return switch (extension) {

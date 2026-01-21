@@ -12,7 +12,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-public class Warehouse extends BaseEntity{
+public class Warehouse extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
@@ -28,8 +28,4 @@ public class Warehouse extends BaseEntity{
     private Double longitude;
     @OneToMany
     private List<Sector> sectors;
-    @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(name = "warehouse_images", joinColumns = @JoinColumn(name = "vehicle_id"))
-    @Column(name = "image_url")
-    private List<String> images;
 }
