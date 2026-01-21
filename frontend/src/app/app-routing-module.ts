@@ -5,6 +5,7 @@ import { RegistrationComponent } from './auth/registration/registration.componen
 import { HomeComponent } from './layout/home/home.component';
 import { CreateWarehouseComponent } from './warehouse/create-warehouse/create-warehouse.component';
 import { WarehousesComponent } from './warehouse/warehouses/warehouses.component';
+import { WarehouseDetailsComponent } from './warehouse/warehouse-details/warehouse-details.component';
 
 const routes: Routes = [
   {path: '', component : HomeComponent},
@@ -15,7 +16,7 @@ const routes: Routes = [
     { path: '', component: WarehousesComponent },
     { path: 'create', component: CreateWarehouseComponent },
     // { path: ':id/update', component: UpdateWarehouseComponent },
-    // { path: ':id', component: WarehouseDetailsComponent }
+    { path: ':id', component: WarehouseDetailsComponent }
   ]
   },
 ];

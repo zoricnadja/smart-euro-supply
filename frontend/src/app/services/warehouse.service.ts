@@ -22,4 +22,8 @@ export class WarehouseService {
     const params = new HttpParams().set('page', page).set('size', size);
     return this.http.get<Page<Warehouse>>(`${environment.apiUrl}/warehouses`, { params });
   }
+
+  getWarehouseById(id: number): Observable<Warehouse> {
+    return this.http.get<Warehouse>(`${environment.apiUrl}/warehouses/${id}`);
+  }
 }
