@@ -37,3 +37,251 @@ body {
 
 html, body { height: 100%; }
 body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; display: flex; flex-direction: column; }
+
+/* ===============================
+   VARIABLES
+   =============================== */
+$primary-bg: #2c3e50;
+$primary: #4894c7;
+$primary-hover: #2980b9;
+$text: #222;
+$text-muted: #555;
+$surface: #ffffff;
+$border: rgba(0, 0, 0, 0.08);
+$shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+$radius: 10px;
+
+/* ===============================
+   MIXINS
+   =============================== */
+@mixin btn-reset {
+  appearance: none;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+@mixin elevated-card {
+  background: $surface;
+  border-radius: $radius;
+  box-shadow: $shadow;
+  border: 1px solid $border;
+}
+
+/* ===============================
+   PAGE LAYOUT
+   =============================== */
+.page {
+  min-height: 100vh;
+  padding: 20px;
+  flex-direction: column;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f4f4f4;
+
+  .card {
+    @include elevated-card;
+    width: min(680px, 92vw);
+    padding: 28px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: $text;
+
+    .modal-header {
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid $border;
+
+      h2 {
+        margin: 0;
+        font-size: 1.6rem;
+        color: $primary-bg;
+        letter-spacing: 0.3px;
+      }
+    }
+
+    .modal-content {
+      width: 70%;
+      // max-width: 640px;
+      display: flex;
+      flex-direction: column;
+    }
+  }
+}
+
+/* ===============================
+   FORMS
+   =============================== */
+.form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  width: 100%;
+}
+
+.full-width { width: 100%; }
+.half-width { width: 100%; }
+
+mat-form-field {
+  width: 100%;
+  margin-bottom: 12px;
+}
+/* ===============================
+   TEXT + LINK
+   =============================== */
+.prompt {
+  margin-top: 14px;
+  color: $text-muted;
+  text-align: center;
+  font-size: 0.95rem;
+
+  .link {
+    color: $primary;
+    margin-left: 4px;
+    text-decoration: none;
+    font-weight: 600;
+
+    &:hover { color: $primary-hover; text-decoration: underline; }
+    &:focus {
+      outline: 2px solid $primary;
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+  }
+}
+
+/* ===============================
+   FILE UPLOAD & IMAGES
+   =============================== */
+.file-upload-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+
+  button[mat-icon-button] {
+    color: $primary;
+    border: 1px solid $border;
+    background: #f9fcff;
+
+    &:hover {
+      color: $primary-hover;
+      background: #f2f8ff;
+    }
+  }
+}
+
+.images-grid {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.image-preview {
+  position: relative;
+  padding: 8px;
+  border: 1px dashed #cfd8e3;
+  border-radius: 8px;
+  background: #fafbfc;
+
+  .preview-image {
+    width: 100%;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 6px;
+  }
+
+  .remove-image-btn {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    background: #fff;
+    border: 1px solid $border;
+    border-radius: 50%;
+
+    &:hover { background: #ffecec; }
+  }
+}
+
+/* ===============================
+   MAP
+   =============================== */
+.map-wrapper { margin: 8px 0 12px; }
+
+.map-label {
+  display: inline-block;
+  margin-bottom: 6px;
+  color: $text-muted;
+}
+
+.map-container {
+  width: 100%;
+  height: 320px;
+  border-radius: 8px;
+  border: 1px solid $border;
+  overflow: hidden;
+}
+
+.coords {
+  margin-top: 6px;
+  font-size: 0.95rem;
+  color: $text-muted;
+}
+
+/* ===============================
+   BUTTONS
+   =============================== */
+.submit-btn {
+  @include btn-reset;
+  margin-top: 12px;
+  padding: 12px 20px;
+  background: $primary !important;
+  color: #fff !important;
+  border-radius: 5px;
+  text-align: center;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 50%;
+  align-self: center;
+
+  .mdc-button__label { font-size: 1rem; }
+  &:hover { background: $primary-hover; }
+  &:active { transform: translateY(1px); }
+  &:disabled { opacity: 0.7; cursor: not-allowed; }
+}
+
+/* ===============================
+   FEEDBACK
+   =============================== */
+.form-feedback.success { color: #297542; margin-top: 10px; }
+.form-feedback.error   { color: #651f2c; margin-top: 10px; }
+
+/* ===============================
+   ACCESSIBILITY
+   =============================== */
+button, [role="button"], a, input, select, textarea {
+  &:focus-visible {
+    outline: 2px solid $primary;
+    outline-offset: 2px;
+  }
+}
+
+/* ===============================
+   RESPONSIVE
+   =============================== */
+@media (min-width: 720px) {
+  .half-width {
+    width: calc(50% - 8px);
+  }
+}
