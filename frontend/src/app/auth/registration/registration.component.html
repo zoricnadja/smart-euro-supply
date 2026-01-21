@@ -1,78 +1,81 @@
 
-<div class="auth-page">
-  <div class="auth-card">
+<div class="page">
+  <div class="card">
     <div class="modal-header">
       <h2>REGISTRATION</h2>
     </div>
+    <div class="modal-content">
+      <ng-content>
+        <form [formGroup]="registerForm" class="form" (ngSubmit)="onSubmit()">
+          <mat-form-field class="full-width">
+            <mat-label>Username</mat-label>
+            <input matInput formControlName="username" placeholder="Input username" />
+            <mat-error *ngIf="registerForm.get('username')?.hasError('required')">
+              Username is required
+            </mat-error>
+          </mat-form-field>
 
-    <form [formGroup]="registerForm" class="loginForm" (ngSubmit)="onSubmit()">
-      <mat-form-field class="full-width">
-        <mat-label>Username</mat-label>
-        <input matInput formControlName="username" placeholder="Input username" />
-        <mat-error *ngIf="registerForm.get('username')?.hasError('required')">
-          Username is required
-        </mat-error>
-      </mat-form-field>
+          <mat-form-field class="full-width">
+            <mat-label>Email</mat-label>
+            <input matInput formControlName="email" placeholder="Input email" />
+            <mat-error *ngIf="registerForm.get('email')?.hasError('required')">
+              Email is required
+            </mat-error>
+            <mat-error *ngIf="registerForm.get('email')?.hasError('email')">
+              Please enter a valid email address
+            </mat-error>
+          </mat-form-field>
 
-      <mat-form-field class="full-width">
-        <mat-label>Email</mat-label>
-        <input matInput formControlName="email" placeholder="Input email" />
-        <mat-error *ngIf="registerForm.get('email')?.hasError('required')">
-          Email is required
-        </mat-error>
-        <mat-error *ngIf="registerForm.get('email')?.hasError('email')">
-          Please enter a valid email address
-        </mat-error>
-      </mat-form-field>
+          <mat-form-field class="full-width">
+              <mat-label>Password</mat-label>
+              <input matInput type="password" formControlName="password" placeholder="Input password" />
+              <mat-error *ngIf="registerForm.get('password')?.hasError('required')">
+                Password is required
+              </mat-error>
+              <mat-error *ngIf="registerForm.get('password')?.hasError('minlength')">
+                Password must be at least 8 characters long
+              </mat-error>
+          </mat-form-field>
+          <mat-form-field class="full-width">
+            <mat-label>Confirm Password</mat-label>
+            <input matInput type="password" formControlName="confirmPassword" placeholder="Confirm password" />
+            <mat-error *ngIf="registerForm.hasError('passwordMismatch')">
+              Passwords do not match
+            </mat-error>
+          </mat-form-field>
+          <div class="form-row">
+            <mat-form-field class="full-width">
+              <mat-label>Image</mat-label>
+              <input matInput formControlName="image" [value]="selectedFile?.name" readonly placeholder="Select an image" />
+              <mat-error *ngIf="registerForm.get('image')?.hasError('required')">
+                Image is required
+              </mat-error>
+              <div class="file-upload-container">
+                <input type="file" (change)="onFileSelected($event)" [accept]="acceptedImageTypes" #imageInput style="display: none" />
+                <button mat-icon-button color="primary" type="button" [disabled]="uploadingPhoto" (click)="imageInput.click()">
+                  <mat-icon>cloud_upload</mat-icon>
+                </button>
+              </div>
 
-      <mat-form-field class="full-width">
-          <mat-label>Password</mat-label>
-          <input matInput type="password" formControlName="password" placeholder="Input password" />
-          <mat-error *ngIf="registerForm.get('password')?.hasError('required')">
-            Password is required
-          </mat-error>
-          <mat-error *ngIf="registerForm.get('password')?.hasError('minlength')">
-            Password must be at least 8 characters long
-          </mat-error>
-      </mat-form-field>
-      <mat-form-field class="full-width">
-        <mat-label>Confirm Password</mat-label>
-        <input matInput type="password" formControlName="confirmPassword" placeholder="Confirm password" />
-        <mat-error *ngIf="registerForm.hasError('passwordMismatch')">
-          Passwords do not match
-        </mat-error>
-      </mat-form-field>
-      <div class="form-row">
-        <mat-form-field class="full-width">
-          <mat-label>Image</mat-label>
-          <input matInput formControlName="image" [value]="selectedFile?.name" readonly placeholder="Select an image" />
-          <mat-error *ngIf="registerForm.get('image')?.hasError('required')">
-            Image is required
-          </mat-error>
-          <div class="file-upload-container">
-            <input type="file" (change)="onFileSelected($event)" [accept]="acceptedImageTypes" #imageInput style="display: none" />
-            <button mat-icon-button color="primary" type="button" [disabled]="uploadingPhoto" (click)="imageInput.click()">
-              <mat-icon>cloud_upload</mat-icon>
-            </button>
+              <div *ngIf="imagePreview" class="image-preview">
+                <img [src]="imagePreview" alt="Image Preview" class="preview-image" />
+                <button mat-icon-button color="warn" class="remove-image-btn" (click)="removeImage()">
+                  <mat-icon>close</mat-icon>
+                </button>
+              </div>
+            </mat-form-field>
           </div>
 
-          <div *ngIf="imagePreview" class="image-preview">
-            <img [src]="imagePreview" alt="Image Preview" class="preview-image" />
-            <button mat-icon-button color="warn" class="remove-image-btn" (click)="removeImage()">
-              <mat-icon>close</mat-icon>
-            </button>
+          <button mat-stroked-button color="primary" class="submit-btn" type="submit" [disabled]="!registerForm.valid">
+            REGISTER
+          </button>
+
+          <div class="prompt">
+            Already have an account?
+            <a routerLink="/login" tabindex="0" class="link">Already have an account? Log in now</a>
           </div>
-        </mat-form-field>
-      </div>
-
-      <button mat-stroked-button color="primary" class="submit-btn" type="submit">
-        REGISTER
-      </button>
-
-      <div class="register-prompt">
-        Already have an account?
-        <a routerLink="/login" tabindex="0" class="register-link">Already have an account? Log in now</a>
-      </div>
-    </form>
+        </form>
+      </ng-content>
+    </div>
   </div>
 </div>

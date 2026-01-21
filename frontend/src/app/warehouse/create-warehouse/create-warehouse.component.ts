@@ -20,7 +20,7 @@ type ImagePreview = { file: File; url: string };
   selector: 'app-create-warehouse',
   standalone: false,
   templateUrl: './create-warehouse.component.html',
-  styleUrl: './create-warehouse.component.scss',
+  styleUrl: '../../../styles.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CreateWarehouseComponent implements OnInit, AfterViewInit {
