@@ -11,13 +11,12 @@ import { Page } from '../models/page.model';
 export class AddressService {
   constructor(private http: HttpClient) {}
 
-  getCountries(page: number, size: number): Observable<Page<Country>> {
-    const params = new HttpParams().set('page', page).set('size', size);
-    return this.http.get<Page<Country>>(`${environment.apiUrl}/address/countries`, { params });
+  getCountries(): Observable<Country[]> {
+    return this.http.get<Country[]>(`${environment.apiUrl}/address/countries`);
   }
 
-  getCities(countryId: number, page: number, size: number): Observable<Page<City>> {
-    const params = new HttpParams().set('countryId', countryId).set('page', page).set('size', size);
-    return this.http.get<Page<City>>(`${environment.apiUrl}/address/cities`, { params });
+  getCities(countryId: number): Observable<City[]> {
+    const params = new HttpParams().set('countryId', countryId);
+    return this.http.get<City[]>(`${environment.apiUrl}/address/cities`, { params });
   }
 }

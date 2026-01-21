@@ -10,6 +10,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -27,6 +29,12 @@ import java.util.List;
 public class WarehouseController {
     private final WarehouseService warehouseService;
     private final WarehouseMapper warehouseMapper;
+
+    @GetMapping
+    @PreAuthorize("hasAuthority('MANAGER')")
+    public Page<WarehouseResponse> getWarehouses(Pageable pageable) {
+        return warehouseService.getAll(pageable).map(warehouseMapper::toDto);
+    }
 
     //todo images
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

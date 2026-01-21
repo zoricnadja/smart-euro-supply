@@ -8,5 +8,5 @@ import java.util.Optional;
 
 @Repository
 public interface WarehouseRepository extends JpaRepository<Warehouse,Integer> {
-    public Optional<Warehouse> findByName(String username);
+    Optional<Warehouse> findByName(String username);
 }

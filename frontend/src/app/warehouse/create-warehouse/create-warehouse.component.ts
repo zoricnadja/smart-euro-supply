@@ -116,15 +116,15 @@ export class CreateWarehouseComponent implements OnInit, AfterViewInit {
   }
 
   private loadCountries() {
-    this.addressService.getCountries(0, 147).subscribe({
-      next: (data) => this.countries = data.content,
+    this.addressService.getCountries().subscribe({
+      next: (data) => this.countries = data,
       error: () => console.error('Error loading countries'),
     });
   }
 
   private loadCities(countryId: number) {
-    this.addressService.getCities(countryId, 0, 100).subscribe({
-      next: (data) => this.cities = data.content,
+    this.addressService.getCities(countryId).subscribe({
+      next: (data) => this.cities = data,
       error: () => console.error('Error loading cities'),
     });
   }

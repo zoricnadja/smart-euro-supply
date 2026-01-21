@@ -7,6 +7,8 @@ import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -30,7 +32,7 @@ public class WarehouseService {
     public void init() throws IOException {
         Files.createDirectories(Paths.get(warehouseDir));
     }
-    public Warehouse createWarehouse(Warehouse warehouse) throws IOException {
+    public Warehouse createWarehouse(Warehouse warehouse) {
         validateNameAvailable(warehouse.getName());
         warehouse = warehouseRepository.save(warehouse);
         return warehouse;
@@ -63,5 +65,9 @@ public class WarehouseService {
 
     public void deleteWarehouse(int warehouseId) {
         warehouseRepository.deleteById(warehouseId);
+    }
+
+    public Page<Warehouse> getAll(Pageable pageable) {
+        return warehouseRepository.findAll(pageable);
     }
 }

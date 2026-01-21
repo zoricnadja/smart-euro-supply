@@ -1,8 +1,9 @@
-
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environment/environment';
+import { Page } from '../models/page.model';
+import { Warehouse } from '../models/warehouse.model';
 
 
 @Injectable({ providedIn: 'root' })
@@ -15,5 +16,10 @@ export class WarehouseService {
 
   updateWarehouse(formData: FormData): Observable<void> {
     return this.http.put<void>(`${environment.apiUrl}/warehouses`, formData);
+  }
+
+  getWarehouses(page: number, size: number): Observable<Page<Warehouse>> {
+    const params = new HttpParams().set('page', page).set('size', size);
+    return this.http.get<Page<Warehouse>>(`${environment.apiUrl}/warehouses`, { params });
   }
 }

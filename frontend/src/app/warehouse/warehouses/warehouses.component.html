@@ -3,31 +3,32 @@
     <div class="modal-header">
       <h2>Warehouses</h2>
     </div>
-    @if (warehouses.length == 0) {
+    @if (warehouses.length === 0) {
         <p>No warehouses available.</p> 
     }
     @else {
-        <div class="list" *ngIf="warehouses.length != 0">
-            <div
-                class="item"        
-                *ngFor="let warehouse of paginatedWarehouses"
-                (click)="goToDetails(warehouse.id)"
-            >
-                <h3>{{ warehouse.name }}</h3>
-                <p>Address: {{ warehouse.address }} {{ warehouse.city!.name }} {{warehouse.country!.name}}</p>
-            </div>
+        <div class="list">
+            @for (warehouse of warehouses; track $index) {
+                <div
+                    class="item"        
+                    (click)="goToDetails(warehouse.id)"
+                >
+                    <h3>{{ warehouse.name }}</h3>
+                    <p>Address: {{ warehouse.address }} {{ warehouse.city!.name }} {{warehouse.country!.name}}</p>
+                </div>
+            }
         </div>
     }
 
     <div class="pagination">
-        <button mat-button (click)="prevPage()" [disabled]="currentPage === 1">
+        <button mat-button (click)="prevPage()" [disabled]="currentPage === 0">
             Previous
         </button>
-        <span>Page {{ currentPage }}</span>
+        <span> {{ currentPage + 1 }} / {{ totalPages }}</span>
         <button
             mat-button
             (click)="nextPage()"
-            [disabled]="currentPage * pageSize >= warehouses.length"
+            [disabled]="currentPage + 1 >= totalPages"
         >
             Next
         </button>
