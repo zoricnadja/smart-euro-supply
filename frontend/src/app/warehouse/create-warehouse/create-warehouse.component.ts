@@ -30,7 +30,6 @@ export class CreateWarehouseComponent implements OnInit, AfterViewInit {
   form = {} as FormGroup;
 
   imagesCount = computed(() => this.imagePreviews().length);
-  canSubmit = computed(() => this.form.valid && !this.submitting());
 
   readonly MAX_IMAGES = 8;
   readonly MAX_IMAGE_MB = 5;
@@ -123,14 +122,17 @@ export class CreateWarehouseComponent implements OnInit, AfterViewInit {
   // --- API loads ---
   private loadCountries() {
     this.addressService.getCountries(0, 100).subscribe({
-      next: (data) => (this.countries = data),
+      next: (data) => (this.countries = data.content,
+        console.log(this.countries),
+        console.log(data)
+      ),
       error: () => { /* handle UI error if needed */ },
     });
   }
 
   private loadCities(countryId: number) {
     this.addressService.getCities(countryId, 0, 100).subscribe({
-      next: (data) => (this.cities = data),
+      next: (data) => (this.cities = data.content),
       error: () => { /* handle UI error if needed */ },
     });
   }

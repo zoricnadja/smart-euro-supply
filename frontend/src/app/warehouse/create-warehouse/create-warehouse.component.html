@@ -75,10 +75,9 @@
           </div>
 
           <button
-            mat-raised-button
+            mat-stroked-button
             color="primary"
             class="submit-btn"
-            [disabled]="!canSubmit()"
             type="submit">
             <ng-container *ngIf="!submitting(); else loadingTpl">Create warehouse</ng-container>
           </button>
