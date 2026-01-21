@@ -56,7 +56,7 @@
               type="file"
               multiple
               accept="image/*"
-              (change)="onFilesSelected(imageInput.files)"
+              (change)="onFilesSelected($event)"
               hidden
             />
             <button mat-icon-button type="button" color="primary" (click)="imageInput.click()" [disabled]="imagesCount() >= MAX_IMAGES">

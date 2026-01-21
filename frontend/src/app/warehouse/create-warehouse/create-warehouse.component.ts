@@ -4,6 +4,7 @@ import * as L from 'leaflet';
 import { Country, City } from '../../models/address.model';
 import { WarehouseService } from '../../services/warehouse.service';
 import { AddressService } from '../../services/address.service';
+import { ImageService } from '../../services/image.service';
 
 type ImagePreview = { file: File; url: string };
 
@@ -37,7 +38,8 @@ export class CreateWarehouseComponent implements OnInit, AfterViewInit {
   constructor(
     private fb: FormBuilder,
     private warehouseService: WarehouseService,
-    private addressService: AddressService
+    private addressService: AddressService,
+    private imageService: ImageService
   ) {}
 
   ngOnInit(): void {
@@ -127,41 +129,67 @@ export class CreateWarehouseComponent implements OnInit, AfterViewInit {
     });
   }
 
-  onFilesSelected(files: FileList | null) {
-    if (!files) return;
+  async onFilesSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const files = input.files;
+    
+    if (!files || files.length === 0) return;
 
     const current = this.imagePreviews();
-    if (current.length >= this.MAX_IMAGES) return;
+    const availableSlots = this.MAX_IMAGES - current.length;
+    
+    if (availableSlots <= 0) return;
 
-    const toAdd: ImagePreview[] = [];
-
-    for (let i = 0; i < files.length; i++) {
-      const file = files.item(i)!;
+    const filesToProcess = Math.min(files.length, availableSlots);
+    const validFiles: File[] = [];
+ 
+    for (let i = 0; i < filesToProcess; i++) {
+      const file = files[i];
 
       // Validate type
-      if (!this.ACCEPTED_IMAGE_TYPES.includes(file.type)) continue;
-      console.log(file.type);
+      if (!this.ACCEPTED_IMAGE_TYPES.includes(file.type)) {
+        console.error(`File ${file.name}: Invalid type ${file.type}`);
+        continue;
+      }
+
       // Validate size
       const sizeMb = file.size / (1024 * 1024);
-      if (sizeMb > this.MAX_IMAGE_MB) continue;
-      console.log(sizeMb);
-      // Limit count
-      if (current.length + toAdd.length >= this.MAX_IMAGES) break;
-      console.log(current.length + toAdd.length);
+      if (sizeMb > this.MAX_IMAGE_MB) {
+        console.error(`File ${file.name}: exceeds ${this.MAX_IMAGE_MB}MB`);
+        continue;
+      }
+
+      validFiles.push(file);
+    }
+    let processedCount = 0;
+    const newPreviews: ImagePreview[] = [];
+
+    validFiles.forEach((file) => {
       const reader = new FileReader();
+      console.log('Processing file:', file.name);
       reader.onload = () => {
-        toAdd.push({ file, url: reader.result as string });
-        if (toAdd.length + current.length === Math.min(files.length, this.MAX_IMAGES)) {
-          this.imagePreviews.set([...current, ...toAdd]);
-          console.log(this.imagePreviews);
+        newPreviews.push({ file, url: reader.result as string });
+        processedCount++;
+
+        if (processedCount === validFiles.length) {
+          this.imagePreviews.set([...current, ...newPreviews]);
+          console.log('Images added:', newPreviews.length);
         }
       };
-      reader.readAsDataURL(file);
-    }
 
-    if (toAdd.length === 0) {
-      this.imagePreviews.set([...current]);
-    }
+      reader.onerror = () => {
+        console.error(`Error reading file: ${file.name}`);
+        processedCount++;
+        
+        if (processedCount === validFiles.length && newPreviews.length > 0) {
+          this.imagePreviews.set([...current, ...newPreviews]);
+        }
+      };
+
+      reader.readAsDataURL(file);
+    });
+
+    input.value = '';
   }
 
   removeImage(index: number) {
@@ -183,15 +211,19 @@ export class CreateWarehouseComponent implements OnInit, AfterViewInit {
     const formValue = this.form.getRawValue();
     const fd = new FormData();
 
-    fd.append('name', formValue.name!);
-    fd.append('address', formValue.address!);
-    fd.append('countryId', String(formValue.countryId!));
-    fd.append('cityId', String(formValue.cityId!));
-    fd.append('latitude', String(formValue.latitude!));
-    fd.append('longitude', String(formValue.longitude!));
+    const warehouseData = {
+      name: formValue.name,
+      address: formValue.address,
+      countryId: formValue.countryId,
+      cityId: formValue.cityId,
+      latitude: formValue.latitude,
+      longitude: formValue.longitude,
+    };
+
+    fd.append('data', new Blob([JSON.stringify(warehouseData)], { type: 'application/json' }));
 
     this.imagePreviews().forEach((img, idx) => {
-      fd.append('images', img.file, img.file.name || `image-${idx}.jpg`);
+      fd.append('images', img.file, img.file.name || `warehouse-${warehouseData.name}-${idx}.jpg`);
     });
 
     this.warehouseService.createWarehouse(fd).subscribe({
@@ -207,7 +239,7 @@ export class CreateWarehouseComponent implements OnInit, AfterViewInit {
       },
       error: (err) => {
         this.submitting.set(false);
-        this.submitError.set(err?.error?.message || 'An error occured.');
+        this.submitError.set(err?.error?.message || 'An error occurred.');
       },
     });
   }
