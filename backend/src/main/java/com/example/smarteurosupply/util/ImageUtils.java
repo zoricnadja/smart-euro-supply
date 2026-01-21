@@ -26,7 +26,7 @@ public class ImageUtils {
         Files.copy(file.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
     }
 
-    public static Path getImagePath(String dir, String filename) throws IOException {
+    public static String getImageFilename(String dir, String filename) throws IOException {
         if (dir == null || filename == null || dir.isBlank() || filename.isBlank()) {
             return null;
         }
@@ -36,7 +36,7 @@ public class ImageUtils {
         try (DirectoryStream<Path> stream =
                      Files.newDirectoryStream(directory, filename + ".*")) {
             for (Path path : stream) {
-                return path;
+                return path.getFileName().toString();
             }
         }
 
