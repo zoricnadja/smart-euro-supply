@@ -14,7 +14,7 @@
                     (click)="goToDetails(warehouse.id)"
                 >
                     <h3>{{ warehouse.name }}</h3>
-                    <p>Address: {{ warehouse.address }} {{ warehouse.city!.name }} {{warehouse.country!.name}}</p>
+                    <p>Address: {{ warehouse.address }} {{ warehouse.city.name || 'N/A' }} {{ warehouse.country.name || 'N/A' }}</p>
                 </div>
             }
         </div>

@@ -35,24 +35,19 @@ export class WarehousesComponent implements OnInit {
     });
   }
 
-  get paginatedWarehouses(): Warehouse[] {
-    const start = (this.currentPage - 1) * this.pageSize;
-    return this.warehouses.slice(start, start + this.pageSize);
-  }
-
   goToDetails(id: number): void {
     this.router.navigate(['/warehouses', id]);
   }
 
   nextPage(): void {
-    if (this.currentPage * this.pageSize < this.warehouses.length) {
+    if (this.currentPage < this.totalPages - 1) {
       this.currentPage++;
       this.loadWarehouses();
     }
   }
 
   prevPage(): void {
-    if (this.currentPage > 1) {
+    if (this.currentPage > 0) {
       this.currentPage--;
       this.loadWarehouses();
     }
