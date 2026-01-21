@@ -71,18 +71,34 @@ $radius: 10px;
 /* ===============================
    PAGE LAYOUT
    =============================== */
+
 .page {
   min-height: 100vh;
   padding: 20px;
-  flex-direction: column;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   background: #f4f4f4;
 
-  .card {
+  .modal-content {
+    width: 70%;
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.center-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.baseline-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.card {
     @include elevated-card;
-    width: min(680px, 92vw);
     padding: 28px 24px;
     display: flex;
     flex-direction: column;
@@ -101,15 +117,19 @@ $radius: 10px;
         letter-spacing: 0.3px;
       }
     }
-
-    .modal-content {
-      width: 70%;
-      // max-width: 640px;
-      display: flex;
-      flex-direction: column;
-    }
   }
-}
+
+  .half-width {
+    width: min(680px, 92vw);
+  }
+
+  .full-width {
+    width: 100%;
+  }
+
+  .width-90 {
+    width: 90%;
+  }
 
 /* ===============================
    FORMS
@@ -126,9 +146,6 @@ $radius: 10px;
   gap: 16px;
   width: 100%;
 }
-
-.full-width { width: 100%; }
-.half-width { width: 100%; }
 
 mat-form-field {
   width: 100%;
@@ -285,3 +302,70 @@ button, [role="button"], a, input, select, textarea {
     width: calc(50% - 8px);
   }
 }
+
+/* ===============================
+   TABLE-LIKE LIST
+   =============================== */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.item {
+  @include elevated-card;
+  display: grid;
+  grid-template-columns: 2fr 2fr 1fr auto;
+  align-items: center;
+  padding: 16px 18px;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+
+  &:hover {
+    background: #f9fcff;
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  h3 {
+    margin: 0 0 6px;
+    color: $primary-bg;
+  }
+
+  p {
+    margin: 0;
+    color: $text-muted;
+    font-size: 0.95rem;
+  }
+}
+
+/* ===============================
+   PAGINATION
+   =============================== */
+.pagination {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+
+  button {
+    @include btn-reset;
+    padding: 8px 14px;
+    background: $primary;
+    color: #fff;
+    border-radius: 4px;
+
+    &:hover {
+      background: $primary-hover;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+    }
+  }
+}
+

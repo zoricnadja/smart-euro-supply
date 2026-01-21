@@ -1,0 +1,36 @@
+<div class="page baseline-content">
+  <div class="width-90 card">
+    <div class="modal-header">
+      <h2>Warehouses</h2>
+    </div>
+    @if (warehouses.length == 0) {
+        <p>No warehouses available.</p> 
+    }
+    @else {
+        <div class="list" *ngIf="warehouses.length != 0">
+            <div
+                class="item"        
+                *ngFor="let warehouse of paginatedWarehouses"
+                (click)="goToDetails(warehouse.id)"
+            >
+                <h3>{{ warehouse.name }}</h3>
+                <p>Address: {{ warehouse.address }} {{ warehouse.city!.name }} {{warehouse.country!.name}}</p>
+            </div>
+        </div>
+    }
+
+    <div class="pagination">
+        <button mat-button (click)="prevPage()" [disabled]="currentPage === 1">
+            Previous
+        </button>
+        <span>Page {{ currentPage }}</span>
+        <button
+            mat-button
+            (click)="nextPage()"
+            [disabled]="currentPage * pageSize >= warehouses.length"
+        >
+            Next
+        </button>
+    </div>
+  </div>
+</div>
