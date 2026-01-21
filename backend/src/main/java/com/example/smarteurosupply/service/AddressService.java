@@ -15,8 +15,8 @@ public class AddressService {
     private final CityRepository cityRepository;
     private final CountryRepository countryRepository;
 
-    public Page<City> findCities(Pageable pageable) {
-        return cityRepository.findAll(pageable);
+    public Page<City> findCities(Pageable pageable, int countryId) {
+        return cityRepository.findAllByCountry_Id(countryId, pageable);
     }
 
     public Page<Country> findCountries(Pageable pageable) {

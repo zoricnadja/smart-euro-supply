@@ -13,6 +13,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @Slf4j
@@ -26,8 +27,8 @@ public class AddressController {
     private final CountryMapper countryMapper;
 
     @GetMapping(value = "/cities", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Page<CityDTO>> getCities(Pageable pageable) {
-        return ResponseEntity.ok(addressService.findCities(pageable).map(cityMapper::toDto));
+    public ResponseEntity<Page<CityDTO>> getCities(Pageable pageable, @RequestParam int countryId) {
+        return ResponseEntity.ok(addressService.findCities(pageable, countryId).map(cityMapper::toDto));
     }
 
     @GetMapping(value = "/countries", produces = MediaType.APPLICATION_JSON_VALUE)

@@ -1,13 +1,4 @@
-import {
-  Component,
-  ChangeDetectionStrategy,
-  OnInit,
-  AfterViewInit,
-  ViewChild,
-  ElementRef,
-  signal,
-  computed,
-} from '@angular/core';
+import { Component, ChangeDetectionStrategy, OnInit, AfterViewInit, ViewChild, ElementRef, signal, computed} from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import * as L from 'leaflet';
 import { Country, City } from '../../models/address.model';
@@ -17,8 +8,8 @@ import { AddressService } from '../../services/address.service';
 type ImagePreview = { file: File; url: string };
 
 @Component({
-  selector: 'app-create-warehouse',
   standalone: false,
+  selector: 'app-create-warehouse',
   templateUrl: './create-warehouse.component.html',
   styleUrl: '../../../styles.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,20 +22,16 @@ export class CreateWarehouseComponent implements OnInit, AfterViewInit {
   countries: Country[] = [];
   cities: City[] = [];
 
-  // UI state
   submitting = signal(false);
   submitError = signal<string | null>(null);
   submitSuccess = signal<boolean>(false);
   imagePreviews = signal<ImagePreview[]>([]);
 
-  // Reactive Form
   form = {} as FormGroup;
 
-  // Derived state
   imagesCount = computed(() => this.imagePreviews().length);
   canSubmit = computed(() => this.form.valid && !this.submitting());
 
-  // Config
   readonly MAX_IMAGES = 8;
   readonly MAX_IMAGE_MB = 5;
   readonly ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
@@ -62,7 +49,6 @@ export class CreateWarehouseComponent implements OnInit, AfterViewInit {
       address: ['', [Validators.required, Validators.minLength(4), Validators.maxLength(200)]],
       countryId: [null as number | null, Validators.required],
       cityId: [null as number | null, Validators.required],
-      description: [''],
       latitude: [null as number | null, Validators.required],
       longitude: [null as number | null, Validators.required],
     });

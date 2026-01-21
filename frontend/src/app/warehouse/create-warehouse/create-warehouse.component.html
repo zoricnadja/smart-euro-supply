@@ -1,4 +1,3 @@
-
 <div class="page">
   <div class="card">
     <div class="modal-header">
@@ -37,14 +36,8 @@
               </mat-select>
               <mat-error *ngIf="form.get('cityId')?.hasError('required')">Please select a city.</mat-error>
             </mat-form-field>
-
-            <mat-form-field class="full-width" appearance="outline">
-              <mat-label>Description (optional)</mat-label>
-              <textarea matInput formControlName="description" rows="3"></textarea>
-            </mat-form-field>
           </div>
 
-          <!-- Map -->
           <div class="map-wrapper">
             <label class="map-label">Location (click on the map to place a marker)</label>
             <div #mapContainer class="map-container" aria-label="Map to select location"></div>
@@ -57,7 +50,6 @@
             </div>
           </div>
 
-          <!-- Images -->
           <div class="file-upload-container">
             <input
               #fileInput
