@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Warehouse } from '../../models/warehouse.model';
 import { WarehouseService } from '../../services/warehouse.service';
@@ -15,7 +15,11 @@ export class WarehousesComponent implements OnInit {
   totalPages = 0;
   totalItems = 0;
 
-  constructor(private router: Router, private warehouseService: WarehouseService) {}
+  constructor(
+    private router: Router, 
+    private warehouseService: WarehouseService,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
     this.loadWarehouses();
@@ -27,6 +31,7 @@ export class WarehousesComponent implements OnInit {
         this.warehouses = page.content;
         this.totalItems = page.totalElements;
         this.totalPages = page.totalPages;
+        this.cdr.detectChanges();
         console.log('Warehouses loaded:', this.warehouses);
         console.log('Total items:', this.totalItems);
         console.log('Total pages:', this.totalPages);

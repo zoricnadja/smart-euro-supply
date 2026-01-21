@@ -4,7 +4,6 @@ import * as L from 'leaflet';
 import { Country, City } from '../../models/address.model';
 import { WarehouseService } from '../../services/warehouse.service';
 import { AddressService } from '../../services/address.service';
-import { ImageService } from '../../services/image.service';
 
 type ImagePreview = { file: File; url: string };
 
@@ -39,7 +38,6 @@ export class CreateWarehouseComponent implements OnInit, AfterViewInit {
     private fb: FormBuilder,
     private warehouseService: WarehouseService,
     private addressService: AddressService,
-    private imageService: ImageService
   ) {}
 
   ngOnInit(): void {
