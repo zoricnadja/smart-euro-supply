@@ -52,15 +52,15 @@
 
           <div class="file-upload-container">
             <input
-              #fileInput
+              #imageInput
               type="file"
               multiple
               accept="image/*"
-              (change)="onFilesSelected(fileInput.files)"
+              (change)="onFilesSelected(imageInput.files)"
               hidden
             />
-            <button mat-icon-button type="button" (click)="fileInput.click()" [disabled]="imagesCount() >= MAX_IMAGES">
-              <mat-icon>upload</mat-icon>
+            <button mat-icon-button type="button" color="primary" (click)="imageInput.click()" [disabled]="imagesCount() >= MAX_IMAGES">
+              <mat-icon>cloud_upload</mat-icon>
             </button>
             <span>Upload images ({{ imagesCount() }}/{{ MAX_IMAGES }})</span>
           </div>

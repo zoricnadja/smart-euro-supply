@@ -244,7 +244,7 @@ mat-form-field {
   @include btn-reset;
   margin-top: 12px;
   padding: 12px 20px;
-  background: $primary;
+  background: $primary !important;
   color: #fff !important;
   border-radius: 5px;
   text-align: center;
@@ -264,8 +264,8 @@ mat-form-field {
 /* ===============================
    FEEDBACK
    =============================== */
-.form-feedback.success { color: #1b873f; margin-top: 10px; }
-.form-feedback.error   { color: #b00020; margin-top: 10px; }
+.form-feedback.success { color: #297542; margin-top: 10px; }
+.form-feedback.error   { color: #651f2c; margin-top: 10px; }
 
 /* ===============================
    ACCESSIBILITY

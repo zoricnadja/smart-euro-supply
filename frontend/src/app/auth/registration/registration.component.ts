@@ -9,7 +9,6 @@ import { RegistrationRequest } from '../../models/user.model';
   selector: 'app-registration.component',
   standalone: false,
   templateUrl: './registration.component.html',
-  styleUrl: '../../../styles.scss',
 })
 export class RegistrationComponent {
   isProviderChecked = false;

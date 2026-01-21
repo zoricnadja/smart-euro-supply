@@ -11,7 +11,6 @@ type ImagePreview = { file: File; url: string };
   standalone: false,
   selector: 'app-create-warehouse',
   templateUrl: './create-warehouse.component.html',
-  styleUrl: '../../../styles.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CreateWarehouseComponent implements OnInit, AfterViewInit {
@@ -51,7 +50,7 @@ export class CreateWarehouseComponent implements OnInit, AfterViewInit {
       latitude: [null as number | null, Validators.required],
       longitude: [null as number | null, Validators.required],
     });
-    // When country changes, load cities
+
     this.form.get('countryId')!.valueChanges.subscribe((countryId) => {
       this.form.get('cityId')!.reset();
       this.cities = [];
@@ -62,7 +61,6 @@ export class CreateWarehouseComponent implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit(): void {
-    // Initialize Leaflet map (center on Serbia as a sensible default)
     this.map = L.map(this.mapContainer.nativeElement, {
       zoomControl: true,
       attributionControl: true
@@ -74,14 +72,12 @@ export class CreateWarehouseComponent implements OnInit, AfterViewInit {
         '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(this.map);
 
-    // Click to place / move marker
     this.map.on('click', (e: L.LeafletMouseEvent) => {
       const { lat, lng } = e.latlng;
       this.setMarker(lat, lng);
       this.form.patchValue({ latitude: lat, longitude: lng });
     });
 
-    // If you want geolocation to suggest start point:
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (pos) => {
@@ -89,7 +85,6 @@ export class CreateWarehouseComponent implements OnInit, AfterViewInit {
           const lng = pos.coords.longitude;
           this.map.setView([lat, lng], 12);
         },
-        () => { /* ignore */ }
       );
     }
   }
@@ -111,7 +106,6 @@ export class CreateWarehouseComponent implements OnInit, AfterViewInit {
         draggable: true,
       }).addTo(this.map);
 
-      // Allow dragging the marker to fine-tune the location
       this.marker.on('moveend', (ev: any) => {
         const { lat, lng } = ev.target.getLatLng();
         this.form.patchValue({ latitude: lat, longitude: lng });
@@ -119,25 +113,20 @@ export class CreateWarehouseComponent implements OnInit, AfterViewInit {
     }
   }
 
-  // --- API loads ---
   private loadCountries() {
-    this.addressService.getCountries(0, 100).subscribe({
-      next: (data) => (this.countries = data.content,
-        console.log(this.countries),
-        console.log(data)
-      ),
-      error: () => { /* handle UI error if needed */ },
+    this.addressService.getCountries(0, 147).subscribe({
+      next: (data) => this.countries = data.content,
+      error: () => console.error('Error loading countries'),
     });
   }
 
   private loadCities(countryId: number) {
     this.addressService.getCities(countryId, 0, 100).subscribe({
-      next: (data) => (this.cities = data.content),
-      error: () => { /* handle UI error if needed */ },
+      next: (data) => this.cities = data.content,
+      error: () => console.error('Error loading cities'),
     });
   }
 
-  // --- Images ---
   onFilesSelected(files: FileList | null) {
     if (!files) return;
 
@@ -151,26 +140,25 @@ export class CreateWarehouseComponent implements OnInit, AfterViewInit {
 
       // Validate type
       if (!this.ACCEPTED_IMAGE_TYPES.includes(file.type)) continue;
-
+      console.log(file.type);
       // Validate size
       const sizeMb = file.size / (1024 * 1024);
       if (sizeMb > this.MAX_IMAGE_MB) continue;
-
+      console.log(sizeMb);
       // Limit count
       if (current.length + toAdd.length >= this.MAX_IMAGES) break;
-
+      console.log(current.length + toAdd.length);
       const reader = new FileReader();
       reader.onload = () => {
         toAdd.push({ file, url: reader.result as string });
-        // Update state after last load to minimize re-renders
         if (toAdd.length + current.length === Math.min(files.length, this.MAX_IMAGES)) {
           this.imagePreviews.set([...current, ...toAdd]);
+          console.log(this.imagePreviews);
         }
       };
       reader.readAsDataURL(file);
     }
 
-    // Edge: if all rejected, force state update (no-op visually)
     if (toAdd.length === 0) {
       this.imagePreviews.set([...current]);
     }
@@ -182,7 +170,6 @@ export class CreateWarehouseComponent implements OnInit, AfterViewInit {
     this.imagePreviews.set(imgs);
   }
 
-  // --- Submit ---
   submit() {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -196,16 +183,13 @@ export class CreateWarehouseComponent implements OnInit, AfterViewInit {
     const formValue = this.form.getRawValue();
     const fd = new FormData();
 
-    // Append primitive fields
     fd.append('name', formValue.name!);
     fd.append('address', formValue.address!);
     fd.append('countryId', String(formValue.countryId!));
     fd.append('cityId', String(formValue.cityId!));
-    if (formValue.description) fd.append('description', formValue.description);
     fd.append('latitude', String(formValue.latitude!));
     fd.append('longitude', String(formValue.longitude!));
 
-    // Append images
     this.imagePreviews().forEach((img, idx) => {
       fd.append('images', img.file, img.file.name || `image-${idx}.jpg`);
     });
@@ -214,7 +198,6 @@ export class CreateWarehouseComponent implements OnInit, AfterViewInit {
       next: () => {
         this.submitting.set(false);
         this.submitSuccess.set(true);
-        // Optionally reset form and images
         this.form.reset();
         this.imagePreviews.set([]);
         if (this.marker) {
@@ -224,9 +207,8 @@ export class CreateWarehouseComponent implements OnInit, AfterViewInit {
       },
       error: (err) => {
         this.submitting.set(false);
-        this.submitError.set(err?.error?.message || 'Greška pri kreiranju magacina.');
+        this.submitError.set(err?.error?.message || 'An error occured.');
       },
     });
   }
 }
-``
