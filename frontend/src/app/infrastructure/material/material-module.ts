@@ -27,7 +27,7 @@ import { MatSortModule } from "@angular/material/sort";
 import { MatSelectModule } from '@angular/material/select';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatProgressSpinnerModule, MatSpinner } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatStepperModule } from '@angular/material/stepper';
 
@@ -67,6 +67,7 @@ import { MatStepperModule } from '@angular/material/stepper';
     MatButtonToggleModule,
     MatProgressSpinnerModule,
     MatStepperModule,
+    MatProgressSpinnerModule,
   ],
   exports: [
     MatToolbarModule,
@@ -97,6 +98,7 @@ import { MatStepperModule } from '@angular/material/stepper';
     MatButtonModule,
     MatTooltipModule,
     MatStepperModule,
+    MatProgressSpinnerModule,
   ]
 })
 export class MaterialModule { }
