@@ -9,13 +9,27 @@
     @else {
         <div class="list">
             @for (warehouse of warehouses; track $index) {
-                <div
-                    class="item"        
-                    (click)="goToDetails(warehouse.id)"
-                >
+                <div class="item">
                     <h3>{{ warehouse.name }}</h3>
                     <p>Address: {{ warehouse.address }} {{ warehouse.city.name || 'N/A' }} {{ warehouse.country.name || 'N/A' }}</p>
-                    <button mat-icon-button (click)="delete($index)">delete</button>
+                    <div class="item-actions">
+                        <button
+                        mat-icon-button
+                        color="warn"
+                        aria-label="Delete warehouse"
+                        type="button"
+                        (click)="delete($index)">
+                        <mat-icon>delete</mat-icon>
+                        </button>
+
+                        <button
+                        mat-icon-button
+                        type="button"
+                        aria-label="View warehouse details"
+                        (click)="goToDetails(warehouse.id)">
+                        <mat-icon>info</mat-icon>
+                        </button>
+                    </div>
                 </div>
             }
         </div>
