@@ -6,6 +6,7 @@ import { WarehouseService } from '../../services/warehouse.service';
   selector: 'app-warehouse-details.component',
   standalone: false,
   templateUrl: './warehouse-details.component.html',
+  styleUrls: ['./warehouse-details.component.scss']
 })
 export class WarehouseDetailsComponent implements OnInit {
   warehouse?: Warehouse;

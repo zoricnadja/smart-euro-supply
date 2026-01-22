@@ -64,6 +64,7 @@ public class WarehouseController {
     }
 
     @PutMapping
+    @PreAuthorize("hasAuthority('MANAGER')")
     public ResponseEntity<WarehouseResponse> updateWarehouse(
             @Valid @RequestBody UpdateWarehouseRequest updateWarehouseDTO) {
         Warehouse warehouse = warehouseMapper.toWarehouse(updateWarehouseDTO);
@@ -71,7 +72,20 @@ public class WarehouseController {
         return ResponseEntity.ok(warehouseMapper.toDto(warehouse));
     }
 
+    @PutMapping(value = "/{warehouseId}/images", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<Void> updateWarehouseImages(
+            @PathVariable int warehouseId,
+            @RequestParam("images") List<MultipartFile> images,
+            HttpServletRequest request
+            ) throws IOException {
+        String url = request.getScheme() + "://" +
+                request.getServerName() + "/api/v1/files/warehouses/" + warehouseId + "/";
+        warehouseService.saveImages(images, warehouseId, url);
+        return ResponseEntity.noContent().build();
+    }
+
     @DeleteMapping(value = "/{warehouseId}")
+    @PreAuthorize("hasAuthority('MANAGER')")
     public ResponseEntity<Void> deleteWarehouse(@PathVariable int warehouseId) {
         warehouseService.deleteWarehouse(warehouseId);
         return ResponseEntity.noContent().build();

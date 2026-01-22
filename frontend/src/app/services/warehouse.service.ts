@@ -3,7 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environment/environment';
 import { Page } from '../models/page.model';
-import { Warehouse } from '../models/warehouse.model';
+import { Sector, Warehouse } from '../models/warehouse.model';
 
 
 @Injectable({ providedIn: 'root' })
@@ -19,6 +19,10 @@ export class WarehouseService {
     return this.http.put<void>(`${environment.apiUrl}/warehouses`, formData);
   }
 
+  updateWarehouseImages(warehouseId: number, formData: FormData): Observable<void> {
+    return this.http.put<void>(`${environment.apiUrl}/warehouses/${warehouseId}/images`, formData);
+  }
+
   getWarehouses(page: number, size: number): Observable<Page<Warehouse>> {
     const params = new HttpParams().set('page', page).set('size', size);
     return this.http.get<Page<Warehouse>>(`${environment.apiUrl}/warehouses`, { params });
@@ -30,5 +34,17 @@ export class WarehouseService {
 
   deleteWarehouse(id: number): Observable<void> {
     return this.http.delete<void>(`${environment.apiUrl}/warehouses/${id}`);
+  }
+
+  addSector(sector: Sector): Observable<Sector> {
+    return this.http.post<Sector>(`${environment.apiUrl}/sectors`, sector);
+  }
+  
+  updateSector(sector: Sector): Observable<Sector> {
+    return this.http.put<Sector>(`${environment.apiUrl}/sectors`, sector);
+  }
+  
+  deleteSector(id: number): Observable<void> {
+    return this.http.delete<void>(`${environment.apiUrl}/sectors/${id}`);
   }
 }

@@ -1,23 +1,24 @@
 <div class="page baseline-content">
-  <div class="width-90 card">
-    <div class="modal-header">
-      <h2>{{ warehouse?.name || 'Warehouse Details' }}</h2>
+  <div class="warehouse-details-card">
+    <!-- Header with warehouse name and delete button -->
+    <div class="details-header">
+      <h1 class="warehouse-title">{{ warehouse?.name || 'Warehouse Details' }}</h1>
       <button
         mat-icon-button
         color="warn"
         aria-label="Delete warehouse"
         type="button"
         (click)="deleteWarehouse()"
-        class="header-action">
+        class="delete-warehouse-btn">
         <mat-icon class="material-icons">delete</mat-icon>
       </button>
     </div>
 
     @if (warehouse) {
-      <!-- Image Gallery Section with Edit Button -->
-      <div class="section-container bottom-margin">
-        <div class="section-header">
-          <h3 class="section-title">Images</h3>
+      <!-- Image Gallery Section -->
+      <div class="detail-section">
+        <div class="section-header-row">
+          <h2 class="section-heading">Images</h2>
           <button
             mat-mini-fab
             color="primary"
@@ -35,13 +36,17 @@
             }
           </div>
         } @else {
-          <p class="empty-state">No images available. Click edit to add images.</p>
+          <div class="empty-message">
+            <mat-icon class="material-icons">image</mat-icon>
+            <p>No images available. Click edit to add images.</p>
+          </div>
         }
       </div>
 
-      <div class="section-container bottom-margin">
-        <div class="section-header">
-          <h3 class="section-title">Basic Information</h3>
+      <!-- Basic Information Section -->
+      <div class="detail-section">
+        <div class="section-header-row">
+          <h2 class="section-heading">Basic Information</h2>
           <button
             mat-mini-fab
             color="primary"
@@ -52,37 +57,38 @@
           </button>
         </div>
 
-        <div class="info-grid">
-          <div class="row">
-            <span class="label">Name:</span>
-            <span class="value">{{ warehouse.name }}</span>
+        <div class="info-table">
+          <div class="info-row">
+            <span class="info-label">Name:</span>
+            <span class="info-value">{{ warehouse.name }}</span>
           </div>
 
-          <div class="row">
-            <span class="label">Address:</span>
-            <span class="value">{{ warehouse.address }}</span>
+          <div class="info-row">
+            <span class="info-label">Address:</span>
+            <span class="info-value">{{ warehouse.address }}</span>
           </div>
 
-          <div class="row">
-            <span class="label">City:</span>
-            <span class="value">{{ warehouse.city.name }}</span>
+          <div class="info-row">
+            <span class="info-label">City:</span>
+            <span class="info-value">{{ warehouse.city.name }}</span>
           </div>
 
-          <div class="row">
-            <span class="label">Country:</span>
-            <span class="value">{{ warehouse.country.name }}</span>
+          <div class="info-row">
+            <span class="info-label">Country:</span>
+            <span class="info-value">{{ warehouse.country.name }}</span>
           </div>
 
-          <div class="row">
-            <span class="label">Coordinates:</span>
-            <span class="value">{{ warehouse.latitude }}, {{ warehouse.longitude }}</span>
+          <div class="info-row">
+            <span class="info-label">Coordinates:</span>
+            <span class="info-value">{{ warehouse.latitude }}, {{ warehouse.longitude }}</span>
           </div>
         </div>
       </div>
 
-      <div class="section-container">
-        <div class="section-header">
-          <h3 class="section-title">Sectors</h3>
+      <!-- Sectors Section -->
+      <div class="detail-section">
+        <div class="section-header-row">
+          <h2 class="section-heading">Sectors</h2>
           <button
             mat-mini-fab
             color="primary"
@@ -116,31 +122,35 @@
                   </button>
                 </div>
 
-                <h4 class="sector-name">{{ sector.name }}</h4>
+                <h3 class="sector-name">{{ sector.name }}</h3>
 
                 @if (sector.description) {
                   <p class="sector-description">{{ sector.description }}</p>
                 }
 
-                <div class="sector-info">
-                  <div class="sector-row">
-                    <span class="sector-label">Last Temperature:</span>
-                    <span class="sector-value">{{ sector.lastMeasuredTemperature }}°C</span>
+                <div class="sector-stats">
+                  <div class="stat-item">
+                    <span class="stat-label">Last Temperature:</span>
+                    <span class="stat-value">{{ sector.lastMeasuredTemperature }}°C</span>
                   </div>
 
-                  <div class="sector-row">
-                    <span class="sector-label">Setpoint:</span>
-                    <span class="sector-value">{{ sector.temperatureSetpoint }}°C</span>
+                  <div class="stat-item">
+                    <span class="stat-label">Setpoint:</span>
+                    <span class="stat-value">{{ sector.temperatureSetpoint }}°C</span>
                   </div>
                 </div>
               </div>
             }
           </div>
         } @else {
-          <p class="empty-state">No sectors assigned to this warehouse. Click + to add a sector.</p>
+          <div class="empty-message">
+            <mat-icon class="material-icons">warehouse</mat-icon>
+            <p>No sectors assigned to this warehouse. Click + to add a sector.</p>
+          </div>
         }
       </div>
     } @else {
+        
       <div class="loading-state">
         <mat-spinner diameter="40"></mat-spinner>
         <p>Loading warehouse details...</p>

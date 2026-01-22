@@ -1,14 +1,12 @@
 package com.example.smarteurosupply.controller;
 
 import com.example.smarteurosupply.service.UserService;
-import com.example.smarteurosupply.service.WarehouseService;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
-import java.util.List;
 
 @Slf4j
 @RestController
@@ -17,7 +15,6 @@ import java.util.List;
 public class FileController {
 
     private final UserService userService;
-    private final WarehouseService warehouseService;
 
     @GetMapping("/profiles/{username}")
     public void getProfileImage(
