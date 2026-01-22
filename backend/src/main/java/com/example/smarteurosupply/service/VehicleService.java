@@ -77,9 +77,6 @@ public class VehicleService {
                 .orElseThrow(() -> new IllegalArgumentException("Invalid model ID"));
         vehicle.setModel(vehicleModel);
 
-        //TODO check image upload
-        vehicle.setImages(updateVehicleDTO.getImages());
-
         vehicle.setLicensePlate(updateVehicleDTO.getLicensePlate());
         vehicle.setWeightLimit(updateVehicleDTO.getWeightLimit());
 
