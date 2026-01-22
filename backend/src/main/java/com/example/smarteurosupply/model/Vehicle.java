@@ -19,10 +19,6 @@ public class Vehicle {
     int id;
     String licensePlate;
     float weightLimit;
-    @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(name = "vehicle_images", joinColumns = @JoinColumn(name = "vehicle_id"))
-    @Column(name = "image_url")
-    private List<String> images;
     @ManyToOne
     VehicleModel model;
     @OneToOne
