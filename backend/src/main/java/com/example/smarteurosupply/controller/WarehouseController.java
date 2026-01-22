@@ -1,10 +1,11 @@
 package com.example.smarteurosupply.controller;
 
-import com.example.smarteurosupply.dto.warehouse.CreateWarehouseRequest;
-import com.example.smarteurosupply.dto.warehouse.UpdateWarehouseRequest;
-import com.example.smarteurosupply.dto.warehouse.WarehouseResponse;
+import com.example.smarteurosupply.dto.warehouse.*;
+import com.example.smarteurosupply.mapper.SectorMapper;
 import com.example.smarteurosupply.mapper.WarehouseMapper;
+import com.example.smarteurosupply.model.Sector;
 import com.example.smarteurosupply.model.Warehouse;
+import com.example.smarteurosupply.service.SectorService;
 import com.example.smarteurosupply.service.WarehouseService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -29,6 +30,8 @@ import java.util.List;
 public class WarehouseController {
     private final WarehouseService warehouseService;
     private final WarehouseMapper warehouseMapper;
+    private final SectorMapper sectorMapper;
+    private final SectorService sectorService;
 
     @GetMapping
     @PreAuthorize("hasAuthority('MANAGER')")
@@ -73,15 +76,18 @@ public class WarehouseController {
     }
 
     @PutMapping(value = "/{warehouseId}/images", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<Void> updateWarehouseImages(
+    public ResponseEntity<WarehouseResponse> updateWarehouseImages(
             @PathVariable int warehouseId,
             @RequestParam("images") List<MultipartFile> images,
             HttpServletRequest request
             ) throws IOException {
+        Warehouse warehouse = warehouseService.findById(warehouseId);
+        WarehouseResponse warehouseResponse = warehouseMapper.toDto(warehouse);
         String url = request.getScheme() + "://" +
-                request.getServerName() + "/api/v1/files/warehouses/" + warehouseId + "/";
-        warehouseService.saveImages(images, warehouseId, url);
-        return ResponseEntity.noContent().build();
+                request.getServerName() + "/api/v1/files/warehouses/" + warehouse.getId() + "/";
+
+        warehouseResponse.setImageUrls(warehouseService.saveImages(images, warehouseResponse.getId(), url));
+        return ResponseEntity.ok(warehouseResponse);
     }
 
     @DeleteMapping(value = "/{warehouseId}")
@@ -89,5 +95,32 @@ public class WarehouseController {
     public ResponseEntity<Void> deleteWarehouse(@PathVariable int warehouseId) {
         warehouseService.deleteWarehouse(warehouseId);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping(value = "/{warehouseId}/sectors", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PreAuthorize("hasAuthority('MANAGER')")
+    public ResponseEntity<WarehouseResponse> addSector(
+            @Valid @RequestPart("data") CreateSectorRequest dto,
+            @PathVariable int warehouseId) {
+        Sector sector = sectorMapper.toSector(dto);
+        Warehouse warehouse = sectorService.add(sector, warehouseId);
+        return new ResponseEntity<>(warehouseMapper.toDto(warehouse), HttpStatus.CREATED);
+    }
+
+    @PutMapping(value = "/{warehouseId}/sectors", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PreAuthorize("hasAuthority('MANAGER')")
+    public ResponseEntity<SectorResponse> updateSector(
+            @Valid @RequestBody UpdateSectorRequest updateSectorDTO,
+            @PathVariable int warehouseId) {
+        Sector sector = sectorMapper.toSector(updateSectorDTO);
+        sector = sectorService.update(sector, warehouseId);
+        return ResponseEntity.ok(sectorMapper.toDto(sector));
+    }
+
+    @DeleteMapping(value = "/{warehouseId}/sectors/{sectorId}")
+    @PreAuthorize("hasAuthority('MANAGER')")
+    public ResponseEntity<WarehouseResponse> deleteSector(@PathVariable int sectorId, @PathVariable int warehouseId) {
+        Warehouse warehouse = sectorService.delete(sectorId, warehouseId);
+        return ResponseEntity.ok(warehouseMapper.toDto(warehouse));
     }
 }

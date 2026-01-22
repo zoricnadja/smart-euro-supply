@@ -84,7 +84,7 @@ export class WarehousesComponent implements OnInit {
 
     const confirmed = await firstValueFrom(dialogRef.afterClosed());
     if (confirmed) {
-      this.warehouseService.deleteWarehouse(warehouse.id).subscribe({
+      this.warehouseService.deleteWarehouse(warehouse.id!).subscribe({
         next: () => {
           console.log('Warehouse deleted');
           this.loadWarehouses();

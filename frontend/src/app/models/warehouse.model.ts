@@ -1,7 +1,7 @@
 import { City, Country, Location } from "./address.model";
 
 export interface Warehouse {
-    id: number;
+    id?: number;
     name: string;
     address: string;
     country: Country;
@@ -13,7 +13,7 @@ export interface Warehouse {
 }
 
 export interface Sector {
-    id: number;
+    id?: number;
     name: string;
     description: string;
     lastMeasuredTemperature: number;

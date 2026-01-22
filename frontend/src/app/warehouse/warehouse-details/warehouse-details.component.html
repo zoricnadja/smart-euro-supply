@@ -1,6 +1,5 @@
 <div class="page baseline-content">
   <div class="warehouse-details-card">
-    <!-- Header with warehouse name and delete button -->
     <div class="details-header">
       <h1 class="warehouse-title">{{ warehouse?.name || 'Warehouse Details' }}</h1>
       <button
@@ -15,142 +14,275 @@
     </div>
 
     @if (warehouse) {
-      <!-- Image Gallery Section -->
       <div class="detail-section">
         <div class="section-header-row">
           <h2 class="section-heading">Images</h2>
-          <button
+          @if (!isEditingImages) {
+            <button
             mat-mini-fab
             color="primary"
             aria-label="Edit images"
             type="button"
             (click)="editImages()">
-            <mat-icon class="material-icons">edit</mat-icon>
-          </button>
+              <mat-icon class="material-icons">edit</mat-icon>
+            </button>
+          }
         </div>
 
-        @if (warehouse.imageUrls && warehouse.imageUrls.length > 0) {
-          <div class="image-gallery">
-            @for (imageUrl of warehouse.imageUrls; track $index) {
-              <img [src]="imageUrl" alt="Warehouse image" />
+        @if (isEditingImages) {
+          <!-- Image Edit Mode -->
+          <div class="edit-container">
+            <div class="file-upload-container">
+              <input
+                #imageInput
+                type="file"
+                multiple
+                accept="image/*"
+                (change)="onFilesSelected($event)"
+                hidden
+              />
+              <button mat-icon-button type="button" color="primary" (click)="imageInput.click()" [disabled]="imagesCount() >= MAX_IMAGES">
+                <mat-icon class="material-icons">cloud_upload</mat-icon>
+              </button>
+              <span>Upload images ({{ imagesCount() }}/{{ MAX_IMAGES }})</span>
+            </div>
+
+            @if (imagePreviews().length) {
+              <div class="images-grid">
+                @for (img of imagePreviews(); track $index) {
+                  <div class="image-preview">
+                    <img class="preview-image" [src]="img.url" alt="Preview {{ $index + 1 }}" />
+                    <button mat-mini-fab color="warn" class="remove-image-btn" type="button" (click)="removeImage($index)">
+                      <mat-icon class="material-icons">close</mat-icon>
+                    </button>
+                  </div>
+                }
+              </div>
             }
+
+            <div class="edit-actions">
+              <button mat-raised-button color="primary" (click)="saveImages()">Save</button>
+              <button mat-stroked-button (click)="cancelImageEdit()">Cancel</button>
+            </div>
           </div>
         } @else {
-          <div class="empty-message">
-            <mat-icon class="material-icons">image</mat-icon>
-            <p>No images available. Click edit to add images.</p>
-          </div>
+          <!-- Image Display Mode -->
+          @if (warehouse.imageUrls && warehouse.imageUrls.length > 0) {
+            <div class="image-gallery">
+              @for (imageUrl of warehouse.imageUrls; track $index) {
+                <img [src]="imageUrl" alt="Warehouse image" />
+              }
+            </div>
+          } @else {
+            <div class="empty-message">
+              <mat-icon class="material-icons">image</mat-icon>
+              <p>No images available. Click edit to add images.</p>
+            </div>
+          }
         }
       </div>
 
-      <!-- Basic Information Section -->
       <div class="detail-section">
         <div class="section-header-row">
           <h2 class="section-heading">Basic Information</h2>
-          <button
+          @if (!isEditingBasicInfo) {
+           <button
             mat-mini-fab
             color="primary"
             aria-label="Edit basic information"
             type="button"
             (click)="editBasicInfo()">
-            <mat-icon class="material-icons">edit</mat-icon>
-          </button>
+              <mat-icon class="material-icons">edit</mat-icon>
+            </button>
+          }
         </div>
 
-        <div class="info-table">
-          <div class="info-row">
-            <span class="info-label">Name:</span>
-            <span class="info-value">{{ warehouse.name }}</span>
-          </div>
+        @if (isEditingBasicInfo) {
+          <div class="edit-container">
+            <form class="edit-form">
+              <mat-form-field>
+                <mat-label>Name</mat-label>
+                <input matInput [(ngModel)]="editedWarehouse.name" name="name" required>
+              </mat-form-field>
 
-          <div class="info-row">
-            <span class="info-label">Address:</span>
-            <span class="info-value">{{ warehouse.address }}</span>
-          </div>
+              <mat-form-field>
+                <mat-label>Address</mat-label>
+                <input matInput [(ngModel)]="editedWarehouse.address" name="address" required>
+              </mat-form-field>
 
-          <div class="info-row">
-            <span class="info-label">City:</span>
-            <span class="info-value">{{ warehouse.city.name }}</span>
-          </div>
+              <div class="form-row">
+                <mat-form-field class="half-width">
+                  <mat-label>Latitude</mat-label>
+                  <input matInput type="number" [(ngModel)]="editedWarehouse.latitude" name="latitude" required>
+                </mat-form-field>
 
-          <div class="info-row">
-            <span class="info-label">Country:</span>
-            <span class="info-value">{{ warehouse.country.name }}</span>
-          </div>
+                <mat-form-field class="half-width">
+                  <mat-label>Longitude</mat-label>
+                  <input matInput type="number" [(ngModel)]="editedWarehouse.longitude" name="longitude" required>
+                </mat-form-field>
+              </div>
+            </form>
 
-          <div class="info-row">
-            <span class="info-label">Coordinates:</span>
-            <span class="info-value">{{ warehouse.latitude }}, {{ warehouse.longitude }}</span>
+            <div class="edit-actions">
+              <button mat-raised-button color="primary" (click)="saveBasicInfo()">Save</button>
+              <button mat-stroked-button (click)="cancelBasicInfoEdit()">Cancel</button>
+            </div>
           </div>
-        </div>
+        } @else {
+          <div class="info-table">
+            <div class="info-row">
+              <span class="info-label">Name:</span>
+              <span class="info-value">{{ warehouse.name }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Address:</span>
+              <span class="info-value">{{ warehouse.address }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">City:</span>
+              <span class="info-value">{{ warehouse.city.name }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Country:</span>
+              <span class="info-value">{{ warehouse.country.name }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Coordinates:</span>
+              <span class="info-value">{{ warehouse.latitude }}, {{ warehouse.longitude }}</span>
+            </div>
+          </div>
+        }
       </div>
 
-      <!-- Sectors Section -->
       <div class="detail-section">
         <div class="section-header-row">
           <h2 class="section-heading">Sectors</h2>
-          <button
+          @if (!isAddingSector) {
+            <button
             mat-mini-fab
             color="primary"
             aria-label="Add new sector"
             type="button"
             (click)="addSector()">
-            <mat-icon class="material-icons">add</mat-icon>
-          </button>
+              <mat-icon class="material-icons">add</mat-icon>
+            </button>
+          }
         </div>
+
+        @if (isAddingSector) {
+          <div class="sector-edit-card">
+            <h3>Add New Sector</h3>
+            <form class="edit-form">
+              <mat-form-field>
+                <mat-label>Name</mat-label>
+                <input matInput [(ngModel)]="newSector.name" name="sectorName" required>
+              </mat-form-field>
+
+              <mat-form-field>
+                <mat-label>Description</mat-label>
+                <textarea matInput [(ngModel)]="newSector.description" name="sectorDescription" rows="3"></textarea>
+              </mat-form-field>
+
+              <div class="form-row">
+                <mat-form-field class="half-width">
+                  <mat-label>Last Measured Temperature (°C)</mat-label>
+                  <input matInput type="number" [(ngModel)]="newSector.lastMeasuredTemperature" name="lastTemp" required>
+                </mat-form-field>
+
+                <mat-form-field class="half-width">
+                  <mat-label>Temperature Setpoint (°C)</mat-label>
+                  <input matInput type="number" [(ngModel)]="newSector.temperatureSetpoint" name="setpoint" required>
+                </mat-form-field>
+              </div>
+            </form>
+
+            <div class="edit-actions">
+              <button mat-raised-button color="primary" (click)="saveNewSector()">Add Sector</button>
+              <button mat-stroked-button (click)="cancelAddSector()">Cancel</button>
+            </div>
+          </div>
+        }
 
         @if (warehouse.sectors && warehouse.sectors.length > 0) {
           <div class="sectors-grid">
             @for (sector of warehouse.sectors; track $index) {
               <div class="sector-card">
-                <!-- Sector Actions -->
-                <div class="sector-actions">
-                  <button
+                @if (editingSectorIndex === $index) {
+                  <form class="sector-edit-form">
+                    <mat-form-field>
+                      <mat-label>Name</mat-label>
+                      <input matInput [(ngModel)]="editedSector.name" name="editName{{ $index }}" required>
+                    </mat-form-field>
+
+                    <mat-form-field>
+                      <mat-label>Description</mat-label>
+                      <textarea matInput [(ngModel)]="editedSector.description" name="editDesc{{ $index }}" rows="2"></textarea>
+                    </mat-form-field>
+
+                    <mat-form-field>
+                      <mat-label>Last Temp (°C)</mat-label>
+                      <input matInput type="number" [(ngModel)]="editedSector.lastMeasuredTemperature" name="editLastTemp{{ $index }}">
+                    </mat-form-field>
+
+                    <mat-form-field>
+                      <mat-label>Setpoint (°C)</mat-label>
+                      <input matInput type="number" [(ngModel)]="editedSector.temperatureSetpoint" name="editSetpoint{{ $index }}">
+                    </mat-form-field>
+
+                    <div class="sector-edit-actions">
+                      <button mat-raised-button color="primary" type="button" (click)="saveSector()">Save</button>
+                      <button mat-stroked-button type="button" (click)="cancelSectorEdit()">Cancel</button>
+                    </div>
+                  </form>
+                } @else {
+                  <div class="sector-actions">
+                     <button
                     mat-icon-button
                     aria-label="Edit sector"
                     type="button"
                     (click)="editSector($index)">
-                    <mat-icon class="material-icons">edit</mat-icon>
-                  </button>
+                      <mat-icon class="material-icons">edit</mat-icon>
+                    </button>
                   <button
                     mat-icon-button
                     color="warn"
                     aria-label="Delete sector"
                     type="button"
                     (click)="deleteSector($index)">
-                    <mat-icon class="material-icons">delete</mat-icon>
-                  </button>
-                </div>
+                      <mat-icon class="material-icons">delete</mat-icon>
+                    </button>
+                  </div>
 
-                <h3 class="sector-name">{{ sector.name }}</h3>
+                  <h3 class="sector-name">{{ sector.name }}</h3>
 
-                @if (sector.description) {
-                  <p class="sector-description">{{ sector.description }}</p>
+                  @if (sector.description) {
+                    <p class="sector-description">{{ sector.description }}</p>
+                  }
+
+                  <div class="sector-stats">
+                    <div class="stat-item">
+                      <span class="stat-label">Last Temperature:</span>
+                      <span class="stat-value">{{ sector.lastMeasuredTemperature }}°C</span>
+                    </div>
+                    <div class="stat-item">
+                      <span class="stat-label">Setpoint:</span>
+                      <span class="stat-value">{{ sector.temperatureSetpoint }}°C</span>
+                    </div>
+                  </div>
                 }
-
-                <div class="sector-stats">
-                  <div class="stat-item">
-                    <span class="stat-label">Last Temperature:</span>
-                    <span class="stat-value">{{ sector.lastMeasuredTemperature }}°C</span>
-                  </div>
-
-                  <div class="stat-item">
-                    <span class="stat-label">Setpoint:</span>
-                    <span class="stat-value">{{ sector.temperatureSetpoint }}°C</span>
-                  </div>
-                </div>
               </div>
             }
           </div>
         } @else {
-          <div class="empty-message">
-            <mat-icon class="material-icons">warehouse</mat-icon>
-            <p>No sectors assigned to this warehouse. Click + to add a sector.</p>
-          </div>
+          @if (!isAddingSector) {
+            <div class="empty-message">
+              <mat-icon class="material-icons">warehouse</mat-icon>
+              <p>No sectors assigned to this warehouse. Click + to add a sector.</p>
+            </div>
+          }
         }
       </div>
     } @else {
-        
       <div class="loading-state">
         <mat-spinner diameter="40"></mat-spinner>
         <p>Loading warehouse details...</p>

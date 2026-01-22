@@ -15,12 +15,12 @@ export class WarehouseService {
     return this.http.post<void>(`${environment.apiUrl}/warehouses`, formData);
   }
 
-  updateWarehouse(formData: FormData): Observable<void> {
-    return this.http.put<void>(`${environment.apiUrl}/warehouses`, formData);
+  updateWarehouse(warehouse: Warehouse): Observable<Warehouse> {
+    return this.http.put<Warehouse>(`${environment.apiUrl}/warehouses`, warehouse);
   }
 
-  updateWarehouseImages(warehouseId: number, formData: FormData): Observable<void> {
-    return this.http.put<void>(`${environment.apiUrl}/warehouses/${warehouseId}/images`, formData);
+  updateWarehouseImages(warehouseId: number, formData: FormData): Observable<Warehouse> {
+    return this.http.put<Warehouse>(`${environment.apiUrl}/warehouses/${warehouseId}/images`, formData);
   }
 
   getWarehouses(page: number, size: number): Observable<Page<Warehouse>> {
@@ -36,15 +36,15 @@ export class WarehouseService {
     return this.http.delete<void>(`${environment.apiUrl}/warehouses/${id}`);
   }
 
-  addSector(sector: Sector): Observable<Sector> {
-    return this.http.post<Sector>(`${environment.apiUrl}/sectors`, sector);
+  addSector(sector: Sector, warehouseId: number): Observable<Warehouse> {
+    return this.http.post<Warehouse>(`${environment.apiUrl}/warehouses/${warehouseId}/sectors`, sector);
   }
   
-  updateSector(sector: Sector): Observable<Sector> {
-    return this.http.put<Sector>(`${environment.apiUrl}/sectors`, sector);
+  updateSector(sector: Sector, warehouseId: number): Observable<Sector> {
+    return this.http.put<Sector>(`${environment.apiUrl}/warehouses/${warehouseId}}/sectors`, sector);
   }
   
-  deleteSector(id: number): Observable<void> {
-    return this.http.delete<void>(`${environment.apiUrl}/sectors/${id}`);
+  deleteSector(sectorId: number, warehouseId: number): Observable<Warehouse> {
+    return this.http.delete<Warehouse>(`${environment.apiUrl}/warehouses/${warehouseId}/sectors/${sectorId}`);
   }
 }
