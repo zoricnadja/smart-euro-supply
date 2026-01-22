@@ -33,4 +33,28 @@ export class WarehouseDetailsComponent implements OnInit {
       });
     }
   }
+
+  deleteWarehouse(): void {
+  // Implementacija za brisanje skladišta
+  }
+
+  editImages(): void {
+    // Otvori modal/formu za izmenu slika
+  }
+
+  editBasicInfo(): void {
+    // Otvori modal/formu za izmenu osnovnih info
+  }
+
+  addSector(): void {
+    // Otvori modal/formu za dodavanje sektora
+  }
+
+  editSector(index: number): void {
+    // Otvori modal/formu za izmenu sektora
+  }
+
+  deleteSector(index: number): void {
+    // Implementacija za brisanje sektora
+  }
 }

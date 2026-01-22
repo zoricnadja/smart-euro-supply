@@ -2,19 +2,56 @@
   <div class="width-90 card">
     <div class="modal-header">
       <h2>{{ warehouse?.name || 'Warehouse Details' }}</h2>
+      <button
+        mat-icon-button
+        color="warn"
+        aria-label="Delete warehouse"
+        type="button"
+        (click)="deleteWarehouse()"
+        class="header-action">
+        <mat-icon class="material-icons">delete</mat-icon>
+      </button>
     </div>
 
     @if (warehouse) {
-      @if (warehouse.imageUrls && warehouse.imageUrls.length > 0) {
-        <div class="image-gallery bottom-margin">
-          @for (imageUrl of warehouse.imageUrls; track $index) {
-            <img [src]="imageUrl" alt="Warehouse image" />
-          }
+      <!-- Image Gallery Section with Edit Button -->
+      <div class="section-container bottom-margin">
+        <div class="section-header">
+          <h3 class="section-title">Images</h3>
+          <button
+            mat-mini-fab
+            color="primary"
+            aria-label="Edit images"
+            type="button"
+            (click)="editImages()">
+            <mat-icon class="material-icons">edit</mat-icon>
+          </button>
         </div>
-      }
 
-      <div class="full-width bottom-margin center-content">
-        <h3 class="section-title">Basic Information</h3>
+        @if (warehouse.imageUrls && warehouse.imageUrls.length > 0) {
+          <div class="image-gallery">
+            @for (imageUrl of warehouse.imageUrls; track $index) {
+              <img [src]="imageUrl" alt="Warehouse image" />
+            }
+          </div>
+        } @else {
+          <p class="empty-state">No images available. Click edit to add images.</p>
+        }
+      </div>
+
+      <div class="section-container bottom-margin">
+        <div class="section-header">
+          <h3 class="section-title">Basic Information</h3>
+          <button
+            mat-mini-fab
+            color="primary"
+            aria-label="Edit basic information"
+            type="button"
+            (click)="editBasicInfo()">
+            <mat-icon class="material-icons">edit</mat-icon>
+          </button>
+        </div>
+
         <div class="info-grid">
           <div class="row">
             <span class="label">Name:</span>
@@ -43,13 +80,42 @@
         </div>
       </div>
 
-      <div class="sectors-section">
-        <h3 class="section-title">Sectors</h3>
+      <div class="section-container">
+        <div class="section-header">
+          <h3 class="section-title">Sectors</h3>
+          <button
+            mat-mini-fab
+            color="primary"
+            aria-label="Add new sector"
+            type="button"
+            (click)="addSector()">
+            <mat-icon class="material-icons">add</mat-icon>
+          </button>
+        </div>
 
         @if (warehouse.sectors && warehouse.sectors.length > 0) {
           <div class="sectors-grid">
             @for (sector of warehouse.sectors; track $index) {
               <div class="sector-card">
+                <!-- Sector Actions -->
+                <div class="sector-actions">
+                  <button
+                    mat-icon-button
+                    aria-label="Edit sector"
+                    type="button"
+                    (click)="editSector($index)">
+                    <mat-icon class="material-icons">edit</mat-icon>
+                  </button>
+                  <button
+                    mat-icon-button
+                    color="warn"
+                    aria-label="Delete sector"
+                    type="button"
+                    (click)="deleteSector($index)">
+                    <mat-icon class="material-icons">delete</mat-icon>
+                  </button>
+                </div>
+
                 <h4 class="sector-name">{{ sector.name }}</h4>
 
                 @if (sector.description) {
@@ -71,7 +137,7 @@
             }
           </div>
         } @else {
-          <p class="empty-state">No sectors assigned to this warehouse.</p>
+          <p class="empty-state">No sectors assigned to this warehouse. Click + to add a sector.</p>
         }
       </div>
     } @else {
