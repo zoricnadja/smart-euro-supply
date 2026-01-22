@@ -8,6 +8,7 @@ import { Warehouse } from '../models/warehouse.model';
 
 @Injectable({ providedIn: 'root' })
 export class WarehouseService {
+
   constructor(private http: HttpClient) {}
 
   createWarehouse(formData: FormData): Observable<void> {
@@ -25,5 +26,9 @@ export class WarehouseService {
 
   getWarehouseById(id: number): Observable<Warehouse> {
     return this.http.get<Warehouse>(`${environment.apiUrl}/warehouses/${id}`);
+  }
+
+  deleteWarehouse(id: number): Observable<void> {
+    return this.http.delete<void>(`${environment.apiUrl}/warehouses/${id}`);
   }
 }

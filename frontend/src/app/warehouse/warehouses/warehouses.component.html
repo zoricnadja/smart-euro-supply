@@ -15,6 +15,7 @@
                 >
                     <h3>{{ warehouse.name }}</h3>
                     <p>Address: {{ warehouse.address }} {{ warehouse.city.name || 'N/A' }} {{ warehouse.country.name || 'N/A' }}</p>
+                    <button mat-icon-button (click)="delete($index)">delete</button>
                 </div>
             }
         </div>
