@@ -1,15 +1,14 @@
 package com.example.smarteurosupply.controller;
 
-import com.example.smarteurosupply.dto.vehicle.CreateVehicleDTO;
-import com.example.smarteurosupply.dto.vehicle.CreatedVehicleDTO;
-import com.example.smarteurosupply.dto.vehicle.UpdateVehicleDTO;
-import com.example.smarteurosupply.dto.vehicle.UpdatedVehicleDTO;
+import com.example.smarteurosupply.dto.vehicle.*;
 import com.example.smarteurosupply.service.VehicleService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/vehicles")
@@ -34,4 +33,17 @@ public class VehicleController {
         UpdatedVehicleDTO updatedVehicle = vehicleService.updateVehicle(vehicleId, updateVehicleDTO);
         return new ResponseEntity<>(updatedVehicle, HttpStatus.OK);
     }
+
+    @GetMapping("/models/{brandId}")
+    public ResponseEntity<List<GetVehicleModelDTO>> getVehicleModelsByBrandId(@PathVariable int brandId) {
+        List<GetVehicleModelDTO> vehicleModels = vehicleService.getVehicleModelsByBrandId(brandId);
+        return new ResponseEntity<>(vehicleModels, HttpStatus.OK);
+    }
+
+    @GetMapping("/brands")
+    public ResponseEntity<List<GetVehicleBrandDTO>> getAllVehicleBrands() {
+        List<GetVehicleBrandDTO> vehicleBrands = vehicleService.getAllVehicleBrands();
+        return new ResponseEntity<>(vehicleBrands, HttpStatus.OK);
+    }
+
 }

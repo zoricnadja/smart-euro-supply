@@ -4,7 +4,9 @@ import com.example.smarteurosupply.model.VehicleModel;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-@Repository
-public interface VehicleModelRepository extends JpaRepository<VehicleModel,Integer> {
-}
+import java.util.List;
 
+@Repository
+public interface VehicleModelRepository extends JpaRepository<VehicleModel, Integer> {
+    List<VehicleModel> findByBrandId(int brandId);
+}
