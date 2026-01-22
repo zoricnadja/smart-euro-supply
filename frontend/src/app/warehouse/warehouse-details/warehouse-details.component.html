@@ -1,90 +1,84 @@
-
 <div class="page baseline-content">
   <div class="width-90 card">
-   <div class="modal-header">
-      <h2>Warehouse details</h2>
-      <h2>{{ warehouse?.name }}</h2>
+    <div class="modal-header">
+      <h2>{{ warehouse?.name || 'Warehouse Details' }}</h2>
     </div>
+
     @if (warehouse) {
-        @if (warehouse.imageUrls && warehouse.imageUrls.length != 0) {
-            <div class="image-gallery bottom-margin">
-                @for (imageUrl of warehouse.imageUrls; track $index) {
-                    <img
-                        [src]="imageUrl"
-                        alt="Warehouse image"
-                        />
-                }
-            </div>
-        }
-        <div class="bottom-margin">
-            <div class="row">
-                <span class="label">Name:  </span>
-                <span class="value">{{ warehouse.name }}</span>
-            </div>
-
-            <div class="row">
-                <span class="label">Address:  </span>
-                <span class="value">{{ warehouse.address }}</span>
-            </div>
-
-            <div class="row">
-                <span class="label">Country:  </span>
-                <span class="value">{{ warehouse.country.name }}</span>
-            </div>
-
-            <div class="row">
-                <span class="label">City:  </span>
-                <span class="value">{{ warehouse.city.name }}</span>
-            </div>
-
-            <div class="row">
-                <span class="label">Latitude:  </span>
-                <span class="value">{{ warehouse.latitude }}</span>
-            </div>
-
-            <div class="row">
-                <span class="label">Longitude:  </span>
-                <span class="value">{{ warehouse.longitude }}</span>
-            </div>
+      @if (warehouse.imageUrls && warehouse.imageUrls.length > 0) {
+        <div class="image-gallery bottom-margin">
+          @for (imageUrl of warehouse.imageUrls; track $index) {
+            <img [src]="imageUrl" alt="Warehouse image" />
+          }
         </div>
+      }
 
+      <div class="full-width bottom-margin center-content">
+        <h3 class="section-title">Basic Information</h3>
+        <div class="info-grid">
+          <div class="row">
+            <span class="label">Name:</span>
+            <span class="value">{{ warehouse.name }}</span>
+          </div>
+
+          <div class="row">
+            <span class="label">Address:</span>
+            <span class="value">{{ warehouse.address }}</span>
+          </div>
+
+          <div class="row">
+            <span class="label">City:</span>
+            <span class="value">{{ warehouse.city.name }}</span>
+          </div>
+
+          <div class="row">
+            <span class="label">Country:</span>
+            <span class="value">{{ warehouse.country.name }}</span>
+          </div>
+
+          <div class="row">
+            <span class="label">Coordinates:</span>
+            <span class="value">{{ warehouse.latitude }}, {{ warehouse.longitude }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sectors-section">
         <h3 class="section-title">Sectors</h3>
 
-        @if (warehouse.sectors) {
-            <div class="sectors-grid">
-                @for (sector of warehouse.sectors; track $index) {
-                    <div class="sector-card">
-                        <h4>{{ sector.name }}</h4>
+        @if (warehouse.sectors && warehouse.sectors.length > 0) {
+          <div class="sectors-grid">
+            @for (sector of warehouse.sectors; track $index) {
+              <div class="sector-card">
+                <h4 class="sector-name">{{ sector.name }}</h4>
 
-                            <p class="description">
-                                {{ sector.description }}
-                            </p>
-                        <div class="sector-row">
-                            <span class="label">Last Measured Temp</span>
-                            <span class="value">
-                            {{ sector.lastMeasuredTemperature }} °C
-                            </span>
-                        </div>
-
-                        <div class="sector-row">
-                            <span class="label">Temperature Setpoint</span>
-                            <span class="value">
-                            {{ sector.temperatureSetpoint }} °C
-                            </span>
-                        </div>
-                    </div>
+                @if (sector.description) {
+                  <p class="sector-description">{{ sector.description }}</p>
                 }
-            </div>
-        }
-        @else {
-            <p class="empty">No sectors assigned to this warehouse.</p>
-        }
 
-    }
-    @else {
-        <div class="loading">
-        Loading warehouse details...
-        </div>
+                <div class="sector-info">
+                  <div class="sector-row">
+                    <span class="sector-label">Last Temperature:</span>
+                    <span class="sector-value">{{ sector.lastMeasuredTemperature }}°C</span>
+                  </div>
+
+                  <div class="sector-row">
+                    <span class="sector-label">Setpoint:</span>
+                    <span class="sector-value">{{ sector.temperatureSetpoint }}°C</span>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="empty-state">No sectors assigned to this warehouse.</p>
+        }
+      </div>
+    } @else {
+      <div class="loading-state">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p>Loading warehouse details...</p>
+      </div>
     }
   </div>
 </div>
