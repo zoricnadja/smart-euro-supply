@@ -188,6 +188,8 @@
   height: 36px !important;
   z-index: 2;
   opacity: 0;
+  border-radius: inherit;
+  cursor: pointer;
   transform: scale(0.8);
   transition: all 0.3s ease;
   box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4) !important;
@@ -226,19 +228,39 @@
   }
 }
 
-::ng-deep .mat-mdc-dialog-actions {
-  padding: 20px 24px !important;
-  border-top: 1px solid #e2e8f0;
-  
-  button {
-    min-width: 120px;
-    font-weight: 600;
-  }
+::ng-deep .actions {
+    padding: 20px 24px !important;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: center;
+    position: relative;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: auto;
+    margin: 0;
+    button {
+        max-width: 140px !important;
+        font-weight: 600;
+        color: var(--mat-button-outlined-label-text-color, var(--mat-sys-primary));
+        border-color: var(--mat-button-outlined-outline-color, var(--mat-sys-outline));
+        transition: none !important;
+        animation: none !important;
+        margin: 0 1rem;
+        padding: 0.5rem 0;
+        border-radius: 6px;
+    }
 }
 
-::ng-deep .mat-mdc-dialog-content {
-  padding: 24px !important;
-  max-height: 70vh;
+::ng-deep .content {
+    padding: 24px !important;
+    max-height: 70vh;
+    display: block;
+    flex-grow: 1;
+    box-sizing: border-box;
+    margin: 0;
+    overflow: auto;
 }
 
 @media (max-width: 768px) {

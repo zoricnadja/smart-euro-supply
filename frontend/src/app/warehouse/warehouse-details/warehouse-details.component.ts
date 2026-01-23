@@ -1,9 +1,9 @@
-import { Component, OnInit, signal, ChangeDetectorRef, ViewChild, TemplateRef } from '@angular/core';
+import { Component, OnInit, signal, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { MatDialog } from '@angular/material/dialog';
 import { Warehouse, Sector } from '../../models/warehouse.model';
 import { WarehouseService } from '../../services/warehouse.service';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup } from '@angular/forms';
 import { ImageUploadDialogComponent } from '../../shared/image-upload-dialog/image-upload-dialog.component';
 
 interface ImagePreview {
@@ -107,6 +107,7 @@ export class WarehouseDetailsComponent implements OnInit {
 openImageDialog(): void {
   const dialogRef = this.dialog.open(ImageUploadDialogComponent, {
     width: '700px',
+     panelClass: 'image-upload-dialog',
     data: {
       imageUrls: this.warehouse?.imageUrls || [],
       warehouseId: this.warehouse?.id
@@ -115,7 +116,6 @@ openImageDialog(): void {
 
   dialogRef.afterClosed().subscribe(result => {
     if (result) {
-      // result contains: { newFiles: File[], deletedUrls: string[] }
       this.uploadImages(result.newFiles, result.deletedUrls);
     }
   });
@@ -123,7 +123,8 @@ openImageDialog(): void {
 
 uploadImages(newFiles: File[], deletedUrls: string[]): void {
   const formData = new FormData();
-  
+  console.log(deletedUrls)
+  console.log(newFiles)
   newFiles.forEach(file => {
     formData.append('newImages', file);
   });

@@ -1,4 +1,4 @@
-<mat-dialog-content>
+<mat-dialog-content class="content">
   <div class="file-upload-container">
     <input
       #fileInput
@@ -80,7 +80,7 @@
   }
 </mat-dialog-content>
 
-<mat-dialog-actions align="center">
-  <button mat-stroked-button (click)="onCancel()">Cancel</button>
-  <button mat-raised-button color="primary" (click)="onSave()">Save Changes</button>
+<mat-dialog-actions class="actions" align="center">
+  <button mat-stroked-button class="cancel-btn" (click)="onCancel()">Cancel</button>
+  <button mat-raised-button class="submit-btn" (click)="onSave()">Save Changes</button>
 </mat-dialog-actions>
