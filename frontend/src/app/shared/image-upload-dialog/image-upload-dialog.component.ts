@@ -14,7 +14,6 @@ interface ImagePreview {
 @Component({
   selector: 'app-image-upload-dialog',
   templateUrl: './image-upload-dialog.component.html',
-  standalone: false,
   styleUrls: ['./image-upload-dialog.component.scss']
 })
 export class ImageUploadDialogComponent implements OnInit {

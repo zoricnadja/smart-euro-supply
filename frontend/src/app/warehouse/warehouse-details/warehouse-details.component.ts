@@ -115,6 +115,7 @@ openImageDialog(): void {
   });
 
   dialogRef.afterClosed().subscribe(result => {
+    console.log(result)
     if (result) {
       this.uploadImages(result.newFiles, result.deletedUrls);
     }
