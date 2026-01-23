@@ -54,12 +54,13 @@ export class AuthService {
     return this.userService.currentUser != null;
   }
 
-  getRoles(): string[] {
-    if(!this.token) return [];
-    const payload = JSON.parse(atob(this.token.accessToken.split('.')[1] || ''));
-    console.log(this.token)
-    console.log(payload)
-    return payload.roles ?? [];
+  getRole(): string {
+    let currentToken = this.token?.accessToken
+    if(!this.token) {
+      currentToken = localStorage.getItem('jwt')!
+    };
+    const payload = JSON.parse(atob(currentToken!.split('.')[1] || ''));
+    return payload.role ?? '';
   }
   
   tokenIsPresent() {

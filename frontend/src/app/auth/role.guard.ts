@@ -15,8 +15,8 @@ export class RoleGuard implements CanActivate {
       return true;
     }
 
-    const userRoles = this.auth.getRoles();
-    const hasRole = allowed.some(r => userRoles.includes(r));
+    const userRole = this.auth.getRole();
+    const hasRole = allowed?.includes(userRole);
     return hasRole ? true : this.router.createUrlTree(['/forbidden']);
   }
 }
