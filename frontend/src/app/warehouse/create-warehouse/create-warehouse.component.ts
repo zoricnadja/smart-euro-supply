@@ -167,14 +167,12 @@ export class CreateWarehouseComponent implements OnInit, AfterViewInit {
 
     validFiles.forEach((file) => {
       const reader = new FileReader();
-      console.log('Processing file:', file.name);
       reader.onload = () => {
         newPreviews.push({ file, url: reader.result as string });
         processedCount++;
 
         if (processedCount === validFiles.length) {
           this.imagePreviews.set([...current, ...newPreviews]);
-          console.log('Images added:', newPreviews.length);
         }
       };
 

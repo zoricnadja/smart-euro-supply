@@ -7,6 +7,7 @@ import { FormBuilder, FormGroup } from '@angular/forms';
 import { ImageUploadDialogComponent } from '../../shared/image-upload-dialog/image-upload-dialog.component';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { BasicInfoDialogComponent } from '../basic-info-dialog/basic-info-dialog.component';
+import { CreateSectorDialogComponent } from '../create-sector-dialog/create-sector-dialog.component';
 
 interface ImagePreview {
   url: string;
@@ -108,51 +109,18 @@ uploadImages(newFiles: File[], deletedUrls: string[]): void {
 
   // // ==================== ADD SECTOR DIALOG ====================
 
-  // openAddSectorDialog(): void {
-  //   this.addSectorForm = this.fb.group({
-  //     name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
-  //     description: ['', [Validators.required]],
-  //     lastMeasuredTemperature: [null as number | null, [Validators.required]],
-  //     temperatureSetpoint: [null as number | null, [Validators.required]],
-  //   });
+  openAddSectorDialog(): void {
+   const dialogRef = this.dialog.open(CreateSectorDialogComponent, {
+      width: '700px',
+      data: this.warehouseId,
+    });
 
-  //   this.currentDialogRef = this.dialog.open(this.addSectorDialog, {
-  //     width: '600px',
-  //     disableClose: false
-  //   });
-
-  //   this.currentDialogRef.afterClosed().subscribe(() => {
-  //     this.addSectorForm.reset();
-  //   });
-  // }
-
-  // saveNewSector(): void {
-  //   if (this.addSectorForm.invalid) {
-  //     console.log("Form is invalid", this.addSectorForm.value);
-  //     console.log("Form errors:", this.addSectorForm.errors);
-  //     Object.keys(this.addSectorForm.controls).forEach(key => {
-  //       const control = this.addSectorForm.get(key);
-  //       console.log(`${key}:`, control?.value, control?.errors);
-  //     });
-  //     return;
-  //   }
-
-  //   const formValue = this.addSectorForm.getRawValue();
-  //   const newSector = {
-  //     name: formValue.name,
-  //     description: formValue.description,
-  //     lastMeasuredTemperature: formValue.lastMeasuredTemperature,
-  //     temperatureSetpoint: formValue.temperatureSetpoint,
-  //   };
-
-  //   this.warehouseService.addSector(newSector, this.warehouse?.id!).subscribe({
-  //     next: (warehouse) => {
-  //       this.warehouse = warehouse;
-  //       this.currentDialogRef?.close();
-  //     },
-  //     error: (error) => console.error('Error adding sector:', error)
-  //   });
-  // }
+    dialogRef.afterClosed().subscribe(result => {
+      if (!result) return;
+      this.warehouse = result;
+      this.cdr.detectChanges();      
+    });
+  }
 
   // // ==================== EDIT SECTOR DIALOG ====================
 

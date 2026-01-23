@@ -37,9 +37,6 @@ export class WarehousesComponent implements OnInit {
         this.totalItems = page.totalElements;
         this.totalPages = page.totalPages;
         this.cdr.detectChanges();
-        console.log('Warehouses loaded:', this.warehouses);
-        console.log('Total items:', this.totalItems);
-        console.log('Total pages:', this.totalPages);
       },
       error: (error) => console.error('Error fetching warehouses:', error)
     });
@@ -86,7 +83,6 @@ export class WarehousesComponent implements OnInit {
     if (confirmed) {
       this.warehouseService.deleteWarehouse(warehouse.id!).subscribe({
         next: () => {
-          console.log('Warehouse deleted');
           this.loadWarehouses();
         },
         error: (error: Error) => console.error('Error deleting warehouse:', error)

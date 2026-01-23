@@ -19,6 +19,6 @@ export interface Sector {
     id?: number;
     name: string;
     description: string;
-    lastMeasuredTemperature: number;
+    lastMeasuredTemperature?: number;
     temperatureSetpoint: number;
 }
