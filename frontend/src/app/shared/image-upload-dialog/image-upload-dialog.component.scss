@@ -250,30 +250,9 @@
     margin: 0;
     button {
         max-width: 140px !important;
-        font-weight: 600;
-        color: var(--mat-button-outlined-label-text-color, var(--mat-sys-primary));
-        border-color: var(--mat-button-outlined-outline-color, var(--mat-sys-outline));
-        transition: none !important;
-        animation: none !important;
         margin: 0 1rem;
         padding: 0.5rem 0;
-        border-radius: 6px;
-        text-decoration: none;
-            -webkit-user-select: none;
-        user-select: none;
-        position: relative;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        box-sizing: border-box;
-        min-width: 64px;
-        border: none;
-        outline: none;
-        line-height: inherit;
-        overflow: visible;
-        vertical-align: middle;
-        background: rgba(0, 0, 0, 0);
-        padding: 0 8px;
+        height: 2.5rem;
     }
 }
 

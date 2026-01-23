@@ -77,7 +77,7 @@ public class WarehouseController {
 
     @PutMapping(value = "/{warehouseId}/images", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<WarehouseResponse> updateWarehouseImages(
-            @PathVariable int warehouseId,
+            @PathVariable Integer warehouseId,
             @RequestPart(value = "newImages", required = false) List<MultipartFile> newImages,
             @RequestPart(value = "imagesToDelete", required = false) List<String> imagesToDelete,
             HttpServletRequest request

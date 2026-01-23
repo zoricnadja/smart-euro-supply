@@ -115,25 +115,28 @@ openImageDialog(): void {
   });
 
   dialogRef.afterClosed().subscribe(result => {
-    console.log(result)
-    if (result) {
-      this.uploadImages(result.newFiles, result.deletedUrls);
+    if (!result) return;
+
+    const { newFiles = [], deletedUrls = [] } = result;
+
+    if (newFiles.length === 0 && deletedUrls.length === 0) {
+      return;
     }
-  });
+
+    this.uploadImages(newFiles, deletedUrls);
+    });
 }
 
 uploadImages(newFiles: File[], deletedUrls: string[]): void {
   const formData = new FormData();
-  console.log(deletedUrls)
-  console.log(newFiles)
   newFiles.forEach(file => {
     formData.append('newImages', file);
   });
-  console.log(newFiles)
-  console.log(formData.get('images'))
-  deletedUrls.forEach(url => {
-    formData.append('imagesToDelete', url);
-  });
+  formData.append(
+    'imagesToDelete',
+    new Blob([JSON.stringify(deletedUrls)], { type: 'application/json' })
+  );
+
 
   this.warehouseService.updateWarehouseImages(this.warehouseId, formData)
     .subscribe({
