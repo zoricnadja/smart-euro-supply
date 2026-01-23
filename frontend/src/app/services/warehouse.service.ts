@@ -3,7 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environment/environment';
 import { Page } from '../models/page.model';
-import { Sector, Warehouse } from '../models/warehouse.model';
+import { Sector, Warehouse, WarehouseBasicInfo } from '../models/warehouse.model';
 
 
 @Injectable({ providedIn: 'root' })
@@ -15,7 +15,7 @@ export class WarehouseService {
     return this.http.post<void>(`${environment.apiUrl}/warehouses`, formData);
   }
 
-  updateWarehouse(warehouse: Warehouse): Observable<Warehouse> {
+  updateWarehouse(warehouse: WarehouseBasicInfo): Observable<Warehouse> {
     return this.http.put<Warehouse>(`${environment.apiUrl}/warehouses`, warehouse);
   }
 

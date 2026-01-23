@@ -5,6 +5,8 @@ import { Warehouse, Sector } from '../../models/warehouse.model';
 import { WarehouseService } from '../../services/warehouse.service';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { ImageUploadDialogComponent } from '../../shared/image-upload-dialog/image-upload-dialog.component';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { BasicInfoDialogComponent } from '../basic-info-dialog/basic-info-dialog.component';
 
 interface ImagePreview {
   url: string;
@@ -21,47 +23,14 @@ export class WarehouseDetailsComponent implements OnInit {
   warehouse: Warehouse | null = null;
   warehouseId: number = 0;
 
-  // Image editing
-  readonly MAX_IMAGES = 10;
-  imagePreviews = signal<ImagePreview[]>([]);
-  newImageFiles = signal<File[]>([]);
-  imagesToDelete = signal<string[]>([]);
-
-  editedWarehouse: Warehouse = {
-    name: '',
-    address: '',
-    country: {
-      id: 0,
-      name: ''
-    },
-    city: {
-      id: 0,
-      name: '',
-      countryId: 0
-    },
-    longitude: 0,
-    latitude: 0,
-    sectors: [],
-    imageUrls: []
-  };
-
-  editedSector: Sector = {
-    name: '',
-    description: '',
-    lastMeasuredTemperature: 0,
-    temperatureSetpoint: 0
-  };
-
   editingSectorIndex: number | null = null;
-  addSectorForm = {} as FormGroup;
-
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private warehouseService: WarehouseService,
     private cdr: ChangeDetectorRef,
-    private fb: FormBuilder,
-    public dialog: MatDialog
+    public dialog: MatDialog,
+    private snackBar: MatSnackBar,
   ) {}
 
   ngOnInit(): void {
@@ -81,29 +50,6 @@ export class WarehouseDetailsComponent implements OnInit {
     });
   }
 
-  // ==================== IMAGE DIALOG ====================
-
-  // openImageDialog(): void {
-  //   const dialogRef = this.dialog.open(ImageUploadDialogComponent, {
-  //     width : "fit-content",
-  //     disableClose: false, 
-  //     data: {
-  //       images: this.warehouse?.imageUrls,
-  //       warehouseId: this.warehouseId
-  //     }
-  //   });
-
-  //   dialogRef.afterClosed().subscribe((result: Warehouse | undefined) => {
-  //     if(result){
-  //       this.warehouse = result
-  //       // TODO: notify
-  //     }
-  //     else
-  //       console.log("update was cancelled")
-  //   })
-  // }
-// ============= PARENT COMPONENT USAGE =============
-
 openImageDialog(): void {
   const dialogRef = this.dialog.open(ImageUploadDialogComponent, {
     width: '700px',
@@ -116,13 +62,10 @@ openImageDialog(): void {
 
   dialogRef.afterClosed().subscribe(result => {
     if (!result) return;
-
     const { newFiles = [], deletedUrls = [] } = result;
-
     if (newFiles.length === 0 && deletedUrls.length === 0) {
       return;
     }
-
     this.uploadImages(newFiles, deletedUrls);
     });
 }
@@ -137,59 +80,31 @@ uploadImages(newFiles: File[], deletedUrls: string[]): void {
     new Blob([JSON.stringify(deletedUrls)], { type: 'application/json' })
   );
 
-
   this.warehouseService.updateWarehouseImages(this.warehouseId, formData)
     .subscribe({
       next: (warehouse) => {
         this.warehouse = warehouse;
         this.cdr.detectChanges();
       },
-      error: (error) => console.error('Error updating images:', error)
+      error: (error) => {
+        console.error('Error updating images:', error);
+        this.snackBar.open("Error updating images. Please try again later.")
+      }
     });
 }
-  // // ==================== BASIC INFO DIALOG ====================
 
-  // openBasicInfoDialog(): void {
-  //   this.editedWarehouse = { ...this.warehouse! };
+  openBasicInfoDialog(): void {
+    const dialogRef = this.dialog.open(BasicInfoDialogComponent, {
+      width: '700px',
+      data: this.warehouse,
+    });
 
-  //   this.currentDialogRef = this.dialog.open(this.basicInfoDialog, {
-  //     width: '600px',
-  //     disableClose: false
-  //   });
-
-  //   this.currentDialogRef.afterClosed().subscribe(() => {
-  //     this.editedWarehouse = {
-  //       id: 0,
-  //       name: '',
-  //       address: '',
-  //       country: {
-  //         id: 0,
-  //         name: ''
-  //       },
-  //       city: {
-  //         id: 0,
-  //         name: '',
-  //         countryId: 0
-  //       },
-  //       longitude: 0,
-  //       latitude: 0,
-  //       sectors: [],
-  //       imageUrls: []
-  //     };
-  //   });
-  // }
-
-  // saveBasicInfo(): void {
-  //   if (!this.warehouse?.id) return;
-
-  //   this.warehouseService.updateWarehouse(this.editedWarehouse).subscribe({
-  //     next: (warehouse) => {
-  //       this.warehouse = warehouse;
-  //       this.currentDialogRef?.close();
-  //     },
-  //     error: (error) => console.error('Error updating warehouse:', error)
-  //   });
-  // }
+    dialogRef.afterClosed().subscribe(result => {
+      if (!result) return;
+      this.warehouse = result;
+      this.cdr.detectChanges();      
+    });
+  }
 
   // // ==================== ADD SECTOR DIALOG ====================
 

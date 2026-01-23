@@ -15,7 +15,4 @@ public class UpdateWarehouseRequest {
     private CountryDTO country;
     private Double longitude;
     private Double latitude;
-    //todo think about modifying
-    private List<CreateSectorRequest> sectors;
-//    private List<String> images;
 }

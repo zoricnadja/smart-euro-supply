@@ -5,6 +5,8 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CreateWarehouseComponent } from './create-warehouse/create-warehouse.component';
 import { WarehousesComponent } from './warehouses/warehouses.component';
 import { WarehouseDetailsComponent } from './warehouse-details/warehouse-details.component';
+import { BasicInfoDialogComponent } from './basic-info-dialog/basic-info-dialog.component';
+import { BrowserModule } from '@angular/platform-browser';
 
 @NgModule({
   declarations: [
@@ -16,7 +18,8 @@ import { WarehouseDetailsComponent } from './warehouse-details/warehouse-details
     CommonModule,
     ReactiveFormsModule,
     MaterialModule,
-    FormsModule
+    FormsModule,
+    BrowserModule
   ]
 })
 export class WarehouseModuleModule { }

@@ -7,7 +7,7 @@ import { ConfirmDialogData, ConfirmDialogComponent } from '../../shared/confirm-
 import { MatDialog } from '@angular/material/dialog';
 
 @Component({
-  selector: 'app-warehouses.component',
+  selector: 'app-warehouses',
   standalone: false,
   templateUrl: './warehouses.component.html',
 })

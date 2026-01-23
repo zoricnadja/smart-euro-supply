@@ -30,13 +30,8 @@ import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatProgressSpinnerModule, MatSpinner } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatStepperModule } from '@angular/material/stepper';
-
-@NgModule({
-  providers: [
-    {provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: {appearance: 'fill'}}
-  ],
-  imports: [
-    CommonModule,
+const MaterialModules = [
+  CommonModule,
     MatToolbarModule,
     MatButtonModule,
     MatTableModule,
@@ -68,37 +63,12 @@ import { MatStepperModule } from '@angular/material/stepper';
     MatProgressSpinnerModule,
     MatStepperModule,
     MatProgressSpinnerModule,
+]
+@NgModule({
+  providers: [
+    {provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: {appearance: 'fill'}}
   ],
-  exports: [
-    MatToolbarModule,
-    MatTableModule,
-    MatPaginatorModule,
-    MatSortModule,
-    MatFormFieldModule,
-    MatMenuModule,
-    MatRadioModule,
-    MatSlideToggleModule,
-    MatDialogModule,
-    MatDividerModule,
-    MatIconModule,
-    MatSelectModule,
-    MatOptionModule,
-    MatChipsModule,
-    MatBottomSheetModule,
-    MatCheckboxModule,
-    MatListModule,
-    MatDatepickerModule,
-    MatTabsModule,
-    MatExpansionModule,
-    MatInputModule,
-    MatCardModule,
-    MatProgressBarModule,
-    MatSliderModule,
-    MatProgressSpinnerModule,
-    MatButtonModule,
-    MatTooltipModule,
-    MatStepperModule,
-    MatProgressSpinnerModule,
-  ]
+  imports: MaterialModules,
+  exports: MaterialModules
 })
 export class MaterialModule { }

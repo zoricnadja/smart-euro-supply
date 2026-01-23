@@ -1,6 +1,11 @@
 import { City, Country, Location } from "./address.model";
 
-export interface Warehouse {
+export interface Warehouse extends WarehouseBasicInfo{
+    sectors: Sector[];
+    imageUrls: string[];
+}
+
+export interface WarehouseBasicInfo {
     id?: number;
     name: string;
     address: string;
@@ -8,8 +13,6 @@ export interface Warehouse {
     city: City;
     longitude: number;
     latitude: number;
-    sectors: Sector[];
-    imageUrls: string[];
 }
 
 export interface Sector {
