@@ -82,7 +82,6 @@ public class WarehouseController {
             @RequestPart(value = "imagesToDelete", required = false) List<String> imagesToDelete,
             HttpServletRequest request
             ) throws IOException {
-        log.info("New images in directory: {}", newImages);
         Warehouse warehouse = warehouseService.findById(warehouseId);
         WarehouseResponse warehouseResponse = warehouseMapper.toDto(warehouse);
         String url = request.getScheme() + "://" +

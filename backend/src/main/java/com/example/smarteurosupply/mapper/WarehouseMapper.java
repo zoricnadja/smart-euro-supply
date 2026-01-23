@@ -33,7 +33,6 @@ public class WarehouseMapper {
         if (country.getId() != city.getCountry().getId()) {
             throw new IllegalArgumentException("City does not belong to country");
         }
-        log.error("Create Warehouse Response{}", dto);
         Warehouse warehouse = new Warehouse();
         warehouse.setCountry(country);
         warehouse.setCity(city);
@@ -42,7 +41,6 @@ public class WarehouseMapper {
         warehouse.setLatitude(dto.getLatitude());
         warehouse.setLongitude(dto.getLongitude());
 
-        log.info("Create Warehouse Response{}", warehouse);
         return warehouse;
     }
 

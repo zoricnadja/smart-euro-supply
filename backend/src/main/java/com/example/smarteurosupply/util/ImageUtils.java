@@ -104,7 +104,6 @@ public final class ImageUtils {
                     .forEach(path -> {
                         try {
                             Files.deleteIfExists(path);
-                            log.info("Deleted old image: {}", path);
                         } catch (IOException e) {
                             throw new RuntimeException("Failed to delete file: " + path, e);
                         }
@@ -136,7 +135,6 @@ public final class ImageUtils {
         Files.createDirectories(directory);
 
         List<String> currentImages = getImages(directory, baseUrl);
-        log.info("Current images in directory: {}", currentImages.size());
 
         if (imagesToDelete != null && !imagesToDelete.isEmpty()) {
             for (String urlToDelete : imagesToDelete) {
@@ -157,9 +155,7 @@ public final class ImageUtils {
                 }
             }
         }
-        log.info("New images in directory: {}", newImages);
         if (newImages != null && !newImages.isEmpty()) {
-            log.info("Adding {} new images", newImages.size());
 
             for (MultipartFile file : newImages) {
                 validateFile(file);
@@ -172,11 +168,9 @@ public final class ImageUtils {
 
                 String newImageUrl = baseUrl + filename;
                 currentImages.add(newImageUrl);
-                log.info("Added new image: {}", filename);
             }
         }
 
-        log.info("Final image count: {}", currentImages.size());
         return currentImages;
     }
 
