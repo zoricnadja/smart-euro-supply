@@ -18,10 +18,10 @@ public class Warehouse extends BaseEntity {
     private int id;
     private String name;
     private String address;
-    @OneToOne
+    @ManyToOne
     @JoinColumn(name = "city_id")
     private City city;
-    @OneToOne
+    @ManyToOne
     @JoinColumn(name = "country_id")
     private Country country;
     private Double latitude;

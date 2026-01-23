@@ -125,4 +125,72 @@ public final class ImageUtils {
         }
         return ext.toLowerCase();
     }
+
+    public static List<String> updateImages(
+            Path directory,
+            List<MultipartFile> newImages,
+            List<String> imagesToDelete,
+            String baseUrl
+    ) throws IOException {
+
+        Files.createDirectories(directory);
+
+        List<String> currentImages = getImages(directory, baseUrl);
+        log.info("Current images in directory: {}", currentImages.size());
+
+        if (imagesToDelete != null && !imagesToDelete.isEmpty()) {
+            for (String urlToDelete : imagesToDelete) {
+                String filename = extractFilenameFromUrl(urlToDelete);
+                if (filename != null && !filename.isBlank()) {
+                    Path fileToDelete = directory.resolve(filename);
+                    try {
+                        if (Files.deleteIfExists(fileToDelete)) {
+                            log.info("Deleted image: {}", filename);
+                            currentImages.remove(urlToDelete);
+                        } else {
+                            log.warn("Image not found for deletion: {}", filename);
+                        }
+                    } catch (IOException e) {
+                        log.error("Failed to delete image: {}", filename, e);
+                        throw new IOException("Failed to delete image: " + filename, e);
+                    }
+                }
+            }
+        }
+        log.info("New images in directory: {}", newImages);
+        if (newImages != null && !newImages.isEmpty()) {
+            log.info("Adding {} new images", newImages.size());
+
+            for (MultipartFile file : newImages) {
+                validateFile(file);
+
+                String extension = getExtension(file);
+                String filename = UUID.randomUUID() + "." + extension;
+
+                Path target = directory.resolve(filename);
+                Files.copy(file.getInputStream(), target, StandardCopyOption.REPLACE_EXISTING);
+
+                String newImageUrl = baseUrl + filename;
+                currentImages.add(newImageUrl);
+                log.info("Added new image: {}", filename);
+            }
+        }
+
+        log.info("Final image count: {}", currentImages.size());
+        return currentImages;
+    }
+
+    public static String extractFilenameFromUrl(String url) {
+        if (url == null || url.isBlank()) {
+            return null;
+        }
+
+        int lastSlashIndex = url.lastIndexOf('/');
+        if (lastSlashIndex != -1 && lastSlashIndex < url.length() - 1) {
+            return url.substring(lastSlashIndex + 1);
+        }
+
+        log.warn("Could not extract filename from URL: {}", url);
+        return null;
+    }
 }

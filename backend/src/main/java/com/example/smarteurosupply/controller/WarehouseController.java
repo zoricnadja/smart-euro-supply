@@ -78,15 +78,17 @@ public class WarehouseController {
     @PutMapping(value = "/{warehouseId}/images", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<WarehouseResponse> updateWarehouseImages(
             @PathVariable int warehouseId,
-            @RequestParam("images") List<MultipartFile> images,
+            @RequestPart(value = "newImages", required = false) List<MultipartFile> newImages,
+            @RequestPart(value = "imagesToDelete", required = false) List<String> imagesToDelete,
             HttpServletRequest request
             ) throws IOException {
+        log.info("New images in directory: {}", newImages);
         Warehouse warehouse = warehouseService.findById(warehouseId);
         WarehouseResponse warehouseResponse = warehouseMapper.toDto(warehouse);
         String url = request.getScheme() + "://" +
                 request.getServerName() + "/api/v1/files/warehouses/" + warehouse.getId() + "/";
 
-        warehouseResponse.setImageUrls(warehouseService.saveImages(images, warehouseResponse.getId(), url));
+        warehouseResponse.setImageUrls(warehouseService.updateImages(warehouseResponse.getId(), newImages, imagesToDelete, url));
         return ResponseEntity.ok(warehouseResponse);
     }
 

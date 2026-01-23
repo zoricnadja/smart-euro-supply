@@ -1,6 +1,5 @@
 package com.example.smarteurosupply.service;
 
-import com.example.smarteurosupply.dto.warehouse.WarehouseResponse;
 import com.example.smarteurosupply.model.Warehouse;
 import com.example.smarteurosupply.repository.*;
 import com.example.smarteurosupply.util.ImageUtils;
@@ -10,7 +9,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -75,5 +73,21 @@ public class WarehouseService {
 
     public Warehouse findById(Integer id) {
         return warehouseRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Warehouse not found"));
+    }
+
+    public List<String> updateImages(
+            int warehouseId,
+            List<MultipartFile> newImages,
+            List<String> imagesToDelete,
+            String baseUrl
+    ) throws IOException {
+        Path directory = Paths.get(warehouseDir, String.valueOf(warehouseId));
+
+        return ImageUtils.updateImages(
+                directory,
+                newImages,
+                imagesToDelete,
+                baseUrl
+        );
     }
 }
