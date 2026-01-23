@@ -1,16 +1,14 @@
-import { AfterViewInit, ChangeDetectorRef, Component, computed, ElementRef, Inject, OnInit, signal, ViewChild } from '@angular/core';
-import { FormGroup, FormBuilder, Validators, AbstractControl, FormArray, ReactiveFormsModule } from '@angular/forms';
-import L from 'leaflet';
-import { Country, City } from '../../models/address.model';
+import { ChangeDetectorRef, Component, Inject, OnInit, signal } from '@angular/core';
+import { FormGroup, FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { AddressService } from '../../services/address.service';
 import { WarehouseService } from '../../services/warehouse.service';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { Sector, Warehouse, WarehouseBasicInfo } from '../../models/warehouse.model';
+import { Sector } from '../../models/warehouse.model';
 import { MaterialModule } from '../../infrastructure/material/material-module';
 import { CommonModule } from '@angular/common';
 import { MatSnackBar } from '@angular/material/snack-bar';
 @Component({
-  selector: 'app-create-sector-dialog.component',
+  selector: 'app-create-sector-dialog',
     standalone: true,
   imports: [
     CommonModule,

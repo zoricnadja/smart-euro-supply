@@ -96,13 +96,13 @@
             @for (sector of warehouse.sectors; track $index) {
               <div class="sector-card">
                 <div class="sector-actions">
-                  <!-- <button
+                  <button
                     mat-icon-button
                     aria-label="Edit sector"
                     type="button"
                     (click)="openEditSectorDialog($index)">
                     <mat-icon class="material-icons">edit</mat-icon>
-                  </button> -->
+                  </button>
                   <button
                     mat-icon-button
                     color="warn"
@@ -147,124 +147,3 @@
     }
   </div>
 </div>
-
-<!-- Basic Info Edit Dialog Template -->
-<!-- <ng-template #basicInfoDialog>
-  <h2 mat-dialog-title>Edit Basic Information</h2>
-  <mat-dialog-content>
-    <form class="edit-form">
-      <mat-form-field class="full-width">
-        <mat-label>Name</mat-label>
-        <input matInput [(ngModel)]="editedWarehouse.name" name="name" required>
-      </mat-form-field>
-
-      <mat-form-field class="full-width">
-        <mat-label>Address</mat-label>
-        <input matInput [(ngModel)]="editedWarehouse.address" name="address" required>
-      </mat-form-field>
-
-      <mat-form-field class="full-width">
-        <mat-label>Latitude</mat-label>
-        <input matInput type="number" [(ngModel)]="editedWarehouse.latitude" name="latitude" required>
-      </mat-form-field>
-
-      <mat-form-field class="full-width">
-        <mat-label>Longitude</mat-label>
-        <input matInput type="number" [(ngModel)]="editedWarehouse.longitude" name="longitude" required>
-      </mat-form-field>
-    </form>
-  </mat-dialog-content>
-  <mat-dialog-actions align="end">
-    <button mat-stroked-button mat-dialog-close>Cancel</button>
-    <button mat-raised-button color="primary" (click)="saveBasicInfo()">Save</button>
-  </mat-dialog-actions>
-</ng-template> -->
-
-<!-- Add Sector Dialog Template -->
-<!-- <ng-template #addSectorDialog>
-  <h2 mat-dialog-title>Add New Sector</h2>
-  <mat-dialog-content>
-    <form [formGroup]="addSectorForm" class="edit-form">
-      <mat-form-field class="full-width" appearance="outline">
-        <mat-label>Name</mat-label>
-        <input matInput formControlName="name" placeholder="e.g., Sector 123" required>
-        @if (addSectorForm.get('name')?.touched && addSectorForm.get('name')?.dirty) {    
-            @if (addSectorForm.get('name')?.hasError('required')) {
-                <mat-error>Name is required</mat-error>
-            }
-            @if (addSectorForm.get('name')?.hasError('minlength')) {
-                <mat-error >
-                Name must have at least 2 characters
-                </mat-error>
-            }
-        }
-      </mat-form-field>
-
-      <mat-form-field class="full-width" appearance="outline">
-        <mat-label>Description</mat-label>
-        <textarea matInput formControlName="description" placeholder="e.g. Used for CPUs" rows="3" required></textarea>
-        @if(addSectorForm.get('description')?.hasError('required') && addSectorForm.get('description')?.touched){
-            <mat-error>
-                Description is required
-            </mat-error>
-        }
-      </mat-form-field>
-
-      <mat-form-field class="full-width" appearance="outline">
-        <mat-label>Last Measured Temperature (°C)</mat-label>
-        <input matInput type="number" formControlName="lastMeasuredTemperature" required>
-        @if(addSectorForm.get('lastMeasuredTemperature')?.hasError('required') && addSectorForm.get('lastMeasuredTemperature')?.touched) {  
-            <mat-error>
-              Last measured temperature is required
-            </mat-error>
-        }
-      </mat-form-field>
-
-      <mat-form-field class="full-width" appearance="outline">
-        <mat-label>Temperature Setpoint (°C)</mat-label>
-        <input matInput type="number" formControlName="temperatureSetpoint" required>
-        @if(addSectorForm.get('temperatureSetpoint')?.touched) {
-            <mat-error>
-                Temperature setpoint is required
-            </mat-error>
-        }
-      </mat-form-field>
-    </form>
-  </mat-dialog-content>
-  <mat-dialog-actions align="end">
-    <button mat-stroked-button mat-dialog-close>Cancel</button>
-    <button mat-raised-button color="primary" (click)="saveNewSector()">Add Sector</button>
-  </mat-dialog-actions>
-</ng-template> -->
-
-<!-- Edit Sector Dialog Template -->
-<!-- <ng-template #editSectorDialog>
-  <h2 mat-dialog-title>Edit Sector</h2>
-  <mat-dialog-content>
-    <form class="edit-form">
-      <mat-form-field class="full-width" appearance="outline" >
-        <mat-label>Name</mat-label>
-        <input matInput [(ngModel)]="editedSector.name" name="editName" required>
-      </mat-form-field>
-
-      <mat-form-field class="full-width" appearance="outline" >
-        <mat-label>Description</mat-label>
-        <textarea matInput [(ngModel)]="editedSector.description" name="editDesc" rows="3"></textarea>
-      </mat-form-field>
-
-      <mat-form-field class="full-width" appearance="outline" >
-        <mat-label>Last Measured Temperature (°C)</mat-label>
-        <input matInput type="number" [(ngModel)]="editedSector.lastMeasuredTemperature" name="editLastTemp">
-      </mat-form-field>
-
-      <mat-form-field class="full-width" appearance="outline" >
-        <mat-label>Temperature Setpoint (°C)</mat-label>
-        <input matInput type="number" [(ngModel)]="editedSector.temperatureSetpoint" name="editSetpoint">
-      </mat-form-field>
-    </form>
-  </mat-dialog-content>
-  <mat-dialog-actions align="end">
-    <button mat-stroked-button mat-dialog-close>Cancel</button>
-    <button mat-raised-button color="primary" (click)="saveSector()">Save</button>
-  </mat-dialog-actions>
-</ng-template> -->

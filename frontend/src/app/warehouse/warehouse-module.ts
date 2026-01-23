@@ -6,14 +6,12 @@ import { CreateWarehouseComponent } from './create-warehouse/create-warehouse.co
 import { WarehousesComponent } from './warehouses/warehouses.component';
 import { WarehouseDetailsComponent } from './warehouse-details/warehouse-details.component';
 import { BrowserModule } from '@angular/platform-browser';
-import { EditSectorDialogComponent } from './edit-sector-dialog/edit-sector-dialog.component';
 
 @NgModule({
   declarations: [
     CreateWarehouseComponent,
     WarehousesComponent,
     WarehouseDetailsComponent,
-    EditSectorDialogComponent,
   ],
   imports: [
     CommonModule,

@@ -8,6 +8,9 @@ import { ImageUploadDialogComponent } from '../../shared/image-upload-dialog/ima
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { BasicInfoDialogComponent } from '../basic-info-dialog/basic-info-dialog.component';
 import { CreateSectorDialogComponent } from '../create-sector-dialog/create-sector-dialog.component';
+import { EditSectorDialogComponent } from '../edit-sector-dialog/edit-sector-dialog.component';
+import { firstValueFrom } from 'rxjs';
+import { ConfirmDialogData, ConfirmDialogComponent } from '../../shared/confirm-dialog.component/confirm-dialog.component';
 
 interface ImagePreview {
   url: string;
@@ -107,8 +110,6 @@ uploadImages(newFiles: File[], deletedUrls: string[]): void {
     });
   }
 
-  // // ==================== ADD SECTOR DIALOG ====================
-
   openAddSectorDialog(): void {
    const dialogRef = this.dialog.open(CreateSectorDialogComponent, {
       width: '700px',
@@ -122,67 +123,74 @@ uploadImages(newFiles: File[], deletedUrls: string[]): void {
     });
   }
 
-  // // ==================== EDIT SECTOR DIALOG ====================
 
-  // openEditSectorDialog(index: number): void {
-  //   this.editingSectorIndex = index;
-  //   this.editedSector = { ...this.warehouse!.sectors[index] };
+  openEditSectorDialog(index: number): void {
+    const sector = this.warehouse!.sectors[index];
+    const dialogRef = this.dialog.open(EditSectorDialogComponent, {
+      width: '700px',
+      data: {
+        warehouseId: this.warehouseId,
+        sector: sector
+      }
+    });
 
-  //   this.currentDialogRef = this.dialog.open(this.editSectorDialog, {
-  //     width: '600px',
-  //     disableClose: false
-  //   });
+    dialogRef.afterClosed().subscribe(result => {
+      if (!result) return;
+      if (this.warehouse && index !== null) {
+        this.warehouse.sectors.splice(index, 1, result); 
+        this.cdr.detectChanges()
+      }  
+    });
+  }
 
-  //   this.currentDialogRef.afterClosed().subscribe(() => {
-  //     this.editingSectorIndex = null;
-  //     this.editedSector = {
-  //       name: '',
-  //       description: '',
-  //       lastMeasuredTemperature: 0,
-  //       temperatureSetpoint: 0
-  //     };
-  //   });
-  // }
-
-  // saveSector(): void {
-  //   if (!this.warehouse?.id || this.editingSectorIndex === null) return;
-
-  //   this.warehouseService.updateSector(this.editedSector, this.warehouse.id).subscribe({
-  //     next: (sector) => {
-  //       if (this.warehouse) {
-  //         this.warehouse.sectors = this.warehouse.sectors.map(s => 
-  //           s.id === sector.id ? sector : s
-  //         );
-  //       }
-  //       this.currentDialogRef?.close();
-  //     },
-  //     error: (error) => console.error('Error updating sector:', error)
-  //   });
-  // }
-
-  // ==================== SECTOR DELETION ====================
-
-  deleteSector(index: number): void {
+  async deleteSector(index: number): Promise<void> {
     if (!this.warehouse?.id) return;
 
     const sector = this.warehouse.sectors[index];
-    
-    if (confirm(`Are you sure you want to delete sector "${sector.name}"?`)) {
+    const data: ConfirmDialogData = {
+      title: 'Delete item',
+      message: 'Are you sure you want to delete sector - ' + sector.name + '? This action cannot be undone.',
+      confirmText: 'Delete',
+      cancelText: 'Cancel',
+    };
+
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      width: '420px',
+      data,
+      disableClose: true,
+    });
+
+    const confirmed = await firstValueFrom(dialogRef.afterClosed());
+    if (confirmed) {
       this.warehouseService.deleteSector(sector.id!, this.warehouse.id).subscribe({
         next: (warehouse) => {
           this.warehouse = warehouse;
+          this.cdr.detectChanges()
         },
         error: (error) => console.error('Error deleting sector:', error)
       });
+    } else {
+      dialogRef.close();
     }
   }
 
-  // ==================== WAREHOUSE DELETION ====================
-
-  deleteWarehouse(): void {
+  async deleteWarehouse(): Promise<void> {
     if (!this.warehouse?.id) return;
+    const data: ConfirmDialogData = {
+      title: 'Delete item',
+      message: 'Are you sure you want to delete warehouse - ' + this.warehouse.name + '? This action cannot be undone.',
+      confirmText: 'Delete',
+      cancelText: 'Cancel',
+    };
 
-    if (confirm(`Are you sure you want to delete warehouse "${this.warehouse.name}"? This action cannot be undone.`)) {
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      width: '420px',
+      data,
+      disableClose: true,
+    });
+
+  const confirmed = await firstValueFrom(dialogRef.afterClosed());
+    if (confirmed) {
       this.warehouseService.deleteWarehouse(this.warehouse.id).subscribe({
         next: () => {
           this.router.navigate(['/warehouses']);

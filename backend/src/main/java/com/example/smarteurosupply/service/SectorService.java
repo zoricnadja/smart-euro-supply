@@ -24,9 +24,9 @@ public class SectorService {
 
     public Sector update(Sector sector, int warehouseId) {
         Warehouse warehouse = warehouseRepository.findById(warehouseId).orElseThrow(() -> new IllegalArgumentException("Warehouse not found"));
-        sector = sectorRepository.findById(sector.getId()).orElseThrow(() -> new IllegalArgumentException("Sector not found"));
-        if(!warehouse.getSectors().contains(sector))
-            throw new IllegalArgumentException(String.format("Sector %s not in Warehouse %s", sector.getId(), warehouseId));
+        Sector oldSector = sectorRepository.findById(sector.getId()).orElseThrow(() -> new IllegalArgumentException("Sector not found"));
+        if(!warehouse.getSectors().contains(oldSector))
+            throw new IllegalArgumentException(String.format("Sector %s not in Warehouse %s", oldSector.getId(), warehouseId));
         return sectorRepository.save(sector);
     }
 
