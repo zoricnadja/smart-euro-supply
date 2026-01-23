@@ -1,7 +1,10 @@
-import { Component, OnInit, signal, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, signal, ChangeDetectorRef, ViewChild, TemplateRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Warehouse, Sector } from '../../models/warehouse.model';
 import { WarehouseService } from '../../services/warehouse.service';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ImageUploadDialogComponent } from '../../shared/image-upload-dialog/image-upload-dialog.component';
 
 interface ImagePreview {
   url: string;
@@ -17,12 +20,6 @@ interface ImagePreview {
 export class WarehouseDetailsComponent implements OnInit {
   warehouse: Warehouse | null = null;
   warehouseId: number = 0;
-
-  // Edit modes
-  isEditingImages = false;
-  isEditingBasicInfo = false;
-  editingSectorIndex: number | null = null;
-  isAddingSector = false;
 
   // Image editing
   readonly MAX_IMAGES = 10;
@@ -54,18 +51,17 @@ export class WarehouseDetailsComponent implements OnInit {
     lastMeasuredTemperature: 0,
     temperatureSetpoint: 0
   };
-  newSector: Sector = {
-    name: '',
-    description: '',
-    lastMeasuredTemperature: 0,
-    temperatureSetpoint: 0
-  };
+
+  editingSectorIndex: number | null = null;
+  addSectorForm = {} as FormGroup;
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private warehouseService: WarehouseService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private fb: FormBuilder,
+    public dialog: MatDialog
   ) {}
 
   ngOnInit(): void {
@@ -77,214 +73,206 @@ export class WarehouseDetailsComponent implements OnInit {
 
   private loadWarehouse(id: number): void {
     this.warehouseService.getWarehouseById(id).subscribe({
-        next: (data) => {
-          this.warehouse = data;
-        
+      next: (data) => {
+        this.warehouse = data;
         this.cdr.detectChanges();
       },
       error: (error) => console.error('Error fetching warehouse:', error)
     });
   }
 
-  editImages(): void {
-    this.isEditingImages = true;
-    
-    const existingPreviews = (this.warehouse?.imageUrls || []).map(url => ({
-      url: url
-    }));
-    this.imagePreviews.set(existingPreviews);
-    this.newImageFiles.set([]);
-    this.imagesToDelete.set([]);
-  }
+  // ==================== IMAGE DIALOG ====================
 
-  onFilesSelected(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    if (!input.files) return;
+  // openImageDialog(): void {
+  //   const dialogRef = this.dialog.open(ImageUploadDialogComponent, {
+  //     width : "fit-content",
+  //     disableClose: false, 
+  //     data: {
+  //       images: this.warehouse?.imageUrls,
+  //       warehouseId: this.warehouseId
+  //     }
+  //   });
 
-    const files = Array.from(input.files);
-    const currentCount = this.imagePreviews().length;
-    const availableSlots = this.MAX_IMAGES - currentCount;
-    const filesToAdd = files.slice(0, availableSlots);
+  //   dialogRef.afterClosed().subscribe((result: Warehouse | undefined) => {
+  //     if(result){
+  //       this.warehouse = result
+  //       // TODO: notify
+  //     }
+  //     else
+  //       console.log("update was cancelled")
+  //   })
+  // }
+// ============= PARENT COMPONENT USAGE =============
 
-    filesToAdd.forEach(file => {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        this.imagePreviews.update(previews => [
-          ...previews,
-          { url: e.target?.result as string, file }
-        ]);
-        this.newImageFiles.update(files => [...files, file]);
-      };
-      reader.readAsDataURL(file);
-    });
-
-    input.value = '';
-  }
-
-  removeImage(index: number): void {
-    const preview = this.imagePreviews()[index];
-    
-    if (!preview.file && this.warehouse?.imageUrls?.includes(preview.url)) {
-      this.imagesToDelete.update(urls => [...urls, preview.url]);
+openImageDialog(): void {
+  const dialogRef = this.dialog.open(ImageUploadDialogComponent, {
+    width: '700px',
+    data: {
+      imageUrls: this.warehouse?.imageUrls || [],
+      warehouseId: this.warehouse?.id
     }
-    
-    if (preview.file) {
-      this.newImageFiles.update(files => 
-        files.filter(f => f !== preview.file)
-      );
+  });
+
+  dialogRef.afterClosed().subscribe(result => {
+    if (result) {
+      // result contains: { newFiles: File[], deletedUrls: string[] }
+      this.uploadImages(result.newFiles, result.deletedUrls);
     }
+  });
+}
 
-    this.imagePreviews.update(previews => 
-      previews.filter((_, i) => i !== index)
-    );
-  }
+uploadImages(newFiles: File[], deletedUrls: string[]): void {
+  const formData = new FormData();
+  
+  newFiles.forEach(file => {
+    formData.append('newImages', file);
+  });
+  console.log(newFiles)
+  console.log(formData.get('images'))
+  deletedUrls.forEach(url => {
+    formData.append('imagesToDelete', url);
+  });
 
-  imagesCount(): number {
-    return this.imagePreviews().length;
-  }
-
-  saveImages(): void {
-    if (!this.warehouse?.id) return;
-
-    const formData = new FormData();
-    let newImages = 
-    
-    this.newImageFiles().forEach(file => {
-      formData.append('images', file);
-    });
-
-    this.imagesToDelete().forEach(url => {
-      formData.append('imagesToDelete', url);
-    });
-
-    this.warehouseService.updateWarehouseImages(this.warehouse.id, formData).subscribe({
+  this.warehouseService.updateWarehouseImages(this.warehouseId, formData)
+    .subscribe({
       next: (warehouse) => {
-        this.isEditingImages = false;
-        this.warehouse = warehouse;        
+        this.warehouse = warehouse;
+        this.cdr.detectChanges();
       },
       error: (error) => console.error('Error updating images:', error)
     });
-  }
+}
+  // // ==================== BASIC INFO DIALOG ====================
 
-  cancelImageEdit(): void {
-    this.isEditingImages = false;
-    this.imagePreviews.set([]);
-    this.newImageFiles.set([]);
-    this.imagesToDelete.set([]);
-  }
+  // openBasicInfoDialog(): void {
+  //   this.editedWarehouse = { ...this.warehouse! };
 
-  editBasicInfo(): void {
-    this.isEditingBasicInfo = true;
-    this.editedWarehouse = { ...this.warehouse! };
-  }
+  //   this.currentDialogRef = this.dialog.open(this.basicInfoDialog, {
+  //     width: '600px',
+  //     disableClose: false
+  //   });
 
-  saveBasicInfo(): void {
-    if (!this.warehouse?.id) return;
+  //   this.currentDialogRef.afterClosed().subscribe(() => {
+  //     this.editedWarehouse = {
+  //       id: 0,
+  //       name: '',
+  //       address: '',
+  //       country: {
+  //         id: 0,
+  //         name: ''
+  //       },
+  //       city: {
+  //         id: 0,
+  //         name: '',
+  //         countryId: 0
+  //       },
+  //       longitude: 0,
+  //       latitude: 0,
+  //       sectors: [],
+  //       imageUrls: []
+  //     };
+  //   });
+  // }
 
-    this.warehouseService.updateWarehouse(this.editedWarehouse).subscribe({
-      next: (warehouse) => {
-        this.isEditingBasicInfo = false;
-        this.warehouse = warehouse;
-      },
-      error: (error) => console.error('Error updating warehouse:', error)
-    });
-  }
+  // saveBasicInfo(): void {
+  //   if (!this.warehouse?.id) return;
 
-  cancelBasicInfoEdit(): void {
-    this.isEditingBasicInfo = false;
-    this.editedWarehouse = {
-    id: 0,
-    name: '',
-    address: '',
-    country: {
-      id: 0,
-      name: ''
-    },
-    city: {
-      id: 0,
-      name: '',
-      countryId: 0
-    },
-    longitude: 0,
-    latitude: 0,
-    sectors: [],
-    imageUrls: []
-  };
-  }
+  //   this.warehouseService.updateWarehouse(this.editedWarehouse).subscribe({
+  //     next: (warehouse) => {
+  //       this.warehouse = warehouse;
+  //       this.currentDialogRef?.close();
+  //     },
+  //     error: (error) => console.error('Error updating warehouse:', error)
+  //   });
+  // }
 
-  // ==================== SECTOR MANAGEMENT ====================
+  // // ==================== ADD SECTOR DIALOG ====================
 
-  addSector(): void {
-    this.isAddingSector = true;
-    this.newSector = {
-      name: '',
-      description: '',
-      lastMeasuredTemperature: 0,
-      temperatureSetpoint: 0
-    };
-  }
+  // openAddSectorDialog(): void {
+  //   this.addSectorForm = this.fb.group({
+  //     name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
+  //     description: ['', [Validators.required]],
+  //     lastMeasuredTemperature: [null as number | null, [Validators.required]],
+  //     temperatureSetpoint: [null as number | null, [Validators.required]],
+  //   });
 
-  saveNewSector(): void {
-    if (!this.warehouse?.id) return;
+  //   this.currentDialogRef = this.dialog.open(this.addSectorDialog, {
+  //     width: '600px',
+  //     disableClose: false
+  //   });
 
-    this.warehouseService.addSector(this.newSector, this.warehouse.id).subscribe({
-      next: () => {
-        this.isAddingSector = false;
-        this.newSector = {
-          name: '',
-          description: '',
-          lastMeasuredTemperature: 0,
-          temperatureSetpoint: 0
-        };
-      },
-      error: (error) => console.error('Error adding sector:', error)
-    });
-  }
+  //   this.currentDialogRef.afterClosed().subscribe(() => {
+  //     this.addSectorForm.reset();
+  //   });
+  // }
 
-  cancelAddSector(): void {
-    this.isAddingSector = false;
-    this.newSector =   {
-      name: '',
-      description: '',
-      lastMeasuredTemperature: 0,
-      temperatureSetpoint: 0
-    };
-  }
+  // saveNewSector(): void {
+  //   if (this.addSectorForm.invalid) {
+  //     console.log("Form is invalid", this.addSectorForm.value);
+  //     console.log("Form errors:", this.addSectorForm.errors);
+  //     Object.keys(this.addSectorForm.controls).forEach(key => {
+  //       const control = this.addSectorForm.get(key);
+  //       console.log(`${key}:`, control?.value, control?.errors);
+  //     });
+  //     return;
+  //   }
 
-  editSector(index: number): void {
-    this.editingSectorIndex = index;
-    this.editedSector = { ...this.warehouse!.sectors[index] };
-  }
+  //   const formValue = this.addSectorForm.getRawValue();
+  //   const newSector = {
+  //     name: formValue.name,
+  //     description: formValue.description,
+  //     lastMeasuredTemperature: formValue.lastMeasuredTemperature,
+  //     temperatureSetpoint: formValue.temperatureSetpoint,
+  //   };
 
-  saveSector(): void {
-    if (!this.warehouse?.id || this.editingSectorIndex === null) return;
+  //   this.warehouseService.addSector(newSector, this.warehouse?.id!).subscribe({
+  //     next: (warehouse) => {
+  //       this.warehouse = warehouse;
+  //       this.currentDialogRef?.close();
+  //     },
+  //     error: (error) => console.error('Error adding sector:', error)
+  //   });
+  // }
 
-    const sectorId = this.warehouse.sectors[this.editingSectorIndex].id;
+  // // ==================== EDIT SECTOR DIALOG ====================
 
-    this.warehouseService.updateSector(this.editedSector, this.warehouse.id).subscribe({
-      next: (sector) => {
-        this.editingSectorIndex = null;
-        this.editedSector = {
-          name: '',
-          description: '',
-          lastMeasuredTemperature: 0,
-          temperatureSetpoint: 0
-        };
-        this.warehouse?.sectors.map((w, _) => w.id === sector.id ? sector : w);
-      },
-      error: (error) => console.error('Error updating sector:', error)
-    });
-  }
+  // openEditSectorDialog(index: number): void {
+  //   this.editingSectorIndex = index;
+  //   this.editedSector = { ...this.warehouse!.sectors[index] };
 
-  cancelSectorEdit(): void {
-    this.editingSectorIndex = null;
-    this.editedSector = {
-      name: '',
-      description: '',
-      lastMeasuredTemperature: 0,
-      temperatureSetpoint: 0
-    };
-  }
+  //   this.currentDialogRef = this.dialog.open(this.editSectorDialog, {
+  //     width: '600px',
+  //     disableClose: false
+  //   });
+
+  //   this.currentDialogRef.afterClosed().subscribe(() => {
+  //     this.editingSectorIndex = null;
+  //     this.editedSector = {
+  //       name: '',
+  //       description: '',
+  //       lastMeasuredTemperature: 0,
+  //       temperatureSetpoint: 0
+  //     };
+  //   });
+  // }
+
+  // saveSector(): void {
+  //   if (!this.warehouse?.id || this.editingSectorIndex === null) return;
+
+  //   this.warehouseService.updateSector(this.editedSector, this.warehouse.id).subscribe({
+  //     next: (sector) => {
+  //       if (this.warehouse) {
+  //         this.warehouse.sectors = this.warehouse.sectors.map(s => 
+  //           s.id === sector.id ? sector : s
+  //         );
+  //       }
+  //       this.currentDialogRef?.close();
+  //     },
+  //     error: (error) => console.error('Error updating sector:', error)
+  //   });
+  // }
+
+  // ==================== SECTOR DELETION ====================
 
   deleteSector(index: number): void {
     if (!this.warehouse?.id) return;

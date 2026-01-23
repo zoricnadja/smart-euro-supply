@@ -19,6 +19,7 @@
               <mat-label>Address</mat-label>
               <input matInput formControlName="address" placeholder="Street and number" />
               <mat-error *ngIf="form.get('address')?.hasError('required')">Address is required.</mat-error>
+              <mat-error *ngIf="form.get('address')?.hasError('minlength')">Too few characters.</mat-error>
             </mat-form-field>
 
             <mat-form-field class="full-width" appearance="outline">
@@ -45,9 +46,9 @@
               Lat: {{ form.value.latitude | number:'1.6-6' }},
               Lng: {{ form.value.longitude | number:'1.6-6' }}
             </div>
-            <div class="error" *ngIf="form.get('latitude')?.invalid || form.get('longitude')?.invalid">
+            <mat-error *ngIf="form.get('latitude')?.invalid || form.get('longitude')?.invalid">
               Please select a location on the map.
-            </div>
+            </mat-error>
           </div>
 
           <div class="file-upload-container">
@@ -73,6 +74,9 @@
               </button>
             </div>
           </div>
+          <mat-error *ngIf="noImages()">
+            Please upload at least one image.
+          </mat-error>
 
           <button
             mat-stroked-button

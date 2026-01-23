@@ -1,5 +1,5 @@
 import { Component, ChangeDetectionStrategy, OnInit, AfterViewInit, ViewChild, ElementRef, signal, computed} from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import * as L from 'leaflet';
 import { Country, City } from '../../models/address.model';
 import { WarehouseService } from '../../services/warehouse.service';
@@ -22,6 +22,7 @@ export class CreateWarehouseComponent implements OnInit, AfterViewInit {
   cities: City[] = [];
 
   submitting = signal(false);
+  noImages = signal(false);
   submitError = signal<string | null>(null);
   submitSuccess = signal<boolean>(false);
   imagePreviews = signal<ImagePreview[]>([]);
@@ -197,6 +198,7 @@ export class CreateWarehouseComponent implements OnInit, AfterViewInit {
   }
 
   submit() {
+    this.noImages.set(this.imagePreviews().length == 0 ? true : false)
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -229,6 +231,23 @@ export class CreateWarehouseComponent implements OnInit, AfterViewInit {
         this.submitting.set(false);
         this.submitSuccess.set(true);
         this.form.reset();
+                
+          
+        const clearControl = (control: AbstractControl) => {
+          control.setErrors(null);
+          control.markAsPristine();
+          control.markAsUntouched();
+          control.updateValueAndValidity({ onlySelf: true, emitEvent: false });
+        
+          if ((control as any).controls) {
+            Object.values((control as FormGroup | FormArray).controls)
+              .forEach(child => clearControl(child));
+          }
+        };
+        clearControl(this.form);
+
+        this.submitError.set(null);
+
         this.imagePreviews.set([]);
         if (this.marker) {
           this.map.removeLayer(this.marker);
@@ -237,7 +256,7 @@ export class CreateWarehouseComponent implements OnInit, AfterViewInit {
       },
       error: (err) => {
         this.submitting.set(false);
-        this.submitError.set(err?.error?.message || 'An error occurred.');
+        this.submitError.set(err?.error || 'An error occurred.');
       },
     });
   }
