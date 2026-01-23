@@ -105,6 +105,7 @@ uploadImages(newFiles: File[], deletedUrls: string[]): void {
 
     dialogRef.afterClosed().subscribe(result => {
       if (!result) return;
+      result.imageUrls = this.warehouse!.imageUrls
       this.warehouse = result;
       this.cdr.detectChanges();      
     });
@@ -118,6 +119,7 @@ uploadImages(newFiles: File[], deletedUrls: string[]): void {
 
     dialogRef.afterClosed().subscribe(result => {
       if (!result) return;
+      result.imageUrls = this.warehouse!.imageUrls
       this.warehouse = result;
       this.cdr.detectChanges();      
     });
@@ -164,6 +166,7 @@ uploadImages(newFiles: File[], deletedUrls: string[]): void {
     if (confirmed) {
       this.warehouseService.deleteSector(sector.id!, this.warehouse.id).subscribe({
         next: (warehouse) => {
+          warehouse.imageUrls = this.warehouse!.imageUrls
           this.warehouse = warehouse;
           this.cdr.detectChanges()
         },
