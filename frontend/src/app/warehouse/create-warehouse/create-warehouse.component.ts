@@ -4,6 +4,7 @@ import * as L from 'leaflet';
 import { Country, City } from '../../models/address.model';
 import { WarehouseService } from '../../services/warehouse.service';
 import { AddressService } from '../../services/address.service';
+import { Router } from '@angular/router';
 
 type ImagePreview = { file: File; url: string };
 
@@ -39,6 +40,7 @@ export class CreateWarehouseComponent implements OnInit, AfterViewInit {
     private fb: FormBuilder,
     private warehouseService: WarehouseService,
     private addressService: AddressService,
+    private router: Router,
   ) {}
 
   ngOnInit(): void {
@@ -231,32 +233,12 @@ export class CreateWarehouseComponent implements OnInit, AfterViewInit {
         this.submitting.set(false);
         this.submitSuccess.set(true);
         this.form.reset();
-                
-          
-        const clearControl = (control: AbstractControl) => {
-          control.setErrors(null);
-          control.markAsPristine();
-          control.markAsUntouched();
-          control.updateValueAndValidity({ onlySelf: true, emitEvent: false });
-        
-          if ((control as any).controls) {
-            Object.values((control as FormGroup | FormArray).controls)
-              .forEach(child => clearControl(child));
-          }
-        };
-        clearControl(this.form);
-
-        this.submitError.set(null);
-
-        this.imagePreviews.set([]);
-        if (this.marker) {
-          this.map.removeLayer(this.marker);
-          this.marker = null;
-        }
+        this.router.navigate(['/warehouses'])
       },
       error: (err) => {
         this.submitting.set(false);
-        this.submitError.set(err?.error || 'An error occurred.');
+        console.error(err)
+        this.submitError.set(err?.error.error || 'An error occurred.');
       },
     });
   }
