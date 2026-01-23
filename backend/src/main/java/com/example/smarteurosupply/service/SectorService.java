@@ -17,6 +17,7 @@ public class SectorService {
 
     public Warehouse add(Sector sector, int warehouseId) {
         Warehouse warehouse = warehouseRepository.findById(warehouseId).orElseThrow(() -> new IllegalArgumentException("Warehouse with id: " + warehouseId + " does not exist"));
+        sector = sectorRepository.save(sector);
         warehouse.getSectors().add(sector);
         return warehouseRepository.save(warehouse);
     }
