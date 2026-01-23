@@ -1,8 +1,8 @@
 <div class="warehouse-page baseline-content">
   <div class="warehouse-details-card">
-    <div class="details-header">
-      <h1 class="warehouse-title">{{ warehouse?.name || 'Warehouse Details' }}</h1>
-      <button
+    <div class="details-header" style="display: flex; justify-content:space-between;align-items: center;width: 100%;">
+      <h2 style="margin: 0 auto; position: absolute; left: 50%; transform: translateX(-50%);">{{ warehouse?.name || 'Warehouse Details' }}</h2>
+      <div class="item-actions"> <button
         mat-icon-button
         color="warn"
         aria-label="Delete warehouse"
@@ -10,21 +10,23 @@
         (click)="deleteWarehouse()"
         class="delete-warehouse-btn">
         <mat-icon class="material-icons">delete</mat-icon>
-      </button>
+      </button></div>
     </div>
 
     @if (warehouse) {
       <div class="detail-section">
         <div class="section-header-row">
           <h2 class="section-heading">Images</h2>
-          <button
-            mat-mini-fab
-            color="primary"
-            aria-label="Edit images"
-            type="button"
-            (click)="openImageDialog()">
-            <mat-icon class="material-icons">edit</mat-icon>
-          </button>
+          <div class="item-actions">
+              <button
+                mat-icon-button
+                color="primary"
+                aria-label="Edit images"
+                type="button"
+                (click)="openImageDialog()">
+                <mat-icon class="material-icons">edit</mat-icon>
+              </button>
+          </div>
         </div>
 
         @if (warehouse.imageUrls && warehouse.imageUrls.length > 0) {
@@ -44,14 +46,16 @@
       <div class="detail-section">
         <div class="section-header-row">
           <h2 class="section-heading">Basic Information</h2>
-          <button
-            mat-mini-fab
+          <div class="item-actions">
+              <button
+                mat-icon-button
             color="primary"
             aria-label="Edit basic information"
             type="button"
             (click)="openBasicInfoDialog()">
             <mat-icon class="material-icons">edit</mat-icon>
           </button>
+          </div>
         </div>
 
         <div class="info-table">
@@ -81,21 +85,23 @@
       <div class="detail-section">
         <div class="section-header-row">
           <h2 class="section-heading">Sectors</h2>
-          <button
-            mat-mini-fab
+          <div class="item-actions">
+              <button
+                mat-icon-button
             color="primary"
             aria-label="Add new sector"
             type="button"
             (click)="openAddSectorDialog()">
             <mat-icon class="material-icons">add</mat-icon>
           </button>
+          </div>
         </div>
 
         @if (warehouse.sectors && warehouse.sectors.length > 0) {
           <div class="sectors-grid">
             @for (sector of warehouse.sectors; track $index) {
               <div class="sector-card">
-                <div class="sector-actions">
+                  <div class="sector-actions item-actions">
                   <button
                     mat-icon-button
                     aria-label="Edit sector"

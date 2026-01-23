@@ -17,7 +17,7 @@ const routes: Routes = [
   {path: 'register', component : RegistrationComponent},
   { path: 'warehouses', children: [
     { path: '', component: WarehousesComponent },
-    { path: 'create', component: CreateWarehouseComponent },
+    { path: 'new', component: CreateWarehouseComponent },
     { path: ':id', component: WarehouseDetailsComponent }
   ], canActivate: [AuthGuard, RoleGuard], data: { roles: ['SUPER_MANAGER', 'MANAGER']}},
   { path: 'forbidden', component: ForbiddenComponent}

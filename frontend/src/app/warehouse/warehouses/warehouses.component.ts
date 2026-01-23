@@ -46,6 +46,10 @@ export class WarehousesComponent implements OnInit {
     this.router.navigate(['/warehouses', id]);
   }
 
+  createNewWarehouse() {
+    this.router.navigate(['/warehouses/new']);
+  }
+
   nextPage(): void {
     if (this.currentPage < this.totalPages - 1) {
       this.currentPage++;
