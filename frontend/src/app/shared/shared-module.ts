@@ -4,16 +4,20 @@ import { ConfirmDialogComponent } from './confirm-dialog.component/confirm-dialo
 import { MaterialModule } from '../infrastructure/material/material-module';
 import { ReactiveFormsModule } from '@angular/forms';
 import { ImageUploadDialogComponent } from './image-upload-dialog/image-upload-dialog.component';
+import { ForbiddenComponent } from './forbidden/forbidden.component';
+import { RouterModule } from '@angular/router';
 
 @NgModule({
   declarations: [
     ConfirmDialogComponent,
-    ImageUploadDialogComponent
+    ImageUploadDialogComponent,
+    ForbiddenComponent
   ],
   imports: [
     CommonModule,
     MaterialModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    RouterModule
   ]
 })
 export class SharedModule { }

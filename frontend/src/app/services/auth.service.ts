@@ -13,8 +13,7 @@ import { UserService } from './user.service';
 export class AuthService {
   constructor(private httpClient: HttpClient, 
     private userService: UserService,
-    private router: Router, 
-    private snackBar: MatSnackBar) { }
+    private router: Router) { }
 
   private token : UserTokenState | null = null;
   private baseUrl = environment.apiUrl;
@@ -55,6 +54,14 @@ export class AuthService {
     return this.userService.currentUser != null;
   }
 
+  getRoles(): string[] {
+    if(!this.token) return [];
+    const payload = JSON.parse(atob(this.token.accessToken.split('.')[1] || ''));
+    console.log(this.token)
+    console.log(payload)
+    return payload.roles ?? [];
+  }
+  
   tokenIsPresent() {
     return this.token !== null && this.token.accessToken !== undefined && this.token.accessToken !== null;
   }

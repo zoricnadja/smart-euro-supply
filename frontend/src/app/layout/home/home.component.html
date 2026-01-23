@@ -23,6 +23,9 @@
 
     <nav>
       <button routerLink="/products">Go to Products</button>
+      @if (currentUser.role === 'MANAGER'){
+        <button routerLink="/warehouses">Go to Warehouses</button>
+      }
     </nav>
   </div>
 </section>
