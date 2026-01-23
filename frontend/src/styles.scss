@@ -496,6 +496,27 @@ mat-form-field {
   &:disabled { opacity: 0.7; cursor: not-allowed; }
 }
 
+.cancel-btn {
+  @include btn-reset;
+  margin-top: 12px;
+  padding: 12px 20px;
+  background: darkgray !important;
+  color: #fff !important;
+  border-radius: 5px;
+  text-align: center;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 50%;
+  align-self: center;
+
+  .mdc-button__label { font-size: 1rem; }
+  &:hover { background: $text-muted !important; }
+  &:active { transform: translateY(1px); }
+  &:disabled { opacity: 0.7; cursor: not-allowed; }
+}
+
 /* ===============================
    FEEDBACK
    =============================== */

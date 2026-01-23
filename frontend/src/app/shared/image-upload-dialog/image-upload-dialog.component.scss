@@ -1,0 +1,254 @@
+.file-upload-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  transition: all 0.3s ease;
+
+  button[mat-icon-button] {
+    width: 48px !important;
+    height: 48px !important;
+    background: white;
+    box-shadow: 0 2px 8px rgba(14, 165, 233, 0.2);
+    transition: all 0.3s ease;
+
+    mat-icon {
+      font-size: 28px;
+      width: 28px;
+      height: 28px;
+    }
+
+    &:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  span {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #0c4a6e;
+  }
+}
+
+.section-divider {
+  margin-bottom: 16px;
+  border-top: 2px solid #e2e8f0;
+  padding-top: 16px;
+
+  &:first-of-type {
+    margin-top: 0;
+    border-top: none;
+    padding-top: 0;
+  }
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #334155;
+  margin: 0;
+
+  mat-icon {
+    font-size: 24px;
+    width: 24px;
+    height: 24px;
+    color: #64748b;
+  }
+
+  &.new {
+    color: #063615;
+    
+    mat-icon {
+      color: #063615;
+    }
+  }
+}
+
+.images-row {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding: 12px 4px;
+  scroll-behavior: smooth;
+  
+  &::-webkit-scrollbar {
+    height: 8px;
+  }
+  
+  &::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 4px;
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+    
+    &:hover {
+      background: #94a3b8;
+    }
+  }
+}
+
+.image-card {
+  position: relative;
+  flex-shrink: 0;
+  width: 200px;
+  height: 200px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: white;
+  border: 2px solid #e2e8f0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    border-color: #0ea5e9;
+
+    .remove-btn {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  &.new-image {
+    border-color: #184729;
+    background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+
+    &:hover {
+      border-color: #184729;
+      box-shadow: 0 8px 24px rgba(34, 197, 94, 0.25);
+    }
+  }
+}
+
+.image-wrapper {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f8fafc;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+  }
+}
+
+.image-card:hover .image-wrapper img {
+  transform: scale(1.05);
+}
+
+.new-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: linear-gradient(135deg, #092d17 0%, #115329 100%);
+  color: white;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  z-index: 2;
+  box-shadow: 0 2px 8px rgba(34, 197, 94, 0.3);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+.remove-btn {
+  position: absolute !important;
+  top: 12px;
+  right: 12px;
+  width: 36px !important;
+  height: 36px !important;
+  z-index: 2;
+  opacity: 0;
+  transform: scale(0.8);
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4) !important;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px;
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  border: 2px dashed #cbd5e1;
+  border-radius: 12px;
+  color: #64748b;
+  margin-top: 16px;
+
+  mat-icon {
+    font-size: 64px;
+    width: 64px;
+    height: 64px;
+    color: #cbd5e1;
+    margin-bottom: 16px;
+  }
+
+  p {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+}
+
+::ng-deep .mat-mdc-dialog-actions {
+  padding: 20px 24px !important;
+  border-top: 1px solid #e2e8f0;
+  
+  button {
+    min-width: 120px;
+    font-weight: 600;
+  }
+}
+
+::ng-deep .mat-mdc-dialog-content {
+  padding: 24px !important;
+  max-height: 70vh;
+}
+
+@media (max-width: 768px) {
+  .image-card {
+    width: 160px;
+    height: 160px;
+  }
+
+  .file-upload-container {
+    flex-direction: column;
+    text-align: center;
+  }
+}
