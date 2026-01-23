@@ -15,7 +15,6 @@ const routes: Routes = [
   { path: 'warehouses', children: [
     { path: '', component: WarehousesComponent },
     { path: 'create', component: CreateWarehouseComponent },
-    // { path: ':id/update', component: UpdateWarehouseComponent },
     { path: ':id', component: WarehouseDetailsComponent }
   ]
   },

@@ -35,7 +35,6 @@ export class UserService {
         localStorage.setItem("currentUser", JSON.stringify(user));
       }));
   }
-//<img [src]="baseUrl + '/images/' + currentUser.username" alt="Profile picture">
 
   getUserById(id: number): Observable<User> {
     return this.httpClient.get<User>(this.baseUrl + "/users/" + id)
