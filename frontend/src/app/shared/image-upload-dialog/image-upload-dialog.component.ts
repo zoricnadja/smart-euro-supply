@@ -1,5 +1,8 @@
+import { CommonModule } from '@angular/common';
 import { Component, Inject, OnInit, ChangeDetectorRef } from '@angular/core';
+import { ReactiveFormsModule } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MaterialModule } from '../../infrastructure/material/material-module';
 
 export interface ImageDialogData {
   imageUrls: string[]; 
@@ -14,7 +17,11 @@ interface ImagePreview {
 @Component({
   selector: 'app-image-upload-dialog',
   templateUrl: './image-upload-dialog.component.html',
-  standalone: false,
+   imports: [
+    CommonModule,
+    MaterialModule,
+    ReactiveFormsModule
+  ],
   styleUrls: ['./image-upload-dialog.component.scss']
 })
 export class ImageUploadDialogComponent implements OnInit {
