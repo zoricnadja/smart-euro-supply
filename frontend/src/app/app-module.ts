@@ -7,6 +7,8 @@ import { AuthModule } from './auth/auth-module';
 import { MaterialModule } from './infrastructure/material/material-module';
 import { HTTP_INTERCEPTORS, provideHttpClient, withFetch, withInterceptorsFromDi } from '@angular/common/http';
 import { AuthInterceptor } from './interceptors/auth.interceptor';
+import { SharedModule } from './shared/shared-module';
+import { LayoutModule } from './layout/layout-module';
 
 @NgModule({
   declarations: [
@@ -16,7 +18,9 @@ import { AuthInterceptor } from './interceptors/auth.interceptor';
     BrowserModule,
     AuthModule,
     MaterialModule,
-    AppRoutingModule
+    AppRoutingModule,
+    LayoutModule,
+    SharedModule
   ],
   providers: [
     provideBrowserGlobalErrorListeners(),
