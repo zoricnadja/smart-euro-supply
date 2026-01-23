@@ -102,7 +102,7 @@ public class WarehouseController {
     @PostMapping(value = "/{warehouseId}/sectors", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAuthority('MANAGER')")
     public ResponseEntity<WarehouseResponse> addSector(
-            @Valid @RequestPart("data") CreateSectorRequest dto,
+            @Valid @RequestBody CreateSectorRequest dto,
             @PathVariable int warehouseId) {
         Sector sector = sectorMapper.toSector(dto);
         Warehouse warehouse = sectorService.add(sector, warehouseId);

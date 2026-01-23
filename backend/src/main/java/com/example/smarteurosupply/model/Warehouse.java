@@ -5,8 +5,11 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.util.ArrayList;
 import java.util.List;
 
+//TODO table name
 @Getter
 @Setter
 @AllArgsConstructor
@@ -26,6 +29,8 @@ public class Warehouse extends BaseEntity {
     private Country country;
     private Double latitude;
     private Double longitude;
-    @OneToMany
-    private List<Sector> sectors;
+    @OneToMany(cascade = {CascadeType.PERSIST,  CascadeType.REMOVE})
+    @JoinColumn(name = "warehouse_id")
+    private List<Sector> sectors = new ArrayList<>();
+
 }
