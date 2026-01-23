@@ -9,12 +9,12 @@ import lombok.Setter;
 import java.util.ArrayList;
 import java.util.List;
 
-//TODO table name
 @Getter
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
+@Table(name = "warehouses")
 public class Warehouse extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

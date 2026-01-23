@@ -30,7 +30,6 @@ public class SectorService {
         return sectorRepository.save(sector);
     }
 
-    //todo: is there simpler way
     public Warehouse delete(int sectorId, int warehouseId) {
         Warehouse warehouse = warehouseRepository.findById(warehouseId).orElseThrow(() -> new IllegalArgumentException("Warehouse not found"));
         Sector sector = sectorRepository.findById(sectorId).orElseThrow(() -> new IllegalArgumentException("Sector not found"));
