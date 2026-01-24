@@ -42,6 +42,8 @@ public class FileController {
         response.setHeader("Cache-Control", "public, max-age=86400");
     }
 
+    //TODO: Add authentication
+
     @GetMapping("/vehicles/{vehicleId}/{filename}")
     public void getVehicleImages(
             @PathVariable int vehicleId,
