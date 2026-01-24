@@ -10,6 +10,8 @@ import { WarehouseDetailsComponent } from './warehouse/warehouse-details/warehou
 import { AuthGuard } from './auth/auth.guard';
 import { RoleGuard } from './auth/role.guard';
 import { ForbiddenComponent } from './shared/forbidden/forbidden.component';
+import { VehiclesComponent } from './vehicle/vehicles/vehicles.component';
+import { VehicleDetailsComponent } from './vehicle/vehicle-details/vehicle-details.component';
 
 const routes: Routes = [
   {path: '', component : HomeComponent},
@@ -23,6 +25,10 @@ const routes: Routes = [
   ], canActivate: [AuthGuard, RoleGuard], data: { roles: ['SUPER_MANAGER', 'MANAGER']}},
   { path: 'forbidden', component: ForbiddenComponent},
   {path:'create-vehicle',component : CreateVehicleComponent},
+  { path: 'vehicles', children: [
+    { path: '', component: VehiclesComponent },
+    { path: ':id', component: VehicleDetailsComponent }
+  ], canActivate: [AuthGuard, RoleGuard], data: { roles: ['SUPER_MANAGER', 'MANAGER'] }},
 ];
 
 @NgModule({
