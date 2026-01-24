@@ -115,6 +115,9 @@ public class VehicleService {
 
         UpdatedVehicleDTO updatedVehicleDTO = modelMapper.map(vehicle, UpdatedVehicleDTO.class);
         updatedVehicleDTO.setModelId(vehicleModel.getId());
+        updatedVehicleDTO.setModelName(vehicleModel.getName());
+        updatedVehicleDTO.setBrandId(vehicleModel.getBrand().getId());
+        updatedVehicleDTO.setBrandName(vehicleModel.getBrand().getName());
 
         return updatedVehicleDTO;
     }

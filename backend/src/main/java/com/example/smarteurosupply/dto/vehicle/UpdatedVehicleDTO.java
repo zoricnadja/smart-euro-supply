@@ -11,4 +11,7 @@ public class UpdatedVehicleDTO {
     float weightLimit;
     private List<String> images;
     int modelId;
+    String modelName;
+    int brandId;
+    String brandName;
 }
