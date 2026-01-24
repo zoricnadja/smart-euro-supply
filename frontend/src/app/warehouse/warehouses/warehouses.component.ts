@@ -7,12 +7,19 @@ import { ConfirmDialogData, ConfirmDialogComponent } from '../../shared/confirm-
 import { MatDialog } from '@angular/material/dialog';
 import { AddressService } from '../../services/address.service';
 import { Country, City } from '../../models/address.model';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { MaterialModule } from '../../infrastructure/material/material-module';
 
 @Component({
   selector: 'app-warehouses',
-  standalone: false,
+  standalone: true,
   templateUrl: './warehouses.component.html',
-  styleUrl: './warehouses.component.scss'
+  styleUrl: './warehouses.component.scss',
+  imports: [
+    ReactiveFormsModule,
+    MaterialModule,
+    FormsModule,
+  ]
 })
 export class WarehousesComponent implements OnInit {
 
@@ -79,6 +86,7 @@ export class WarehousesComponent implements OnInit {
     this.addressService.getCountriesAndCities().subscribe({
       next: (data) => {
         this.countries = data.countries,
+        this.availableCities = data.cities;
         this.allCities = data.cities;
         this.cdr.detectChanges()
       },
@@ -115,12 +123,12 @@ export class WarehousesComponent implements OnInit {
   
   private updateAvailableCities(): void {
     if (this.selectedCountryIds.length > 0) {
-      // Show only cities from selected countries
-      this.availableCities = this.allCities.filter(city => 
-        this.selectedCountryIds.includes(city.countryId)
-      );
+      console.log(this.selectedCountryIds)
+      console.log(this.availableCities)
+      this.availableCities = this.allCities.filter(city => {
+        return this.selectedCountryIds.includes(city.countryId)
+     } );
     } else {
-      // Show all cities
       this.availableCities = this.allCities;
     }
   }

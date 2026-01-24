@@ -2,19 +2,17 @@
   <div class="width-90 card">
     <div class="modal-header">
       <h2>Warehouses</h2>
-      <div class="item-actions"><button mat-icon-button type="button" (click)="createNewWarehouse()">
-        <mat-icon>+</mat-icon>
-      </button>
+      <div class="item-actions">
+        <button mat-icon-button aria-label="add warehouse" color="primary" type="button" (click)="createNewWarehouse()">
+            <mat-icon class="material-icons">+</mat-icon>
+        </button>
       </div>
     </div>
 
-     <div class="filters-section">
-      <div class="filters-row">
-    <!-- Search and Filter Section -->
     <div class="filters-section">
       <div class="filters-row">
         <!-- Search -->
-        <mat-form-field class="filter-field search-field" appearance="outline">
+        <mat-form-field appearance="outline">
           <mat-label>Search</mat-label>
           <input 
             matInput 
@@ -55,7 +53,6 @@
             [(ngModel)]="selectedCityIds"
             (ngModelChange)="onCityChange($event)"
             multiple
-            [disabled]="availableCities.length === 0"
           >
             <mat-select-trigger>
               {{ getSelectedCityNames() }}
@@ -211,15 +208,12 @@
     <div class="pagination">
       <button mat-button (click)="prevPage()" [disabled]="currentPage === 0">
         <mat-icon>chevron_left</mat-icon>
-        Previous
       </button>
       <span class="page-info">Page {{ currentPage + 1 }} of {{ totalPages || 1 }}</span>
       <button
         mat-button
         (click)="nextPage()"
-        [disabled]="currentPage + 1 >= totalPages"
-      >
-        Next
+        [disabled]="currentPage + 1 >= totalPages">
         <mat-icon>chevron_right</mat-icon>
       </button>
     </div>

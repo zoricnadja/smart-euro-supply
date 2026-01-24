@@ -5,7 +5,7 @@
 // custom components at https://material.angular.dev/guide/theming
 @use '@angular/material' as mat;
 
-html {
+:root {
   @include mat.theme((
     color: (
       primary: mat.$azure-palette,
