@@ -71,4 +71,8 @@ export class VehicleService {
   updateVehicleImages(vehicleId: number, formData: FormData): Observable<Vehicle> {
     return this.http.put<Vehicle>(`${environment.apiUrl}/vehicles/${vehicleId}/images`, formData);
   }
+
+  updateVehicle(vehicle: Vehicle, vehicleId: number | undefined): Observable<Vehicle> {
+    return this.http.put<Vehicle>(`${environment.apiUrl}/vehicles/`+vehicleId, vehicle);
+  }
 }

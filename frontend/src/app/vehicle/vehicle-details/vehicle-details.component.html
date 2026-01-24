@@ -48,7 +48,17 @@
       <div class="detail-section">
         <div class="section-header-row">
           <h2 class="section-heading">Basic Information</h2>
-        </div>
+          <div class="item-actions">
+              <button
+                mat-icon-button
+                color="primary"
+                aria-label="Edit basic information"
+                type="button"
+                (click)="openEditDialog()">
+                <mat-icon class="material-icons">edit</mat-icon>
+              </button>
+          </div>
+         </div>
 
         <div class="info-table">
           <div class="info-row">

@@ -4,6 +4,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { Vehicle } from '../../models/vehicle.model';
 import { VehicleService } from '../../services/vehicle.service';
 import { ImageUploadDialogComponent } from '../../shared/image-upload-dialog/image-upload-dialog.component';
+import { UpdateVehicleDialogComponent } from '../update-vehicle-dialog/update-vehicle-dialog.component';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { firstValueFrom } from 'rxjs';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../shared/confirm-dialog.component/confirm-dialog.component';
@@ -23,7 +24,7 @@ export class VehicleDetailsComponent implements OnInit {
 
   constructor(
     private route: ActivatedRoute,
-    private router: Router,
+      public router: Router,
     private vehicleService: VehicleService,
     private cdr: ChangeDetectorRef,
     public dialog: MatDialog,
@@ -81,6 +82,22 @@ export class VehicleDetailsComponent implements OnInit {
           this.snackBar.open('Error updating images. Please try again later.');
         }
       });
+  }
+
+  openEditDialog(): void {
+    if (!this.vehicle) return;
+    const dialogRef = this.dialog.open(UpdateVehicleDialogComponent, {
+      width: '700px',
+      data: this.vehicle,
+      panelClass: 'basic-info-dialog'
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (!result) return;
+      // result is the updated vehicle
+      this.vehicle = result;
+      this.cdr.detectChanges();
+    });
   }
 
   async deleteVehicle(): Promise<void> {

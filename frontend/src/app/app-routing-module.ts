@@ -27,7 +27,7 @@ const routes: Routes = [
   {path:'create-vehicle',component : CreateVehicleComponent},
   { path: 'vehicles', children: [
     { path: '', component: VehiclesComponent },
-    { path: ':id', component: VehicleDetailsComponent }
+    { path: ':id', component: VehicleDetailsComponent },
   ], canActivate: [AuthGuard, RoleGuard], data: { roles: ['SUPER_MANAGER', 'MANAGER'] }},
 ];
 
