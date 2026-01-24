@@ -1,0 +1,24 @@
+<mat-toolbar class="toolbar" style="display: flex;justify-content: space-between;padding: 0 5rem;">
+  <app-menu></app-menu>
+  <div class="toolbar-buttons">
+    <ng-container *ngIf="!isLoggedIn">
+      <button 
+        mat-icon-button 
+        color="accent" 
+        (click)="openLoginPage()">
+          <span class="material-icons">login</span>
+
+      </button>
+    </ng-container>
+
+    <ng-container *ngIf="isLoggedIn">
+      <div class="nav-bar-logged-in">
+        <button 
+          mat-icon-button
+          (click)="logout()">
+          <span class="material-icons">logout</span>
+        </button>
+      </div>
+    </ng-container>
+  </div>
+</mat-toolbar>

@@ -1,0 +1,86 @@
+<mat-dialog-content class="content">
+  <div class="file-upload-container">
+    <input
+      #fileInput
+      type="file"
+      multiple
+      accept="{{ acceptedImageTypes }}"
+      (change)="onFilesSelected($event)"
+      hidden
+    />
+    <button 
+      mat-icon-button 
+      type="button" 
+      color="primary" 
+      (click)="fileInput.click()" 
+      [disabled]="getTotalImageCount() >= maxImages">
+      <mat-icon>cloud_upload</mat-icon>
+    </button>
+    <span>Upload images ({{ getTotalImageCount() }}/{{ maxImages }})</span>
+  </div>
+
+  @if (existingImages.length > 0) {
+    <div class="section-divider">
+      <h3 class="section-title">
+        <mat-icon>inventory_2</mat-icon>
+        Current Images
+      </h3>
+    </div>
+    <div class="images-row">
+      @for (imageUrl of existingImages; track $index) {
+        <div class="image-card">
+          <div class="image-wrapper">
+            <img [src]="imageUrl" alt="Existing image {{ $index + 1 }}" />
+          </div>
+          <button 
+            mat-mini-fab 
+            color="warn" 
+            class="remove-btn" 
+            type="button" 
+            (click)="removeExistingImage($index)">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+      }
+    </div>
+  }
+
+  @if (newImagePreviews.length > 0) {
+    <div class="section-divider">
+      <h3 class="section-title new">
+        <mat-icon>add_photo_alternate</mat-icon>
+        New Images
+      </h3>
+    </div>
+    <div class="images-row">
+      @for (preview of newImagePreviews; track $index) {
+        <div class="image-card new-image">
+          <span class="new-badge">NEW</span>
+          <div class="image-wrapper">
+            <img [src]="preview" alt="New image {{ $index + 1 }}" />
+          </div>
+          <button 
+            mat-mini-fab 
+            color="warn" 
+            class="remove-btn" 
+            type="button" 
+            (click)="removeNewImage($index)">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+      }
+    </div>
+  }
+
+  @if (existingImages.length === 0 && newImagePreviews.length === 0) {
+    <div class="empty-state">
+      <mat-icon>image</mat-icon>
+      <p>No images yet. Click the upload button to add images.</p>
+    </div>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions class="actions" align="center">
+  <button mat-stroked-button class="cancel-btn" (click)="onCancel()">Cancel</button>
+  <button mat-raised-button class="submit-btn" (click)="onSave()">Save Changes</button>
+</mat-dialog-actions>
