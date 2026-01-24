@@ -10,6 +10,11 @@ export interface City {
 }
 
 export interface Location {
-    latitude: number;
-    longitude: number;
+  latitude: number;
+  longitude: number;
+}
+
+export interface CountryCityFilterData {
+  cities: City[],
+  countries: Country[]
 }

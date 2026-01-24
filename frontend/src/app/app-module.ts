@@ -9,6 +9,7 @@ import { HTTP_INTERCEPTORS, provideHttpClient, withFetch, withInterceptorsFromDi
 import { AuthInterceptor } from './interceptors/auth.interceptor';
 import { SharedModule } from './shared/shared-module';
 import { LayoutModule } from './layout/layout-module';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 @NgModule({
   declarations: [
@@ -20,11 +21,11 @@ import { LayoutModule } from './layout/layout-module';
     MaterialModule,
     AppRoutingModule,
     LayoutModule,
-    SharedModule
+    SharedModule,
+    BrowserAnimationsModule,
   ],
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideZonelessChangeDetection(),
     {
       provide: HTTP_INTERCEPTORS,
       useClass: AuthInterceptor,

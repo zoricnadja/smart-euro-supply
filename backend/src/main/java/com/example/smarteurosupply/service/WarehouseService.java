@@ -1,5 +1,6 @@
 package com.example.smarteurosupply.service;
 
+import com.example.smarteurosupply.dto.warehouse.WarehouseFilter;
 import com.example.smarteurosupply.model.Warehouse;
 import com.example.smarteurosupply.repository.*;
 import com.example.smarteurosupply.util.ImageUtils;
@@ -8,7 +9,10 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -66,8 +70,32 @@ public class WarehouseService {
         warehouseRepository.deleteById(warehouseId);
     }
 
-    public Page<Warehouse> getAll(Pageable pageable) {
-        return warehouseRepository.findAll(pageable);
+
+    public Page<Warehouse> getAll(WarehouseFilter filter, Pageable pageable) {
+        Specification<Warehouse> spec = WarehouseSpecification.filterBy(filter);
+
+        Sort sort = createSort(filter.getSortBy(), filter.getSortDirection());
+        PageRequest pageRequest = PageRequest.of(
+                pageable.getPageNumber(),
+                pageable.getPageSize(),
+                sort
+        );
+
+        return warehouseRepository.findAll(spec, pageRequest);
+    }
+
+    private Sort createSort(String sortBy, String sortDirection) {
+        Sort.Direction direction = "desc".equalsIgnoreCase(sortDirection)
+                ? Sort.Direction.DESC
+                : Sort.Direction.ASC;
+
+        String sortField = switch (sortBy != null ? sortBy : "name") {
+            case "country.name" -> "country.name";
+            case "city.name" -> "city.name";
+            default -> "name";
+        };
+
+        return Sort.by(direction, sortField);
     }
 
     public Warehouse findById(Integer id) {

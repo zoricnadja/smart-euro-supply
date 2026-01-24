@@ -1,5 +1,6 @@
 package com.example.smarteurosupply.controller;
 
+import com.example.smarteurosupply.dto.AddressFilterData;
 import com.example.smarteurosupply.dto.CityDTO;
 import com.example.smarteurosupply.dto.CountryDTO;
 import com.example.smarteurosupply.mapper.CityMapper;
@@ -28,11 +29,18 @@ public class AddressController {
 
     @GetMapping(value = "/cities", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CityDTO>> getCities(@RequestParam int countryId) {
-        return ResponseEntity.ok(addressService.findCities(countryId).stream().map(cityMapper::toDto).toList());
+        return ResponseEntity.ok(addressService.findCitiesByCountry(countryId).stream().map(cityMapper::toDto).toList());
     }
 
     @GetMapping(value = "/countries", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CountryDTO>> getCountries() {
         return ResponseEntity.ok(addressService.findCountries().stream().map(countryMapper::toDto).toList());
+    }
+
+    @GetMapping(value = "/filter", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<AddressFilterData> getFilterData() {
+        List<CityDTO> cities = addressService.findCities().stream().map(cityMapper::toDto).toList();
+        List<CountryDTO> countries = addressService.findCountries().stream().map(countryMapper::toDto).toList();
+        return ResponseEntity.ok(new AddressFilterData(cities, countries));
     }
 }

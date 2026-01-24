@@ -34,9 +34,25 @@ public class WarehouseController {
     private final SectorService sectorService;
 
     @GetMapping
-    @PreAuthorize("hasAuthority('MANAGER')")
-    public Page<WarehouseResponse> getWarehouses(Pageable pageable) {
-        return warehouseService.getAll(pageable).map(warehouseMapper::toDto);
+    @PreAuthorize("hasAnyAuthority('SUPER_MANAGER', 'MANAGER')")
+    public Page<WarehouseResponse> getWarehouses(
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) List<Long> countryIds,
+            @RequestParam(required = false) List<Long> cityIds,
+            @RequestParam(defaultValue = "name") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDirection,
+            Pageable pageable
+    ) {
+        WarehouseFilter filter = WarehouseFilter.builder()
+                .search(search)
+                .countryIds(countryIds)
+                .cityIds(cityIds)
+                .sortBy(sortBy)
+                .sortDirection(sortDirection)
+                .build();
+
+        return warehouseService.getAll(filter, pageable)
+                .map(warehouseMapper::toDto);
     }
 
     @GetMapping(value = "/{id}")
@@ -49,7 +65,7 @@ public class WarehouseController {
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("hasAuthority('MANAGER')")
+    @PreAuthorize("hasAnyAuthority('SUPER_MANAGER', 'MANAGER')")
     public ResponseEntity<WarehouseResponse> createWarehouse(
             HttpServletRequest request,
             @Valid @RequestPart("data") CreateWarehouseRequest createWarehouseDTO,
@@ -67,7 +83,7 @@ public class WarehouseController {
     }
 
     @PutMapping
-    @PreAuthorize("hasAuthority('MANAGER')")
+    @PreAuthorize("hasAnyAuthority('SUPER_MANAGER', 'MANAGER')")
     public ResponseEntity<WarehouseResponse> updateWarehouse(
             @Valid @RequestBody UpdateWarehouseRequest updateWarehouseDTO) {
         Warehouse warehouse = warehouseMapper.toWarehouse(updateWarehouseDTO);
@@ -92,14 +108,14 @@ public class WarehouseController {
     }
 
     @DeleteMapping(value = "/{warehouseId}")
-    @PreAuthorize("hasAuthority('MANAGER')")
+    @PreAuthorize("hasAnyAuthority('SUPER_MANAGER', 'MANAGER')")
     public ResponseEntity<Void> deleteWarehouse(@PathVariable int warehouseId) {
         warehouseService.deleteWarehouse(warehouseId);
         return ResponseEntity.noContent().build();
     }
 
     @PostMapping(value = "/{warehouseId}/sectors", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    @PreAuthorize("hasAuthority('MANAGER')")
+    @PreAuthorize("hasAnyAuthority('SUPER_MANAGER', 'MANAGER')")
     public ResponseEntity<WarehouseResponse> addSector(
             @Valid @RequestBody CreateSectorRequest dto,
             @PathVariable int warehouseId) {
@@ -109,7 +125,7 @@ public class WarehouseController {
     }
 
     @PutMapping(value = "/{warehouseId}/sectors", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    @PreAuthorize("hasAuthority('MANAGER')")
+    @PreAuthorize("hasAnyAuthority('SUPER_MANAGER', 'MANAGER')")
     public ResponseEntity<SectorResponse> updateSector(
             @Valid @RequestBody UpdateSectorRequest updateSectorDTO,
             @PathVariable int warehouseId) {
@@ -119,7 +135,7 @@ public class WarehouseController {
     }
 
     @DeleteMapping(value = "/{warehouseId}/sectors/{sectorId}")
-    @PreAuthorize("hasAuthority('MANAGER')")
+    @PreAuthorize("hasAnyAuthority('SUPER_MANAGER', 'MANAGER')")
     public ResponseEntity<WarehouseResponse> deleteSector(@PathVariable int sectorId, @PathVariable int warehouseId) {
         Warehouse warehouse = sectorService.delete(sectorId, warehouseId);
         return ResponseEntity.ok(warehouseMapper.toDto(warehouse));

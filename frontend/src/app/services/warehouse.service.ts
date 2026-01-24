@@ -3,7 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environment/environment';
 import { Page } from '../models/page.model';
-import { Sector, Warehouse, WarehouseBasicInfo } from '../models/warehouse.model';
+import { Sector, Warehouse, WarehouseBasicInfo, WarehouseFilters } from '../models/warehouse.model';
 
 
 @Injectable({ providedIn: 'root' })
@@ -23,8 +23,37 @@ export class WarehouseService {
     return this.http.put<Warehouse>(`${environment.apiUrl}/warehouses/${warehouseId}/images`, formData);
   }
 
-  getWarehouses(page: number, size: number): Observable<Page<Warehouse>> {
-    const params = new HttpParams().set('page', page).set('size', size);
+  getWarehouses(
+    page: number, 
+    size: number, 
+    filters?: WarehouseFilters
+  ): Observable<Page<Warehouse>> {
+    let params = new HttpParams()
+      .set('page', page.toString())
+      .set('size', size.toString());
+
+    if (filters) {
+      if (filters.search) {
+        params = params.set('search', filters.search);
+      }
+      if (filters.countryIds && filters.countryIds.length > 0) {
+        filters.countryIds.forEach(id => {
+          params = params.append('countryIds', id.toString());
+        });
+      }
+      if (filters.cityIds && filters.cityIds.length > 0) {
+        filters.cityIds.forEach(id => {
+          params = params.append('cityIds', id.toString());
+        });
+      }
+      if (filters.sortBy) {
+        params = params.set('sortBy', filters.sortBy);
+      }
+      if (filters.sortDirection) {
+        params = params.set('sortDirection', filters.sortDirection);
+      }
+    }
+
     return this.http.get<Page<Warehouse>>(`${environment.apiUrl}/warehouses`, { params });
   }
 

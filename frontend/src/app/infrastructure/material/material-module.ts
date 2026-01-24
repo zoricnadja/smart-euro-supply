@@ -63,6 +63,8 @@ const MaterialModules = [
     MatProgressSpinnerModule,
     MatStepperModule,
     MatProgressSpinnerModule,
+    MatTooltipModule,
+    MatChipsModule
 ]
 @NgModule({
   providers: [

@@ -22,3 +22,11 @@ export interface Sector {
     lastMeasuredTemperature?: number;
     temperatureSetpoint: number;
 }
+
+export interface WarehouseFilters {
+  search?: string;
+  countryIds?: number[];
+  cityIds?: number[];
+  sortBy?: 'name' | 'country.name' | 'city.name';
+  sortDirection?: 'asc' | 'desc';
+}
