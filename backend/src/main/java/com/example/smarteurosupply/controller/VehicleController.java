@@ -1,10 +1,12 @@
 package com.example.smarteurosupply.controller;
 
 import com.example.smarteurosupply.dto.vehicle.*;
-import com.example.smarteurosupply.dto.warehouse.CreateWarehouseRequest;
 import com.example.smarteurosupply.service.VehicleService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -23,10 +25,14 @@ public class VehicleController {
         this.vehicleService = vehicleService;
     }
 
-    @PostMapping
-    public ResponseEntity<CreatedVehicleDTO> createVehicle(@Valid @RequestPart("data") CreateVehicleDTO createVehicleDTO,
+    @PostMapping(consumes = {"multipart/form-data"})
+    public ResponseEntity<CreatedVehicleDTO> createVehicle(HttpServletRequest request, @Valid @RequestPart("data") CreateVehicleDTO createVehicleDTO,
                                                            @RequestPart(value = "images", required = false) List<MultipartFile> images) throws IOException {
-        CreatedVehicleDTO createdVehicle = vehicleService.createVehicle(createVehicleDTO, images);
+        String url = request.getScheme() + "://" +
+                request.getServerName() + "/api/v1/files/vehicles/";
+
+        CreatedVehicleDTO createdVehicle = vehicleService.createVehicle(createVehicleDTO, images, url);
+
         return new ResponseEntity<>(createdVehicle, HttpStatus.CREATED);
     }
 
@@ -36,6 +42,52 @@ public class VehicleController {
             @Valid @RequestBody UpdateVehicleDTO updateVehicleDTO) {
         UpdatedVehicleDTO updatedVehicle = vehicleService.updateVehicle(vehicleId, updateVehicleDTO);
         return new ResponseEntity<>(updatedVehicle, HttpStatus.OK);
+    }
+
+    @PutMapping(value = "/{vehicleId}/images", consumes = {"multipart/form-data"})
+    public ResponseEntity<GetVehicleDTO> updateVehicleImages(
+            @PathVariable Integer vehicleId,
+            @RequestPart(value = "newImages", required = false) List<MultipartFile> newImages,
+            @RequestPart(value = "imagesToDelete", required = false) List<String> imagesToDelete,
+            HttpServletRequest request
+    ) throws IOException {
+        GetVehicleDTO vehicleDto = vehicleService.getByIdDto(vehicleId);
+        String url = request.getScheme() + "://" + request.getServerName() + "/api/v1/files/vehicles/" + vehicleId + "/";
+
+        vehicleDto.setImageUrls(vehicleService.updateImages(vehicleId, newImages, imagesToDelete, url));
+        return ResponseEntity.ok(vehicleDto);
+    }
+
+    @GetMapping
+    public Page<GetVehicleDTO> getVehicles(
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) List<Integer> brandIds,
+            @RequestParam(required = false) List<Integer> modelIds,
+            @RequestParam(required = false) Float minWeightLimit,
+            @RequestParam(required = false) Float maxWeightLimit,
+            @RequestParam(defaultValue = "licensePlate") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDirection,
+            Pageable pageable
+    ) {
+        VehicleFilter filter = VehicleFilter.builder()
+                .search(search)
+                .brandIds(brandIds)
+                .modelIds(modelIds)
+                .minWeightLimit(minWeightLimit)
+                .maxWeightLimit(maxWeightLimit)
+                .sortBy(sortBy)
+                .sortDirection(sortDirection)
+                .build();
+
+        return vehicleService.getAllDtos(filter, pageable);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<GetVehicleDTO> getVehicleById(@PathVariable Integer id, HttpServletRequest request) throws IOException {
+        GetVehicleDTO response = vehicleService.getByIdDto(id);
+        String url = request.getScheme() + "://" + request.getServerName() + "/api/v1/files/vehicles/" + id + "/";
+        response.setImageUrls(vehicleService.getImages(id, url));
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/models/{brandId}")

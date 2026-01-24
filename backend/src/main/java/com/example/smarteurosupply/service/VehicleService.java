@@ -8,19 +8,25 @@ import com.example.smarteurosupply.repository.VehicleBrandRepository;
 import com.example.smarteurosupply.repository.VehicleLocationRepository;
 import com.example.smarteurosupply.repository.VehicleModelRepository;
 import com.example.smarteurosupply.repository.VehicleRepository;
+import com.example.smarteurosupply.repository.VehicleSpecification;
 import com.example.smarteurosupply.util.ImageUtils;
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -45,7 +51,12 @@ public class VehicleService {
         this.vehicleBrandRepository = vehicleBrandRepository;
     }
 
-    public CreatedVehicleDTO createVehicle(CreateVehicleDTO createVehicleDTO, List<MultipartFile> images) throws IOException {
+    @PostConstruct
+    public void init() throws IOException {
+        Files.createDirectories(Paths.get(vehicleImagesDir));
+    }
+
+    public CreatedVehicleDTO createVehicle(CreateVehicleDTO createVehicleDTO, List<MultipartFile> images, String url) throws IOException {
         Vehicle vehicle = new Vehicle();
         vehicle.setLicensePlate(createVehicleDTO.getLicensePlate());
         vehicle.setWeightLimit(createVehicleDTO.getWeightLimit());
@@ -60,13 +71,33 @@ public class VehicleService {
 
         vehicle = vehicleRepository.save(vehicle);
 
-        ImageUtils.saveImages(images, Paths.get(vehicleImagesDir, "vehicle_" + vehicle.getId()),"");
+
+        Path dir = Paths.get(vehicleImagesDir, String.valueOf(vehicle.getId()));
+        url = url + vehicle.getId() + "/";
+        List<String> imageUrls = ImageUtils.saveImages(images, dir, url);
 
         CreatedVehicleDTO createdVehicleDTO = modelMapper.map(vehicle, CreatedVehicleDTO.class);
         createdVehicleDTO.setModelId(vehicleModel.getId());
         createdVehicleDTO.setLocationId(location.getId());
+        createdVehicleDTO.setImages(imageUrls);
 
         return createdVehicleDTO;
+    }
+
+    public List<String> getImages(int vehicleId, String url) throws IOException {
+        Path dir = Paths.get(vehicleImagesDir, String.valueOf(vehicleId));
+        return ImageUtils.getImages(dir, url);
+    }
+
+    public List<String> updateImages(int vehicleId, List<MultipartFile> newImages, List<String> imagesToDelete, String baseUrl) throws IOException {
+        Path directory = Paths.get(vehicleImagesDir, String.valueOf(vehicleId));
+
+        return ImageUtils.updateImages(
+                directory,
+                newImages,
+                imagesToDelete,
+                baseUrl
+        );
     }
 
     public UpdatedVehicleDTO updateVehicle(int vehicleId, UpdateVehicleDTO updateVehicleDTO) {
@@ -101,4 +132,81 @@ public class VehicleService {
                  .map(brand -> modelMapper.map(brand, GetVehicleBrandDTO.class))
                  .collect(Collectors.toList());
     }
+
+    public Page<Vehicle> getAll(VehicleFilter filter, Pageable pageable) {
+        var spec = VehicleSpecification.filterBy(filter);
+
+        Sort sort = createSort(filter.getSortBy(), filter.getSortDirection());
+        PageRequest pageRequest = PageRequest.of(
+                pageable.getPageNumber(),
+                pageable.getPageSize(),
+                sort
+        );
+
+        return vehicleRepository.findAll(spec, pageRequest);
+    }
+
+    public Page<GetVehicleDTO> getAllDtos(VehicleFilter filter, Pageable pageable) {
+        return getAll(filter, pageable).map(vehicle -> {
+            GetVehicleDTO dto = new GetVehicleDTO();
+            dto.setId(vehicle.getId());
+            dto.setLicensePlate(vehicle.getLicensePlate());
+            dto.setWeightLimit(vehicle.getWeightLimit());
+            dto.setImageUrls(List.of());
+
+            if (vehicle.getModel() != null) {
+                dto.setModelId(vehicle.getModel().getId());
+                dto.setModelName(vehicle.getModel().getName());
+                if (vehicle.getModel().getBrand() != null) {
+                    dto.setBrandId(vehicle.getModel().getBrand().getId());
+                    dto.setBrandName(vehicle.getModel().getBrand().getName());
+                }
+            }
+
+            if (vehicle.getLocation() != null) dto.setLocationId(vehicle.getLocation().getId());
+
+            return dto;
+        });
+    }
+
+    private Sort createSort(String sortBy, String sortDirection) {
+        Sort.Direction direction = "desc".equalsIgnoreCase(sortDirection)
+                ? Sort.Direction.DESC
+                : Sort.Direction.ASC;
+
+        String sortField = switch (sortBy != null ? sortBy : "licensePlate") {
+            case "model.name" -> "model.name";
+            case "model.brand.name" -> "model.brand.name";
+            default -> "licensePlate";
+        };
+
+        return Sort.by(direction, sortField);
+    }
+
+    public Vehicle findById(Integer id) {
+        return vehicleRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Vehicle not found"));
+    }
+
+    public GetVehicleDTO getByIdDto(Integer id) {
+        Vehicle vehicle = findById(id);
+        GetVehicleDTO dto = new GetVehicleDTO();
+        dto.setId(vehicle.getId());
+        dto.setLicensePlate(vehicle.getLicensePlate());
+        dto.setWeightLimit(vehicle.getWeightLimit());
+        dto.setImageUrls(List.of());
+
+        if (vehicle.getModel() != null) {
+            dto.setModelId(vehicle.getModel().getId());
+            dto.setModelName(vehicle.getModel().getName());
+            if (vehicle.getModel().getBrand() != null) {
+                dto.setBrandId(vehicle.getModel().getBrand().getId());
+                dto.setBrandName(vehicle.getModel().getBrand().getName());
+            }
+        }
+
+        if (vehicle.getLocation() != null) dto.setLocationId(vehicle.getLocation().getId());
+
+        return dto;
+    }
 }
+
