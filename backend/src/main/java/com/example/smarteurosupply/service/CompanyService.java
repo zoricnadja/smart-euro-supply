@@ -5,6 +5,7 @@ import com.example.smarteurosupply.dto.company.CreatedCompanyDTO;
 import com.example.smarteurosupply.model.City;
 import com.example.smarteurosupply.model.Company;
 import com.example.smarteurosupply.model.CompanyStatus;
+import com.example.smarteurosupply.model.user.User;
 import com.example.smarteurosupply.repository.CityRepository;
 import com.example.smarteurosupply.repository.CompanyRepository;
 import com.example.smarteurosupply.util.DocumentUtils;
@@ -12,6 +13,8 @@ import com.example.smarteurosupply.util.ImageUtils;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -47,6 +50,14 @@ public class CompanyService {
         company.setCity(city);
         company.setCountry(city.getCountry());
         company.setStatus(CompanyStatus.PENDING);
+
+        // set owner to currently authenticated user
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || auth.getPrincipal() == null || !(auth.getPrincipal() instanceof User currentUser)) {
+            throw new IllegalArgumentException("Authenticated user required to create a company");
+        }
+        company.setOwner(currentUser);
+
         company = companyRepository.save(company);
 
         Path imagesPath = Path.of(companyImagesDir, company.getId().toString());
