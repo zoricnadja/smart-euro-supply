@@ -102,4 +102,10 @@ public class VehicleController {
         return new ResponseEntity<>(vehicleBrands, HttpStatus.OK);
     }
 
+    @DeleteMapping("/{vehicleId}")
+    public ResponseEntity<Void> deleteVehicle(@PathVariable int vehicleId) {
+        vehicleService.deleteVehicle(vehicleId);
+        return ResponseEntity.noContent().build();
+    }
+
 }

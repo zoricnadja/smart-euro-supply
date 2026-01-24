@@ -211,5 +211,25 @@ public class VehicleService {
 
         return dto;
     }
-}
 
+    public void deleteVehicle(int vehicleId) {
+        Vehicle vehicle = vehicleRepository.findById(vehicleId).orElseThrow(() -> new IllegalArgumentException("Vehicle not found"));
+
+        if (vehicle.getLocation() != null) {
+            int locationId = vehicle.getLocation().getId();
+            vehicle.setLocation(null);
+            vehicleRepository.save(vehicle);
+            vehicleLocationRepository.deleteById(locationId);
+        }
+
+        Path dir = Paths.get(vehicleImagesDir, String.valueOf(vehicleId));
+        try {
+            ImageUtils.clearDirectory(dir);
+            Files.deleteIfExists(dir);
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to delete vehicle images", e);
+        }
+
+        vehicleRepository.deleteById(vehicleId);
+    }
+}
