@@ -8,6 +8,7 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { MaterialModule } from '../../infrastructure/material/material-module';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../shared/confirm-dialog.component/confirm-dialog.component';
 import { Page } from '../../models/page.model';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
   selector: 'app-vehicles',
@@ -51,7 +52,8 @@ export class VehiclesComponent implements OnInit {
     private router: Router,
     private vehicleService: VehicleService,
     private cdr: ChangeDetectorRef,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    private snackBar: MatSnackBar
   ) {
     this.searchSubject.pipe(
       debounceTime(400),
@@ -286,6 +288,7 @@ export class VehiclesComponent implements OnInit {
       this.vehicleService.deleteVehicle(vehicle.id!).subscribe({
         next: () => {
           this.loadVehicles();
+          this.snackBar.open('Vehicle deleted successfully', 'Close', { duration: 3000 });
         },
         error: (error: Error) => console.error('Error deleting vehicle:', error)
       });

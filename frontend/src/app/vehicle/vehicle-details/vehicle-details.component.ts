@@ -119,7 +119,10 @@ export class VehicleDetailsComponent implements OnInit {
     if (confirmed) {
       this.vehicleService.deleteVehicle(this.vehicle.id!).subscribe({
         next: () => this.router.navigate(['/vehicles']),
-        error: (error) => console.error('Error deleting vehicle:', error)
+        error: (error) => console.error('Error deleting vehicle:', error),
+        complete: () => {
+          this.snackBar.open('Vehicle deleted successfully', 'Close', { duration: 3000 });
+        }
       });
     } else {
       dialogRef.close();

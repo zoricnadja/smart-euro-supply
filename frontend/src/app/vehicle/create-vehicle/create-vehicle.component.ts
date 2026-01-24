@@ -1,10 +1,9 @@
 import {Component, computed, ElementRef, OnInit, signal, ViewChild} from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
-import {WarehouseService} from '../../services/warehouse.service';
-import {AddressService} from '../../services/address.service';
-import {ImageService} from '../../services/image.service';
 import {VehicleService} from '../../services/vehicle.service';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import {VehicleBrand, VehicleModel} from '../../models/vehicle.model';
+import {Router} from '@angular/router';
 
 type ImagePreview = { file: File; url: string };
 
@@ -38,6 +37,8 @@ export class CreateVehicleComponent implements OnInit{
   constructor(
     fb: FormBuilder,
     private vehicleService: VehicleService,
+    private snackBar: MatSnackBar,
+    private router: Router,
   ) {
     this.fb = fb;
   }
@@ -175,6 +176,9 @@ export class CreateVehicleComponent implements OnInit{
         this.submitSuccess.set(true);
         this.form.reset();
         this.imagePreviews.set([]);
+        this.snackBar.open('Vehicle created successfully', 'Close', { duration: 3000 });
+        this.router.navigate(['/vehicles']);
+
       },
       error: (err) => {
         this.submitting.set(false);

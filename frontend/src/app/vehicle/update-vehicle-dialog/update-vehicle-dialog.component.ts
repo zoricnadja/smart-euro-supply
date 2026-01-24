@@ -79,6 +79,7 @@ export class UpdateVehicleDialogComponent implements OnInit {
     this.vehicleService.updateVehicle(updated, this.vehicle.id).subscribe({
       next: (veh) => {
         this.submitting = false;
+        this.snackBar.open('Vehicle updated successfully', 'Close', { duration: 3000 });
         this.dialogRef.close(veh);
       },
       error: (err) => {
