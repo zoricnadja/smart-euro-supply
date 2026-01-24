@@ -48,7 +48,8 @@ export class LoginComponent {
         );
       },
       error:(error) => {
-          this.snackBar.open(error.error.message, "Close", { duration: 3000 });
+        console.log(error)
+          this.snackBar.open(error.error, "Close", { panelClass: 'error-snackbar' });
       }});
   }
 }

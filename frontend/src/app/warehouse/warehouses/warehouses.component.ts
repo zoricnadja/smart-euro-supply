@@ -19,7 +19,7 @@ import { MaterialModule } from '../../infrastructure/material/material-module';
     ReactiveFormsModule,
     MaterialModule,
     FormsModule,
-  ]
+]
 })
 export class WarehousesComponent implements OnInit {
 
