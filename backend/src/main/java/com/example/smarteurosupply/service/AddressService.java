@@ -1,13 +1,15 @@
 package com.example.smarteurosupply.service;
 
+import com.example.smarteurosupply.dto.CityDTO;
 import com.example.smarteurosupply.model.City;
 import com.example.smarteurosupply.model.Country;
 import com.example.smarteurosupply.repository.CityRepository;
 import com.example.smarteurosupply.repository.CountryRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+
+import java.util.Collection;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -15,11 +17,15 @@ public class AddressService {
     private final CityRepository cityRepository;
     private final CountryRepository countryRepository;
 
-    public Page<City> findCities(Pageable pageable, int countryId) {
-        return cityRepository.findAllByCountry_Id(countryId, pageable);
+    public List<City> findCitiesByCountry(int countryId) {
+        return cityRepository.findAllByCountry_Id(countryId);
     }
 
-    public Page<Country> findCountries(Pageable pageable) {
-        return countryRepository.findAll(pageable);
+    public List<Country> findCountries() {
+        return countryRepository.findAll();
+    }
+
+    public List<City> findCities() {
+        return cityRepository.findAll();
     }
 }

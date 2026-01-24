@@ -6,15 +6,25 @@ import { HomeComponent } from './layout/home/home.component';
 import { CreateWarehouseComponent } from './warehouse/create-warehouse/create-warehouse.component';
 import {CreateVehicleComponent} from './vehicle/create-vehicle/create-vehicle.component';
 import {CreateCompanyComponent} from './company/create-company/create-company.component';
+import { WarehousesComponent } from './warehouse/warehouses/warehouses.component';
+import { WarehouseDetailsComponent } from './warehouse/warehouse-details/warehouse-details.component';
+import { AuthGuard } from './auth/auth.guard';
+import { RoleGuard } from './auth/role.guard';
+import { ForbiddenComponent } from './shared/forbidden/forbidden.component';
 
 const routes: Routes = [
   {path: '', component : HomeComponent},
   {path: 'home', component : HomeComponent},
   {path: 'login', component : LoginComponent},
   {path: 'register', component : RegistrationComponent},
-  {path: 'create-warehouse',component: CreateWarehouseComponent},
   {path:'create-vehicle',component : CreateVehicleComponent},
-  {path: 'create-company', component : CreateCompanyComponent}
+  {path: 'create-company', component : CreateCompanyComponent},
+  { path: 'warehouses', children: [
+    { path: '', component: WarehousesComponent },
+    { path: 'new', component: CreateWarehouseComponent },
+    { path: ':id', component: WarehouseDetailsComponent }
+  ], canActivate: [AuthGuard, RoleGuard], data: { roles: ['SUPER_MANAGER', 'MANAGER']}},
+  { path: 'forbidden', component: ForbiddenComponent}
 ];
 
 @NgModule({

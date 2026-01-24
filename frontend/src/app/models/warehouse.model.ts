@@ -1,20 +1,32 @@
 import { City, Country, Location } from "./address.model";
 
-export interface Warehouse {
-    id: number;
-    name: string;
-    address: string;
-    country: Country;
-    city: City;
-    location: Location;
+export interface Warehouse extends WarehouseBasicInfo{
     sectors: Sector[];
     imageUrls: string[];
 }
 
+export interface WarehouseBasicInfo {
+    id?: number;
+    name: string;
+    address: string;
+    country: Country;
+    city: City;
+    longitude: number;
+    latitude: number;
+}
+
 export interface Sector {
-    id: number;
+    id?: number;
     name: string;
     description: string;
-    lastMeasuredTemperature: number;
+    lastMeasuredTemperature?: number;
     temperatureSetpoint: number;
+}
+
+export interface WarehouseFilters {
+  search?: string;
+  countryIds?: number[];
+  cityIds?: number[];
+  sortBy?: 'name' | 'country.name' | 'city.name';
+  sortDirection?: 'asc' | 'desc';
 }

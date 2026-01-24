@@ -44,7 +44,6 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
                         authentication.setToken(authToken);
                         authentication.setAuthenticated(true);
                         SecurityContextHolder.getContext().setAuthentication(authentication);
-                        log.error("Authentication set: {}", authentication.getName());
                     }
                 }
             }

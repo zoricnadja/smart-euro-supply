@@ -16,5 +16,5 @@ public class WarehouseResponse {
     private Double longitude;
     private Double latitude;
     private List<SectorResponse> sectors;
-    private List<String> images;
+    private List<String> imageUrls;
 }

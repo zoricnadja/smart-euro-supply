@@ -1,10 +1,10 @@
 import { Component, ChangeDetectionStrategy, OnInit, AfterViewInit, ViewChild, ElementRef, signal, computed} from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import * as L from 'leaflet';
 import { Country, City } from '../../models/address.model';
 import { WarehouseService } from '../../services/warehouse.service';
 import { AddressService } from '../../services/address.service';
-import { ImageService } from '../../services/image.service';
+import { Router } from '@angular/router';
 
 type ImagePreview = { file: File; url: string };
 
@@ -23,6 +23,7 @@ export class CreateWarehouseComponent implements OnInit, AfterViewInit {
   cities: City[] = [];
 
   submitting = signal(false);
+  noImages = signal(false);
   submitError = signal<string | null>(null);
   submitSuccess = signal<boolean>(false);
   imagePreviews = signal<ImagePreview[]>([]);
@@ -39,7 +40,7 @@ export class CreateWarehouseComponent implements OnInit, AfterViewInit {
     private fb: FormBuilder,
     private warehouseService: WarehouseService,
     private addressService: AddressService,
-    private imageService: ImageService
+    private router: Router,
   ) {}
 
   ngOnInit(): void {
@@ -116,15 +117,15 @@ export class CreateWarehouseComponent implements OnInit, AfterViewInit {
   }
 
   private loadCountries() {
-    this.addressService.getCountries(0, 147).subscribe({
-      next: (data) => this.countries = data.content,
+    this.addressService.getCountries().subscribe({
+      next: (data) => this.countries = data,
       error: () => console.error('Error loading countries'),
     });
   }
 
   private loadCities(countryId: number) {
-    this.addressService.getCities(countryId, 0, 100).subscribe({
-      next: (data) => this.cities = data.content,
+    this.addressService.getCities(countryId).subscribe({
+      next: (data) => this.cities = data,
       error: () => console.error('Error loading cities'),
     });
   }
@@ -166,14 +167,12 @@ export class CreateWarehouseComponent implements OnInit, AfterViewInit {
 
     validFiles.forEach((file) => {
       const reader = new FileReader();
-      console.log('Processing file:', file.name);
       reader.onload = () => {
         newPreviews.push({ file, url: reader.result as string });
         processedCount++;
 
         if (processedCount === validFiles.length) {
           this.imagePreviews.set([...current, ...newPreviews]);
-          console.log('Images added:', newPreviews.length);
         }
       };
 
@@ -199,6 +198,7 @@ export class CreateWarehouseComponent implements OnInit, AfterViewInit {
   }
 
   submit() {
+    this.noImages.set(this.imagePreviews().length == 0 ? true : false)
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -231,15 +231,12 @@ export class CreateWarehouseComponent implements OnInit, AfterViewInit {
         this.submitting.set(false);
         this.submitSuccess.set(true);
         this.form.reset();
-        this.imagePreviews.set([]);
-        if (this.marker) {
-          this.map.removeLayer(this.marker);
-          this.marker = null;
-        }
+        this.router.navigate(['/warehouses'])
       },
       error: (err) => {
         this.submitting.set(false);
-        this.submitError.set(err?.error?.message || 'An error occurred.');
+        console.error(err)
+        this.submitError.set(err?.error.error || 'An error occurred.');
       },
     });
   }

@@ -5,6 +5,8 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.util.ArrayList;
 import java.util.List;
 
 @Getter
@@ -12,20 +14,23 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
+@Table(name = "warehouses")
 public class Warehouse extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
     private String name;
     private String address;
-    @OneToOne
+    @ManyToOne
     @JoinColumn(name = "city_id")
     private City city;
-    @OneToOne
+    @ManyToOne
     @JoinColumn(name = "country_id")
     private Country country;
     private Double latitude;
     private Double longitude;
-    @OneToMany
-    private List<Sector> sectors;
+    @OneToMany(cascade = {CascadeType.PERSIST,  CascadeType.REMOVE})
+    @JoinColumn(name = "warehouse_id")
+    private List<Sector> sectors = new ArrayList<>();
+
 }
