@@ -11,6 +11,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
+@Table(name = "cities")
 public class City extends BaseEntity{
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

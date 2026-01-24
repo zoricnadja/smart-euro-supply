@@ -30,7 +30,9 @@ public class WarehouseMapper {
                 .orElseThrow(() -> new IllegalArgumentException("Country not found with id " + dto.getCountryId()));
         City city = cityRepository.findById(dto.getCityId())
                 .orElseThrow(() -> new IllegalArgumentException("City not found with id " + dto.getCityId()));
-        log.error("Create Warehouse Response{}", dto);
+        if (country.getId() != city.getCountry().getId()) {
+            throw new IllegalArgumentException("City does not belong to country");
+        }
         Warehouse warehouse = new Warehouse();
         warehouse.setCountry(country);
         warehouse.setCity(city);
@@ -39,7 +41,6 @@ public class WarehouseMapper {
         warehouse.setLatitude(dto.getLatitude());
         warehouse.setLongitude(dto.getLongitude());
 
-        log.info("Create Warehouse Response{}", warehouse);
         return warehouse;
     }
 

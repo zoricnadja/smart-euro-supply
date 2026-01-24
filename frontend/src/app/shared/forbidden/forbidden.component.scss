@@ -1,0 +1,41 @@
+.forbidden {
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    background: #f9fafb;
+    height: 50%;
+    margin-top: 20%;
+}
+h1 {
+    font-size: clamp(4rem, 10vw, 8rem);
+    margin: 0;
+    line-height: 1;
+    letter-spacing: -0.02em;
+}
+h2 {
+    margin: 0.5rem 0 1rem;
+    font-size: clamp(1.25rem, 2.5vw, 2rem);
+    font-weight: 600;
+}
+.actions {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+a, button {
+    appearance: none;
+    border: 1px solid #d1d5db; /* gray-300 */
+    background: #4894c7 !important;
+    color: #fff !important;
+    padding: 0.6rem 1rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+a:hover, button:hover {
+    background: #f3f4f6; /* gray-100 */
+    border-color: #9ca3af; /* gray-400 */
+}
