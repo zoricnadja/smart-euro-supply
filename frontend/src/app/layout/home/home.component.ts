@@ -1,8 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { User } from '../../models/user.model';
 import { UserService } from '../../services/user.service';
-import { AuthService } from '../../services/auth.service';
-import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-home',
@@ -13,16 +11,10 @@ import { Router } from '@angular/router';
 export class HomeComponent implements OnInit {
   currentUser: User | null = null;
 
-  constructor(private userService: UserService, private authService: AuthService, private router: Router
-  ) {
+  constructor(private userService: UserService  ) {
   }
 
   ngOnInit(): void {
     this.currentUser = this.userService.currentUser;
-  }
-
-  logout() {
-    this.authService.logout();
-    this.router.navigate(['']);
   }
 }

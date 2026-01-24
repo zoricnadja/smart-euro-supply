@@ -1,13 +1,13 @@
 
-<div class="auth-page">
-  <div class="auth-card">
+<div class="page center-content">
+  <div class="card half-width">
     <div class="modal-header">
       <h2>LOGIN</h2>
     </div>
 
     <div class="modal-content">
       <ng-content>
-        <form [formGroup]="loginForm" class="loginForm" (ngSubmit)="onSubmit()">
+        <form [formGroup]="loginForm" class="form" (ngSubmit)="onSubmit()">
           <mat-form-field class="full-width">
             <mat-label>Username</mat-label>
             <input matInput type="text" formControlName="username" placeholder="Input username" />
@@ -34,9 +34,9 @@
             LOGIN
           </button>
 
-          <div class="register-prompt">
+          <div class="prompt">
             Not a member?
-            <a routerLink="/register" tabindex="0" class="register-link">Register now</a>
+            <a routerLink="/register" tabindex="0" class="link">Register now</a>
           </div>
         </form>
       </ng-content>

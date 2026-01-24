@@ -36,7 +36,6 @@ public class EmailService {
             helper.setText(emailContent, true);
             mailSender.send(message);
 
-            log.info("Activation email sent to: {}", to);
         } catch (MessagingException e) {
             log.error("Failed to send activation email to {}: {}", to, e.getMessage());
             throw new RuntimeException("Failed to send activation email", e);

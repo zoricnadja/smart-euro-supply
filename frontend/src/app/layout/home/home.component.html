@@ -1,15 +1,10 @@
-<div class="header">
-  <h1>Laptop Webshop</h1>
-  <button class="logout-button" (click)="logout()" *ngIf="currentUser">Logout</button>
-</div>
-
 <section class="hero">
   <div *ngIf="!currentUser">
     <h2>Welcome to the Best Laptop Deals!</h2>
     <p>Find your perfect laptop at unbeatable prices.</p>
     <nav>
-      <button routerLink="/login">Login</button>
-      <button routerLink="/register">Register</button>
+      <button mat-raised-button color="primary"  class="submit-btn" routerLink="/login">Login</button>
+      <button mat-raised-button color="primary"  class="submit-btn" routerLink="/register">Register</button>
     </nav>
   </div>
 
@@ -22,7 +17,10 @@
     </div>
 
     <nav>
-      <button routerLink="/products">Go to Products</button>
+      <button mat-raised-button color="primary"  class="submit-btn" routerLink="/products">Go to Products</button>
+      @if (currentUser.role === 'MANAGER'){
+        <button mat-raised-button color="primary"  class="submit-btn" routerLink="/warehouses">Go to Warehouses</button>
+      }
     </nav>
   </div>
 </section>

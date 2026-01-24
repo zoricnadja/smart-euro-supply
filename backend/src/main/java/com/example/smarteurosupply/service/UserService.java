@@ -137,7 +137,7 @@ public class UserService {
     }
 
     public void validateEmailAvailable(String email) {
-        Optional<User> existingUser = findByEmail(email);
+        Optional<User> existingUser = userRepository.findByEmail(email);
         if (existingUser.isPresent()) {
             User user = existingUser.get();
             String message = user.isInactive()
@@ -148,9 +148,9 @@ public class UserService {
     }
 
     public void validateUsernameAvailable(String username) {
-        Optional<User> existingUser = findByUsername(username);
+        Optional<User> existingUser = userRepository.findByUsername(username);
         if (existingUser.isPresent()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Username already exists");
+            throw new IllegalArgumentException("Username already exists");
         }
     }
 

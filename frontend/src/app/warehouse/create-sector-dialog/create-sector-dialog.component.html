@@ -1,0 +1,48 @@
+<div mat-dialog-content class="content">
+    <div class="modal-header full-width">
+      <h2 style="text-align: center;">ADD SECTOR</h2>
+    </div>
+    <div class="modal-content">
+      <ng-content>
+        <form class="form" [formGroup]="addSectorForm">
+          <div class="form-row">
+            <mat-form-field class="full-width" appearance="outline">
+              <mat-label>Name</mat-label>
+              <input matInput formControlName="name" />
+              @if(addSectorForm.get('name')?.hasError('required')){
+                <mat-error>Name is required.</mat-error>
+              }
+              @if(addSectorForm.get('name')?.hasError('minLength')){
+                <mat-error>Too few characters.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field class="full-width" appearance="outline">
+              <mat-label>Description</mat-label>
+              <textarea matInput formControlName="description" placeholder="e.g. Used for CPUs" rows="3" required></textarea>
+              @if(addSectorForm.get('description')?.hasError('required') && addSectorForm.get('description')?.touched){
+                <mat-error>
+                    Description is required
+                </mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field class="full-width" appearance="outline">
+              <mat-label>Temperature Setpoint (°C)</mat-label>
+              <input matInput type="number" formControlName="temperatureSetpoint" required>
+              @if(addSectorForm.get('temperatureSetpoint')?.touched) {
+                  <mat-error>
+                      Temperature setpoint is required
+                  </mat-error>
+              }
+            </mat-form-field>
+          </div>
+            
+          <mat-dialog-actions class="actions" align="center">
+            <button mat-stroked-button style="width: 25% !important;" class="cancel-btn" (click)="onCancel()">Cancel</button>
+            <button mat-raised-button style="width: 25% !important;" class="submit-btn" (click)="onSubmit()">Save Changes</button>
+          </mat-dialog-actions>
+        </form>
+      </ng-content>
+    </div>
+  </div>
