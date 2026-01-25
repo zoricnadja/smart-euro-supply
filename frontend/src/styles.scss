@@ -448,6 +448,54 @@ mat-form-field {
 }
 
 /* ===============================
+   FILE UPLOAD & IMAGES (pdf thumbnail styles)
+   =============================== */
+
+.pdf-preview {
+  // reuse the .image-preview wrapper styles; only adjust inner thumbnail
+  .pdf-thumb {
+    width: 100%;
+    height: 140px; // match .preview-image height
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fafbfc;
+    border-radius: 6px;
+    overflow: hidden;
+    /* no additional border here - outer .image-preview already has the border */
+    margin-bottom: 8px;
+    box-sizing: border-box;
+    padding: 0;
+  }
+
+  /* Ensure the mat-icon (or .pdf-icon) is centered and constrained so it doesn't get cropped
+     Use block-level rendering with max-height to avoid baseline clipping and keep it fully visible. */
+  .pdf-thumb .mat-icon,
+  .pdf-icon {
+    display: block;
+    box-sizing: border-box;
+    padding: 0;
+    margin: 0;
+    line-height: 1;
+    font-size: 48px; /* tuned to fit inside the 140px thumbnail */
+    height: auto;
+    width: auto;
+    max-height: 92%;
+    max-width: 92%;
+    color: #d9534f;
+  }
+
+  .doc-link {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    margin-bottom: 6px;
+  }
+}
+
+/* ===============================
    MAP
    =============================== */
 .map-wrapper { margin: 8px 0 12px; }

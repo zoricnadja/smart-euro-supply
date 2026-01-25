@@ -1,0 +1,132 @@
+<div class="page center-content">
+  <div class="card half-width">
+    <div class="modal-header">
+      <h2>Create Company</h2>
+    </div>
+
+    <div class="modal-content">
+      <form class="form" [formGroup]="form" (ngSubmit)="submit()">
+        <div class="form-row">
+          <mat-form-field class="full-width" appearance="outline">
+            <mat-label>Name</mat-label>
+            <input matInput formControlName="name" placeholder="e.g., Warehouse Novi Sad" />
+            <mat-error *ngIf="form.get('name')?.hasError('required')">Name is required.</mat-error>
+          </mat-form-field>
+
+          <mat-form-field class="full-width" appearance="outline">
+            <mat-label>Address</mat-label>
+            <input matInput formControlName="address" placeholder="Street and number" />
+            <mat-error *ngIf="form.get('address')?.hasError('required')">Address is required.</mat-error>
+          </mat-form-field>
+
+          <mat-form-field class="full-width" appearance="outline">
+            <mat-label>Country</mat-label>
+            <mat-select formControlName="countryId">
+              <mat-option *ngFor="let c of countries" [value]="c.id">{{ c.name }}</mat-option>
+            </mat-select>
+            <mat-error *ngIf="form.get('countryId')?.hasError('required')">Please select a country.</mat-error>
+          </mat-form-field>
+
+          <mat-form-field class="full-width" appearance="outline">
+            <mat-label>City</mat-label>
+            <mat-select formControlName="cityId">
+              <mat-option *ngFor="let c of cities" [value]="c.id">{{ c.name }}</mat-option>
+            </mat-select>
+            <mat-error *ngIf="form.get('cityId')?.hasError('required')">Please select a city.</mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="map-wrapper">
+          <label class="map-label">Location (click on the map to place a marker)</label>
+          <div #mapContainer class="map-container" aria-label="Map to select location"></div>
+          <div class="coords" *ngIf="form.value.latitude && form.value.longitude">
+            Lat: {{ form.value.latitude | number:'1.6-6' }},
+            Lng: {{ form.value.longitude | number:'1.6-6' }}
+          </div>
+          <div class="error" *ngIf="form.get('latitude')?.invalid || form.get('longitude')?.invalid">
+            Please select a location on the map.
+          </div>
+        </div>
+
+        <div class="file-upload-container">
+          <input
+            #imageInput
+            type="file"
+            multiple
+            accept="image/*"
+            (change)="onFilesSelected($event)"
+            hidden
+          />
+          <button mat-icon-button type="button" color="primary" (click)="imageInput.click()" [disabled]="imagesCount() >= MAX_IMAGES">
+            <mat-icon>cloud_upload</mat-icon>
+          </button>
+          <span>Upload images ({{ imagesCount() }}/{{ MAX_IMAGES }})</span>
+        </div>
+
+        <div class="images-grid" *ngIf="imagePreviews().length">
+          <div class="image-preview" *ngFor="let img of imagePreviews(); let i = index">
+            <img class="preview-image" [src]="img.url" alt="Preview {{ i + 1 }}" />
+            <button mat-mini-fab color="warn" class="remove-image-btn" type="button" (click)="removeImage(i)">
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Proof of ownership upload -->
+        <div class="file-upload-container proof-upload">
+          <input
+            #proofInput
+            type="file"
+            multiple
+            accept="image/*,application/pdf"
+            (change)="onProofsSelected($event)"
+            hidden
+          />
+          <button mat-icon-button type="button" color="primary" (click)="proofInput.click()" [disabled]="proofsCount() >= PROOF_MAX">
+            <mat-icon>attach_file</mat-icon>
+          </button>
+          <span>Upload proof of ownership ({{ proofsCount() }}/{{ PROOF_MAX }})</span>
+        </div>
+
+        <div class="images-grid docs-list" *ngIf="proofPreviews().length">
+          <ng-container *ngFor="let doc of proofPreviews(); let i = index">
+            <div *ngIf="doc.file.type?.startsWith('image/'); else nonImage" class="image-preview">
+              <img class="preview-image" [src]="doc.url" [alt]="doc.file.name" />
+              <button mat-mini-fab color="warn" class="remove-image-btn" type="button" (click)="removeProof(i)">
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+
+            <ng-template #nonImage>
+              <div class="image-preview pdf-preview">
+                <div class="pdf-thumb" role="img" [attr.aria-label]="doc.file.name">
+                  <mat-icon aria-hidden="true" class="pdf-icon">picture_as_pdf</mat-icon>
+                </div>
+                <a class="doc-link" [href]="doc.url" target="_blank" rel="noopener">{{ doc.file.name }}</a>
+                <button mat-mini-fab color="warn" class="remove-image-btn" type="button" (click)="removeProof(i)">
+                  <mat-icon>close</mat-icon>
+                </button>
+              </div>
+            </ng-template>
+          </ng-container>
+        </div>
+
+
+        <button
+          mat-stroked-button
+          color="primary"
+          class="submit-btn"
+          type="submit">
+          <ng-container *ngIf="!submitting(); else loadingTpl">Create company</ng-container>
+        </button>
+
+        <ng-template #loadingTpl>
+          <mat-spinner diameter="22"></mat-spinner>&nbsp;Please wait...
+        </ng-template>
+
+        <div class="form-feedback success" *ngIf="submitSuccess()">Company was created successfully.</div>
+        <div class="form-feedback error" *ngIf="submitError()">{{ submitError() }}</div>
+      </form>
+    </div>
+  </div>
+</div>

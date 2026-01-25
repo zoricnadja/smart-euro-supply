@@ -1,0 +1,90 @@
+<div class="vehicle-page baseline-content">
+  <div class="vehicle-details-card">
+    <div class="details-header" style="display: flex; justify-content:space-between;align-items: center;width: 100%;">
+      <h2 style="margin: 0 auto; position: absolute; left: 50%; transform: translateX(-50%);">{{ vehicle?.licensePlate || 'Vehicle Details' }}</h2>
+      <div class="item-actions">
+        <button
+          mat-icon-button
+          color="warn"
+          aria-label="Delete vehicle"
+          type="button"
+          (click)="deleteVehicle()"
+          class="delete-vehicle-btn">
+          <mat-icon class="material-icons">delete</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    @if (vehicle) {
+      <div class="detail-section">
+        <div class="section-header-row">
+          <h2 class="section-heading">Images</h2>
+          <div class="item-actions">
+              <button
+                mat-icon-button
+                color="primary"
+                aria-label="Edit images"
+                type="button"
+                (click)="openImageDialog()">
+                <mat-icon class="material-icons">edit</mat-icon>
+              </button>
+          </div>
+        </div>
+
+        @if (vehicle.imageUrls && vehicle.imageUrls.length > 0) {
+          <div class="image-gallery">
+            @for (imageUrl of vehicle.imageUrls; track $index) {
+              <img [src]="imageUrl" alt="Vehicle image" />
+            }
+          </div>
+        } @else {
+          <div class="empty-message">
+            <mat-icon class="material-icons">directions_car</mat-icon>
+            <p>No images available. Click edit to add images.</p>
+          </div>
+        }
+      </div>
+
+      <div class="detail-section">
+        <div class="section-header-row">
+          <h2 class="section-heading">Basic Information</h2>
+          <div class="item-actions">
+              <button
+                mat-icon-button
+                color="primary"
+                aria-label="Edit basic information"
+                type="button"
+                (click)="openEditDialog()">
+                <mat-icon class="material-icons">edit</mat-icon>
+              </button>
+          </div>
+         </div>
+
+        <div class="info-table">
+          <div class="info-row">
+            <span class="info-label">License Plate:</span>
+            <span class="info-value">{{ vehicle.licensePlate }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Brand:</span>
+            <span class="info-value">{{ vehicle.brandName }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Model:</span>
+            <span class="info-value">{{ vehicle.modelName }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Weight limit:</span>
+            <span class="info-value">{{ vehicle.weightLimit }}</span>
+          </div>
+        </div>
+      </div>
+
+    } @else {
+      <div class="loading-state">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p>Loading vehicle details...</p>
+      </div>
+    }
+  </div>
+</div>

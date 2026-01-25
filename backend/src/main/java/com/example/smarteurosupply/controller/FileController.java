@@ -4,6 +4,7 @@ import com.example.smarteurosupply.service.UserService;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
@@ -38,6 +39,44 @@ public class FileController {
         String internalPath = "/internal/files/warehouse_images/" + warehouseId + "/" + filename;
         response.setHeader("X-Accel-Redirect", internalPath);
         response.setHeader("Content-Type", getContentType(String.valueOf(warehouseId)));
+        response.setHeader("Cache-Control", "public, max-age=86400");
+    }
+
+    //TODO: Add authentication
+
+    @GetMapping("/vehicles/{vehicleId}/{filename}")
+    public void getVehicleImages(
+            @PathVariable int vehicleId,
+            @PathVariable String filename,
+            HttpServletResponse response) {
+
+        String internalPath = "/internal/files/vehicle_images/" + vehicleId + "/" + filename;
+        response.setHeader("X-Accel-Redirect", internalPath);
+        response.setHeader("Content-Type", getContentType(filename));
+        response.setHeader("Cache-Control", "public, max-age=86400");
+    }
+
+    @GetMapping("/companies/{companyId}/{filename}")
+    public void getCompanyImages(
+            @PathVariable int companyId,
+            @PathVariable String filename,
+            HttpServletResponse response) {
+
+        String internalPath = "/internal/files/company_images/" + companyId + "/" + filename;
+        response.setHeader("X-Accel-Redirect", internalPath);
+        response.setHeader("Content-Type", getContentType(filename));
+        response.setHeader("Cache-Control", "public, max-age=86400");
+    }
+
+    @GetMapping("/companies/{companyId}/proofs/{filename}")
+    public void getCompanyProofs(
+            @PathVariable int companyId,
+            @PathVariable String filename,
+            HttpServletResponse response) {
+
+        String internalPath = "/internal/files/company_proof_documents/" + companyId + "/" + filename;
+        response.setHeader("X-Accel-Redirect", internalPath);
+        response.setHeader("Content-Type", getContentType(filename));
         response.setHeader("Cache-Control", "public, max-age=86400");
     }
 

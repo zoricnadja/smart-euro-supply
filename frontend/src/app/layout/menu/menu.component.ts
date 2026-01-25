@@ -17,6 +17,9 @@ export class MenuComponent {
   menuItems: MenuItem[] = [
     { path: '/', label: 'HOME', roles: true },
     { path: '/warehouses', label: 'WAREHOUSES', roles: ['MANAGER', 'SUPER_MANAGER'] },
+    { path: '/companies', label: 'COMPANIES', roles: ['BUYER'] },
+    { path: '/companies', label: 'COMPANY REQUESTS', roles: ['MANAGER', 'SUPER_MANAGER'] },
+    { path: '/vehicles', label: 'VEHICLES', roles: ['MANAGER', 'SUPER_MANAGER'] },
   ];
   constructor(private userService: UserService){  }
 
