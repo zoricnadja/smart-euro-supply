@@ -12,4 +12,12 @@ export class CompanyService {
   createCompany(formData: FormData): Observable<void> {
     return this.http.post<void>(`${environment.apiUrl}/companies`, formData);
   }
+
+  getPendingCompanies(page: number, size: number): Observable<Page<any>> {
+    return this.http.get<Page<any>>(`${environment.apiUrl}/companies?pending=true&page=${page}&size=${size}`);
+  }
+
+  getAllCompanies(page: number, size: number): Observable<Page<any>> {
+    return this.http.get<Page<any>>(`${environment.apiUrl}/companies?page=${page}&size=${size}`);
+  }
 }

@@ -1,0 +1,37 @@
+.width-90 { width: 90%; }
+.card { max-width: 1200px; margin: 24px auto; padding: 28px; }
+
+.list .item { display:flex; justify-content: space-between; align-items: center; padding: 15px; border-bottom: 1px solid #eee; }
+.item-content h3 { margin: 10px; }
+.title-row { display:flex; align-items:center; gap:12px; }
+
+.status-chip { font-weight:600; height: 28px; padding: 0 8px; font-size: 0.85rem; }
+
+.item-actions .status-chip.mat-mdc-chip.chip-pending,
+.item-actions .status-chip.mat-chip.chip-pending,
+.item-actions .status-chip.chip-pending {
+  background-color: #fef3c7 !important;
+  color: #92400e !important;
+  border: 1px solid rgba(146,64,14,0.12) !important;
+}
+
+.item-actions .status-chip.mat-mdc-chip.chip-active,
+.item-actions .status-chip.mat-chip.chip-active,
+.item-actions .status-chip.chip-active {
+  background-color: #dcfce7 !important;
+  color: #14532d !important;
+  border: 1px solid rgba(20,83,45,0.08) !important;
+}
+
+.item-actions .status-chip.mat-mdc-chip.chip-denied,
+.item-actions .status-chip.mat-chip.chip-denied,
+.item-actions .status-chip.chip-denied {
+  background-color: #fee2e2 !important;
+  color: #991b1b !important;
+  border: 1px solid rgba(153,27,27,0.12) !important;
+}
+
+.item-actions { display:flex; align-items:center; gap:8px; }
+.item-actions .status-chip { margin-right: 8px; }
+.pagination { display:flex; justify-content:center; align-items:center; gap:12px; margin-top:16px; }
+.empty-state { display:flex; flex-direction:column; align-items:center; padding:40px 20px; }
