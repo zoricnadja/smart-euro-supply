@@ -15,6 +15,6 @@ import lombok.Setter;
 public class Country extends BaseEntity{
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Integer id;
     private String name;
 }

@@ -18,7 +18,7 @@ import java.util.List;
 public class Warehouse extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Integer id;
     private String name;
     private String address;
     @ManyToOne

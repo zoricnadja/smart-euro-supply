@@ -14,7 +14,7 @@ import lombok.Setter;
 public class VehicleModel {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    int id;
+    Integer id;
     String name;
     @ManyToOne
     VehicleBrand brand;
