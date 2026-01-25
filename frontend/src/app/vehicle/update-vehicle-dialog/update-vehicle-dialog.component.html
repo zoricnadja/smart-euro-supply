@@ -1,0 +1,59 @@
+<div>
+  <div mat-dialog-content class="content">
+    <div class="modal-header full-width">
+      <h2 style="text-align: center;">EDIT BASIC INFO</h2>
+    </div>
+    <div class="modal-content">
+      <ng-content>
+        <form class="form" [formGroup]="form">
+          <div class="form-row">
+            <mat-form-field class="full-width" appearance="outline">
+              <mat-label>License plate</mat-label>
+              <input matInput formControlName="licensePlate" />
+              @if(form.get('licensePlate')?.hasError('required')){
+                <mat-error>License plate is required.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field class="full-width" appearance="outline">
+              <mat-label>Weight limit</mat-label>
+              <input matInput type="number" formControlName="weightLimit" />
+              @if(form.get('weightLimit')?.hasError('required')){
+                <mat-error>Weight limit is required.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field class="full-width" appearance="outline">
+              <mat-label>Brand</mat-label>
+              <mat-select formControlName="brandId">
+                @for (brand of vehicleBrands; track $index) {
+                 <mat-option [value]="brand.id">{{ brand.name }}</mat-option>
+                }
+              </mat-select>
+              @if(form.get('brandId')?.hasError('required')){
+                <mat-error>Please select a brand.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field class="full-width" appearance="outline">
+              <mat-label>Model</mat-label>
+              <mat-select formControlName="modelId">
+                @for (model of vehicleModels; track $index) {
+                 <mat-option [value]="model.id">{{ model.name }}</mat-option>
+                }
+              </mat-select>
+              @if(form.get('modelId')?.hasError('required')){
+                <mat-error>Please select a model.</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <mat-dialog-actions class="actions" align="center">
+            <button mat-stroked-button style="width: 25% !important;" class="cancel-btn" (click)="cancel()">Cancel</button>
+            <button mat-raised-button style="width: 25% !important;" class="submit-btn" (click)="submit()">Save Changes</button>
+          </mat-dialog-actions>
+        </form>
+      </ng-content>
+    </div>
+  </div>
+</div>

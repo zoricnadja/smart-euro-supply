@@ -1,3 +1,6 @@
+import {City, Country} from './address.model';
+import {Sector} from './warehouse.model';
+
 export interface VehicleBrand{
   id:number;
   name: string;
@@ -7,8 +10,26 @@ export interface VehicleModel{
   name: string;
 }
 
-export interface CreateVehicleDTO{
+export interface Vehicle extends VehicleBasicInfo{
+  imageUrls: string[];
+}
+
+export interface VehicleBasicInfo {
+  id?: number;
   licensePlate: string;
   weightLimit: number;
   modelId: number;
+  modelName: string;
+  brandId: number;
+  brandName: string;
+}
+
+export interface VehicleFilters {
+  search?: string;
+  modelIds?: number[];
+  brandIds?: number[];
+  minWeightLimit?: number;
+  maxWeightLimit?: number;
+  sortBy?: 'licensePlate' | 'brand.name' | 'model.name';
+  sortDirection?: 'asc' | 'desc';
 }
