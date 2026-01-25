@@ -1,0 +1,139 @@
+<div class="company-page baseline-content">
+  <div class="company-details-card">
+    <div class="details-header" style="display: flex; justify-content:space-between;align-items: center;width: 100%;">
+      <h2 style="margin: 0 auto; position: absolute; left: 50%; transform: translateX(-50%);">{{ company?.name || 'Company Details' }}</h2>
+      <div class="item-actions" *ngIf="currentUserRole!='BUYER'">
+        <button mat-flat-button color="primary" (click)="approveCompany()">Approve</button>
+        <button mat-stroked-button color="warn" (click)="openDenyDialog()">Deny</button>
+      </div>
+    </div>
+
+    @if (company) {
+      <div class="detail-section">
+        <div class="section-header-row">
+          <h2 class="section-heading">Basic Information</h2>
+        </div>
+
+        <div class="info-table">
+          <div class="info-row">
+            <span class="info-label">Name:</span>
+            <span class="info-value">{{ company.name }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Address:</span>
+            <span class="info-value">{{ company.address }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">City:</span>
+            <span class="info-value">{{ company.city?.name }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Country:</span>
+            <span class="info-value">{{ company.country?.name }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Owner:</span>
+            <span class="info-value">{{ company.ownerUsername || 'N/A' }} <span *ngIf="company.ownerEmail">&lt;{{ company.ownerEmail }}&gt;</span></span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Coordinates:</span>
+            <span class="info-value">
+              <ng-container *ngIf="company.latitude !== undefined && company.longitude !== undefined; else noCoords">
+                {{ company.latitude }}, {{ company.longitude }}
+                <button mat-icon-button color="primary" (click)="openLocation()" aria-label="Open location in maps">
+                  <mat-icon>place</mat-icon>
+                </button>
+              </ng-container>
+              <ng-template #noCoords>N/A</ng-template>
+            </span>
+          </div>
+          <div class="info-row" *ngIf="company.status === 'DENIED'">
+            <span class="info-label">Denial reason:</span>
+            <span class="info-value">{{ company.denialReason || 'N/A' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <div class="section-header-row">
+          <h2 class="section-heading">Images</h2>
+          <div class="item-actions">
+          </div>
+        </div>
+
+        @if (company.imageUrls && company.imageUrls.length > 0) {
+          <div class="image-gallery">
+            @for (imgUrl of company.imageUrls; track $index) {
+              <img [src]="imgUrl" alt="Company image" (click)="openProof(imgUrl)" />
+            }
+          </div>
+        } @else {
+          <div class="empty-message">
+            <mat-icon>image</mat-icon>
+            <p>No images available.</p>
+          </div>
+        }
+      </div>
+
+      <div class="detail-section">
+        <div class="section-header-row">
+          <h2 class="section-heading">Location</h2>
+          <div class="item-actions"></div>
+        </div>
+        @if (company.latitude !== undefined && company.longitude !== undefined) {
+          <div class="map-wrapper">
+            <div #mapContainer class="map-container" style="height:320px; width:100%; border-radius:8px; overflow:hidden;"></div>
+          </div>
+        } @else {
+          <div class="empty-message">
+            <mat-icon>place</mat-icon>
+            <p>No location available.</p>
+          </div>
+        }
+      </div>
+
+      <div class="detail-section">
+        <div class="section-header-row">
+          <h2 class="section-heading">Proof Documents</h2>
+          <div class="item-actions"></div>
+        </div>
+
+        @if (company.proofUrls && company.proofUrls.length > 0) {
+          <div class="proofs-grid">
+            @for (url of company.proofUrls; track $index) {
+              <div class="proof-card">
+                <div class="proof-info">
+                  @if (isImage(url)) {
+                    <img class="proof-thumb" [src]="url" [alt]="getFileName(url)" (click)="openProof(url)" />
+                  } @else if (isPdf(url)) {
+                    <div class="pdf-thumb"><mat-icon>picture_as_pdf</mat-icon></div>
+                  } @else {
+                    <mat-icon>insert_drive_file</mat-icon>
+                  }
+                  <div class="proof-meta">
+                    <div class="proof-name">{{ getFileName(url) || ('Document ' + ($index + 1)) }}</div>
+                    <div class="proof-type">{{ url.split('.').pop() }}</div>
+                  </div>
+                </div>
+                <div class="proof-actions">
+                  <button mat-stroked-button color="primary" (click)="openProof(url)">Open</button>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="empty-message">
+            <mat-icon>receipt</mat-icon>
+            <p>No proof documents available.</p>
+          </div>
+        }
+      </div>
+
+    } @else {
+      <div class="loading-state">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p>Loading company details...</p>
+      </div>
+    }
+  </div>
+</div>

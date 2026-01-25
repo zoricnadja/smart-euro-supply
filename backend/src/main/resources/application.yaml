@@ -9,6 +9,8 @@ spring:
     profile-dir: "/app/uploads/profile_images"
     warehouse-dir: "/app/uploads/warehouse_images"
     vehicle-dir: "/app/uploads/vehicle_images"
+    company-dir: "/app/uploads/company_images"
+    company-proof-dir: "/app/uploads/company_proof_documents"
   jwt:
     app-name: smart-euro-supply
     secret: ${JWT_SECRET}
