@@ -1,5 +1,7 @@
 package com.example.smarteurosupply.service;
 
+import com.example.smarteurosupply.dto.company.CompanyResponse;
+import com.example.smarteurosupply.dto.company.CompanyReviewRequest;
 import com.example.smarteurosupply.dto.company.CreateCompanyDTO;
 import com.example.smarteurosupply.dto.company.CreatedCompanyDTO;
 import com.example.smarteurosupply.model.City;
@@ -10,18 +12,24 @@ import com.example.smarteurosupply.repository.CityRepository;
 import com.example.smarteurosupply.repository.CompanyRepository;
 import com.example.smarteurosupply.util.DocumentUtils;
 import com.example.smarteurosupply.util.ImageUtils;
+import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.HttpStatus;
 
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 
+@Slf4j
 @Service
 public class CompanyService {
     @Value("${spring.app.company-dir}")
@@ -67,5 +75,88 @@ public class CompanyService {
         DocumentUtils.saveFiles(proofDocuments, proofPath);
 
         return modelMapper.map(company, CreatedCompanyDTO.class);
+    }
+
+    public List<String> getImages(int companyId, String url) throws IOException {
+        Path dir = Path.of(companyImagesDir, String.valueOf(companyId));
+        return ImageUtils.getImages(dir, url);
+    }
+
+    public List<String> getProofs(int companyId, String url) throws IOException {
+        Path dir = Path.of(companyProofDir, String.valueOf(companyId));
+        return ImageUtils.getImages(dir, url);
+    }
+
+    public CompanyResponse getCompanyDto(Integer id, String imagesUrl, String proofUrl) throws IOException {
+        Company company = companyRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Company not found"));
+        return mapCompanyToResponse(company, imagesUrl, proofUrl);
+    }
+
+    public Page<CompanyResponse> getPagedCompanies(Boolean pending, Pageable pageable, String baseUrl) throws IOException {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || auth.getPrincipal() == null) {
+            throw new IllegalArgumentException("Authenticated user required");
+        }
+
+        User currentUser = (User) auth.getPrincipal();
+        boolean isBuyer = currentUser.getRole() == com.example.smarteurosupply.model.user.UserRole.BUYER;
+
+        Page<Company> companiesPage;
+
+        if (isBuyer) {
+            Long ownerId = currentUser.getId();
+            if (pending == null) {
+                companiesPage = companyRepository.findAllByOwnerId(ownerId, pageable);
+            } else if (pending) {
+                companiesPage = companyRepository.findAllByOwnerIdAndStatus(ownerId, CompanyStatus.PENDING, pageable);
+            } else {
+                // pending == false -> exclude pending
+                companiesPage = companyRepository.findAllByOwnerIdAndStatusNot(ownerId, CompanyStatus.PENDING, pageable);
+            }
+        } else {
+            // manager or super manager -> return all companies
+            if (pending == null) {
+                companiesPage = companyRepository.findAll(pageable);
+            } else if (pending) {
+                companiesPage = companyRepository.findAllByStatus(CompanyStatus.PENDING, pageable);
+            } else {
+                // pending == false -> return companies not pending
+                companiesPage = companyRepository.findAllByStatusNot(CompanyStatus.PENDING, pageable);
+            }
+        }
+
+        return companiesPage.map(company -> {
+            String imagesUrl = baseUrl + "/api/v1/files/companies/" + company.getId() + "/";
+            String proofUrl = baseUrl + "/api/v1/files/companies/" + company.getId() + "/proofs/";
+            try {
+                return mapCompanyToResponse(company, imagesUrl, proofUrl);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        });
+    }
+    private CompanyResponse mapCompanyToResponse(Company company, String imagesBaseUrl, String proofBaseUrl) throws IOException {
+        CompanyResponse resp = new CompanyResponse();
+        resp.setId(company.getId());
+        resp.setName(company.getName() == null ? "" : company.getName());
+        resp.setAddress(company.getAddress() == null ? "" : company.getAddress());
+        resp.setStatus(company.getStatus());
+        resp.setLatitude((double) company.getLatitude());
+        resp.setLongitude((double) company.getLongitude());
+        resp.setDenialReason(company.getDenialReason());
+
+        if (company.getCity() != null) resp.setCity(modelMapper.map(company.getCity(), com.example.smarteurosupply.dto.CityDTO.class));
+        if (company.getCountry() != null) resp.setCountry(modelMapper.map(company.getCountry(), com.example.smarteurosupply.dto.CountryDTO.class));
+
+        resp.setImageUrls(getImages(company.getId(), imagesBaseUrl));
+        resp.setProofUrls(getProofs(company.getId(), proofBaseUrl));
+
+        if (company.getOwner() != null) {
+            resp.setOwnerId(company.getOwner().getId());
+            resp.setOwnerUsername(company.getOwner().getUsername());
+            resp.setOwnerEmail(company.getOwner().getEmail());
+        }
+
+        return resp;
     }
 }

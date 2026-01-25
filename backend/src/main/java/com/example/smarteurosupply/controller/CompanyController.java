@@ -1,17 +1,18 @@
 package com.example.smarteurosupply.controller;
 
-import com.example.smarteurosupply.dto.company.CreateCompanyDTO;
-import com.example.smarteurosupply.dto.company.CreatedCompanyDTO;
+import com.example.smarteurosupply.dto.company.*;
 import com.example.smarteurosupply.service.CompanyService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import jakarta.servlet.http.HttpServletRequest;
 
 import java.io.IOException;
 import java.util.List;
@@ -26,11 +27,31 @@ public class CompanyController {
     }
 
 
+    @PreAuthorize("hasAnyAuthority('BUYER')")
     @PostMapping
     public ResponseEntity<CreatedCompanyDTO> createCompany(@Valid @RequestPart("data")CreateCompanyDTO createCompanyDTO,
                                                            @RequestPart(value = "images", required = false) List<MultipartFile> images,
                                                            @RequestPart(value = "proof", required = false) List<MultipartFile> proof) throws IOException {
         CreatedCompanyDTO createdCompanyDTO = companyService.createCompany(createCompanyDTO, images, proof);
         return new ResponseEntity<>(createdCompanyDTO, HttpStatus.CREATED);
+    }
+
+    @PreAuthorize("hasAnyAuthority('BUYER','SUPER_MANAGER', 'MANAGER')")
+    @GetMapping("/{id}")
+    public ResponseEntity<CompanyResponse> getCompanyById(@PathVariable Integer id, HttpServletRequest request) throws IOException {
+        String imagesUrl = request.getScheme() + "://" + request.getServerName() + "/api/v1/files/companies/" + id + "/";
+        String proofUrl = request.getScheme() + "://" + request.getServerName() + "/api/v1/files/companies/" + id + "/proofs/";
+
+        CompanyResponse response = companyService.getCompanyDto(id, imagesUrl, proofUrl);
+        return ResponseEntity.ok(response);
+    }
+
+    @PreAuthorize("hasAnyAuthority('BUYER','SUPER_MANAGER', 'MANAGER')")
+    @GetMapping
+    public Page<CompanyResponse> getCompanies(@RequestParam(required = false) Boolean pending,
+                                              Pageable pageable,
+                                              HttpServletRequest request) throws IOException {
+        String baseUrl = request.getScheme() + "://" + request.getServerName();
+        return companyService.getPagedCompanies(pending, pageable, baseUrl);
     }
 }
