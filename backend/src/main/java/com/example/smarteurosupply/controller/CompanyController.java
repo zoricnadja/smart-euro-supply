@@ -54,4 +54,14 @@ public class CompanyController {
         String baseUrl = request.getScheme() + "://" + request.getServerName();
         return companyService.getPagedCompanies(pending, pageable, baseUrl);
     }
+
+    @PreAuthorize("hasAnyAuthority('SUPER_MANAGER', 'MANAGER')")
+    @PostMapping("/reviews")
+    public ResponseEntity<Void> submitReview(@RequestBody CompanyReviewRequest companyReviewRequest, HttpServletRequest request) throws IOException {
+        String baseUrl = request.getScheme() + "://" + request.getServerName();
+        companyService.submitCompanyReview(companyReviewRequest, baseUrl);
+        return ResponseEntity.ok().build();
+    }
+
+
 }

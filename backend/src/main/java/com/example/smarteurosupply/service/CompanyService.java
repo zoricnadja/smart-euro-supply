@@ -40,12 +40,14 @@ public class CompanyService {
     private final CompanyRepository companyRepository;
     private final ModelMapper modelMapper;
     private final CityRepository cityRepository;
+    private final EmailService emailService;
 
     @Autowired
-    public CompanyService(CompanyRepository companyRepository, ModelMapper modelMapper, CityRepository cityRepository) {
+    public CompanyService(CompanyRepository companyRepository, ModelMapper modelMapper, CityRepository cityRepository, EmailService emailService) {
         this.companyRepository = companyRepository;
         this.modelMapper = modelMapper;
         this.cityRepository = cityRepository;
+        this.emailService = emailService;
     }
 
     public CreatedCompanyDTO createCompany(CreateCompanyDTO createCompanyDTO, List<MultipartFile> images, List<MultipartFile> proofDocuments) throws IOException {
@@ -62,7 +64,7 @@ public class CompanyService {
         // set owner to currently authenticated user
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || auth.getPrincipal() == null || !(auth.getPrincipal() instanceof User currentUser)) {
-            throw new IllegalArgumentException("Authenticated user required to create a company");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authenticated user required to create a company");
         }
         company.setOwner(currentUser);
 
@@ -135,6 +137,23 @@ public class CompanyService {
             }
         });
     }
+
+    public void submitCompanyReview(CompanyReviewRequest companyReviewRequest, String baseUrl){
+        Company company = companyRepository.findById(companyReviewRequest.getCompanyId()).orElseThrow(() -> new IllegalArgumentException("Company not found"));
+        company.setStatus(companyReviewRequest.getApproved()?CompanyStatus.ACTIVE:CompanyStatus.DENIED);
+        company.setDenialReason(companyReviewRequest.getReason());
+        companyRepository.save(company);
+
+        if (company.getOwner() != null && company.getOwner().getEmail() != null) {
+            if (!companyReviewRequest.getApproved()) {
+                emailService.sendCompanyDeniedEmail(company.getOwner().getEmail(), companyReviewRequest.getReason(), baseUrl);
+            }
+            else {
+                emailService.sendCompanyApprovedEmail(company.getOwner().getEmail(), baseUrl);
+            }
+        }
+    }
+
     private CompanyResponse mapCompanyToResponse(Company company, String imagesBaseUrl, String proofBaseUrl) throws IOException {
         CompanyResponse resp = new CompanyResponse();
         resp.setId(company.getId());

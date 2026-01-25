@@ -171,4 +171,86 @@ public class EmailService {
             """, activationLink, activationLink);
     }
 
+    public void sendCompanyApprovedEmail(String to, String baseUrl) {
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true);
+
+            helper.setFrom(fromEmail);
+            helper.setTo(to);
+            helper.setSubject("Company Approved");
+
+            String content = getCompanyApprovedContent(baseUrl);
+            helper.setText(content, true);
+            mailSender.send(message);
+        } catch (MessagingException e) {
+            log.error("Failed to send company approved email to {}: {}", to, e.getMessage());
+            throw new RuntimeException("Failed to send company approved email", e);
+        }
+    }
+
+    public void sendCompanyDeniedEmail(String to, String reason, String baseUrl) {
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true);
+
+            helper.setFrom(fromEmail);
+            helper.setTo(to);
+            helper.setSubject("Company Application Denied");
+
+            String content = getCompanyDeniedContent(reason, baseUrl);
+            helper.setText(content, true);
+            mailSender.send(message);
+        } catch (MessagingException e) {
+            log.error("Failed to send company denied email to {}: {}", to, e.getMessage());
+            throw new RuntimeException("Failed to send company denied email", e);
+        }
+    }
+
+    private String getCompanyApprovedContent(String baseUrl) {
+        baseUrl = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
+        String dashboardLink = baseUrl + "/";
+        return String.format("""
+            <!DOCTYPE html>
+            <html lang="en">
+              <head>
+                <meta charset="UTF-8">
+                <title>Company Approved</title>
+              </head>
+              <body style="margin:0;padding:0;background-color:#f4f4f4;font-family: Arial, Helvetica, sans-serif;">
+                <table width="100%%" cellpadding="0" cellspacing="0" role="presentation"><tr><td align="center" style="padding:40px 20px;"><table width="100%%" cellpadding="0" cellspacing="0" style="max-width:600px;background-color:#ffffff;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,0.1);border:1px solid rgba(0,0,0,0.08);">
+                <tr><td style="padding:20px;text-align:center;border-bottom:1px solid rgba(0,0,0,0.08);"><h2 style="margin:0;color:#2c3e50;font-weight:600;letter-spacing:0.3px;">Company Approved</h2></td></tr>
+                <tr><td style="padding:30px 24px;color:#222;"><p style="margin:0 0 16px;font-size:16px;line-height:1.5;">Your company has been approved and is now active on EuroSupplyChain.</p>
+                <p style="margin:0 0 24px;font-size:16px;line-height:1.5;">You can access your company dashboard below.</p>
+                <table align="center" cellpadding="0" cellspacing="0" role="presentation"><tr><td align="center" bgcolor="#4894c7" style="border-radius:5px;"><a href="%s" target="_blank" style="display:inline-block;padding:14px 26px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;">Open Dashboard</a></td></tr></table>
+                </td></tr>
+                <tr><td style="padding:16px;text-align:center;background-color:#f9fbfd;color:#777;font-size:12px;border-top:1px solid rgba(0,0,0,0.08);">If you have questions, contact support.</td></tr>
+                </table></td></tr></table></body></html>
+            """, dashboardLink);
+    }
+
+    private String getCompanyDeniedContent(String reason, String baseUrl) {
+        baseUrl = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
+        String helpLink = baseUrl;
+        return String.format("""
+            <!DOCTYPE html>
+            <html lang="en">
+              <head>
+                <meta charset="UTF-8">
+                <title>Company Application Denied</title>
+              </head>
+              <body style="margin:0;padding:0;background-color:#f4f4f4;font-family: Arial, Helvetica, sans-serif;">
+                <table width="100%%" cellpadding="0" cellspacing="0" role="presentation"><tr><td align="center" style="padding:40px 20px;"><table width="100%%" cellpadding="0" cellspacing="0" style="max-width:600px;background-color:#ffffff;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,0.1);border:1px solid rgba(0,0,0,0.08);">
+                <tr><td style="padding:20px;text-align:center;border-bottom:1px solid rgba(0,0,0,0.08);"><h2 style="margin:0;color:#2c3e50;font-weight:600;letter-spacing:0.3px;">Company Application Denied</h2></td></tr>
+                <tr><td style="padding:30px 24px;color:#222;"><p style="margin:0 0 16px;font-size:16px;line-height:1.5;">We regret to inform you that your company application has been denied.</p>
+                <p style="margin:0 0 24px;font-size:16px;line-height:1.5;">Reason provided by our team:</p>
+                <p style="margin:0 0 24px;font-size:14px;line-height:1.5;color:#c0392b;font-weight:600;">%s</p>
+                <p style="margin:0 0 24px;font-size:16px;line-height:1.5;">If you believe this is a mistake or need further clarification, please contact our support team.</p>
+                <table align="center" cellpadding="0" cellspacing="0" role="presentation"><tr><td align="center" bgcolor="#4894c7" style="border-radius:5px;"><a href="%s" target="_blank" style="display:inline-block;padding:14px 26px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;">Create Another Request</a></td></tr></table>
+                </td></tr>
+                <tr><td style="padding:16px;text-align:center;background-color:#f9fbfd;color:#777;font-size:12px;border-top:1px solid rgba(0,0,0,0.08);">If you believe this is an error, reply to this email.</td></tr>
+                </table></td></tr></table></body></html>
+            """, reason == null ? "No specific reason provided." : reason, helpLink);
+    }
+
 }

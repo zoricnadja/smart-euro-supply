@@ -15,7 +15,7 @@ public class Company {
 
     @ManyToOne
     @JoinColumn(name = "owner_id")
-    private User Owner;
+    private User owner;
 
     @Enumerated(EnumType.STRING)
     CompanyStatus status;
