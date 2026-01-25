@@ -1,0 +1,80 @@
+<div class="page">
+  <div class="card">
+    <div class="modal-header">
+      <h2>Create Vehicle</h2>
+    </div>
+
+    <div class="modal-content">
+      <form class="form" [formGroup]="form" (ngSubmit)="submit()">
+        <div class="form-row">
+          <mat-form-field class="full-width" appearance="outline">
+            <mat-label>License plate</mat-label>
+            <input matInput formControlName="licensePlate"/>
+            <mat-error *ngIf="form.get('name')?.hasError('required')">License plate is required.</mat-error>
+          </mat-form-field>
+
+          <mat-form-field class="full-width" appearance="outline">
+            <mat-label>Weight limit</mat-label>
+            <input type="number" matInput formControlName="weightLimit" />
+            <mat-error *ngIf="form.get('weightLimit')?.hasError('required')">Weight limit is required.</mat-error>
+          </mat-form-field>
+
+          <mat-form-field class="full-width" appearance="outline">
+            <mat-label>Brand</mat-label>
+            <mat-select formControlName="brandId">
+              <mat-option *ngFor="let c of vehicleBrands" [value]="c.id">{{ c.name }}</mat-option>
+            </mat-select>
+            <mat-error *ngIf="form.get('countryId')?.hasError('required')">Please select a brand.</mat-error>
+          </mat-form-field>
+
+          <mat-form-field class="full-width" appearance="outline">
+            <mat-label>Model</mat-label>
+            <mat-select formControlName="modelId">
+              <mat-option *ngFor="let c of vehicleModels" [value]="c.id">{{ c.name }}</mat-option>
+            </mat-select>
+            <mat-error *ngIf="form.get('cityId')?.hasError('required')">Please select a model.</mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="file-upload-container">
+          <input
+            #imageInput
+            type="file"
+            multiple
+            accept="image/*"
+            (change)="onFilesSelected($event)"
+            hidden
+          />
+          <button mat-icon-button type="button" color="primary" (click)="imageInput.click()" [disabled]="imagesCount() >= MAX_IMAGES">
+            <mat-icon>cloud_upload</mat-icon>
+          </button>
+          <span>Upload images ({{ imagesCount() }}/{{ MAX_IMAGES }})</span>
+        </div>
+
+        <div class="images-grid" *ngIf="imagePreviews().length">
+          <div class="image-preview" *ngFor="let img of imagePreviews(); let i = index">
+            <img class="preview-image" [src]="img.url" alt="Preview {{ i + 1 }}" />
+            <button mat-mini-fab color="warn" class="remove-image-btn" type="button" (click)="removeImage(i)">
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <button
+          mat-stroked-button
+          color="primary"
+          class="submit-btn"
+          type="submit">
+          <ng-container *ngIf="!submitting(); else loadingTpl">Create vehicle</ng-container>
+        </button>
+
+        <ng-template #loadingTpl>
+          <mat-spinner diameter="22"></mat-spinner>&nbsp;Please wait...
+        </ng-template>
+
+        <div class="form-feedback success" *ngIf="submitSuccess()">Vehicle was created successfully.</div>
+        <div class="form-feedback error" *ngIf="submitError()">{{ submitError() }}</div>
+      </form>
+    </div>
+  </div>
+</div>

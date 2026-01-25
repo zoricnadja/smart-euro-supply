@@ -4,11 +4,14 @@ import { LoginComponent } from './auth/login/login.component';
 import { RegistrationComponent } from './auth/registration/registration.component';
 import { HomeComponent } from './layout/home/home.component';
 import { CreateWarehouseComponent } from './warehouse/create-warehouse/create-warehouse.component';
+import {CreateVehicleComponent} from './vehicle/create-vehicle/create-vehicle.component';
 import { WarehousesComponent } from './warehouse/warehouses/warehouses.component';
 import { WarehouseDetailsComponent } from './warehouse/warehouse-details/warehouse-details.component';
 import { AuthGuard } from './auth/auth.guard';
 import { RoleGuard } from './auth/role.guard';
 import { ForbiddenComponent } from './shared/forbidden/forbidden.component';
+import { VehiclesComponent } from './vehicle/vehicles/vehicles.component';
+import { VehicleDetailsComponent } from './vehicle/vehicle-details/vehicle-details.component';
 
 const routes: Routes = [
   {path: '', component : HomeComponent},
@@ -20,7 +23,12 @@ const routes: Routes = [
     { path: 'new', component: CreateWarehouseComponent },
     { path: ':id', component: WarehouseDetailsComponent }
   ], canActivate: [AuthGuard, RoleGuard], data: { roles: ['SUPER_MANAGER', 'MANAGER']}},
-  { path: 'forbidden', component: ForbiddenComponent}
+  { path: 'forbidden', component: ForbiddenComponent},
+  {path:'create-vehicle',component : CreateVehicleComponent},
+  { path: 'vehicles', children: [
+    { path: '', component: VehiclesComponent },
+    { path: ':id', component: VehicleDetailsComponent },
+  ], canActivate: [AuthGuard, RoleGuard], data: { roles: ['SUPER_MANAGER', 'MANAGER'] }},
 ];
 
 @NgModule({
