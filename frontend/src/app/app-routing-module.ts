@@ -20,7 +20,6 @@ const routes: Routes = [
   {path: 'login', component : LoginComponent},
   {path: 'register', component : RegistrationComponent},
   {path:'create-vehicle',component : CreateVehicleComponent},
-  {path: 'create-company', component : CreateCompanyComponent},
   { path: 'warehouses', children: [
     { path: '', component: WarehousesComponent },
     { path: 'new', component: CreateWarehouseComponent },
@@ -29,6 +28,7 @@ const routes: Routes = [
   { path: 'companies', children: [
     { path: '', component: CompaniesComponent },
     {path: 'new', component : CreateCompanyComponent, canActivate: [AuthGuard, RoleGuard], data: { roles: ['BUYER'] }},
+    { path: ':id', component: CompanyDetailsComponent },
   ], canActivate: [AuthGuard, RoleGuard], data: { roles: ['SUPER_MANAGER', 'MANAGER', 'BUYER'] }},
 
   { path: 'forbidden', component: ForbiddenComponent}

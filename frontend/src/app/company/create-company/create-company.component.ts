@@ -4,6 +4,8 @@ import {City, Country} from '../../models/address.model';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {AddressService} from '../../services/address.service';
 import {CompanyService} from '../../services/company.service';
+import { Router } from '@angular/router';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 type ImagePreview = { file: File; url: string };
 
@@ -45,6 +47,8 @@ export class CreateCompanyComponent implements OnInit, AfterViewInit, OnDestroy 
     private fb: FormBuilder,
     private companyService: CompanyService,
     private addressService: AddressService,
+    private router: Router,
+    private snackBar: MatSnackBar,
   ) {}
 
   ngOnInit(): void {
@@ -315,6 +319,9 @@ export class CreateCompanyComponent implements OnInit, AfterViewInit, OnDestroy 
           this.map.removeLayer(this.marker);
           this.marker = null;
         }
+
+        this.snackBar.open('Company created successfully', 'Close', { duration: 3000 });
+        this.router.navigate(['/companies']);
       },
       error: (err) => {
         this.submitting.set(false);
