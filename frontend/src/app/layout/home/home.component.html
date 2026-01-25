@@ -12,7 +12,7 @@
     <h2>Hi, {{ currentUser.username }}!</h2>
 
     <div class="profile">
-      <img [src]="currentUser.imageUrl" 
+      <img [src]="currentUser.imageUrl"
            alt="Profile picture" class="profile-pic">
     </div>
 
@@ -21,6 +21,7 @@
       @if (currentUser.role === 'MANAGER'){
         <button mat-raised-button color="primary"  class="submit-btn" routerLink="/warehouses">Go to Warehouses</button>
       }
+      <button mat-raised-button color="primary"  class="submit-btn" routerLink="/factories">Go to Factories</button>
     </nav>
   </div>
 </section>
