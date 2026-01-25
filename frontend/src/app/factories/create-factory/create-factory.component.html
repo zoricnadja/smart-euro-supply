@@ -1,0 +1,123 @@
+<div class="page center-content">
+  <div class="card half-width">
+    <div class="modal-header">
+      <h2>Create Factory</h2>
+    </div>
+
+    <div class="modal-content">
+      <form class="form" [formGroup]="form" (ngSubmit)="submit()">
+        <div class="form-row">
+          <mat-form-field class="full-width" appearance="outline">
+            <mat-label>Name</mat-label>
+            <input matInput formControlName="name" placeholder="e.g., Factory Novi Sad" />
+            <mat-error *ngIf="form.get('name')?.hasError('required')">Name is required.</mat-error>
+            <mat-error *ngIf="form.get('name')?.hasError('minlength')">Too few characters.</mat-error>
+          </mat-form-field>
+
+          <mat-form-field class="full-width" appearance="outline">
+            <mat-label>Address</mat-label>
+            <input matInput formControlName="address" placeholder="Street and number" />
+            <mat-error *ngIf="form.get('address')?.hasError('required')">Address is required.</mat-error>
+            <mat-error *ngIf="form.get('address')?.hasError('minlength')">Too few characters.</mat-error>
+          </mat-form-field>
+
+          <mat-form-field class="full-width" appearance="outline">
+            <mat-label>Country</mat-label>
+            <mat-select formControlName="countryId">
+              @for (c of countries(); track c.id) {
+                <mat-option [value]="c.id">{{ c.name }}</mat-option>
+              }
+            </mat-select>
+            <mat-error *ngIf="form.get('countryId')?.hasError('required')">Please select a country.</mat-error>
+          </mat-form-field>
+
+          <mat-form-field class="full-width" appearance="outline">
+            <mat-label>City</mat-label>
+            <mat-select formControlName="cityId">
+              @for (c of cities(); track c.id) {
+                <mat-option [value]="c.id">{{ c.name }}</mat-option>
+              }
+            </mat-select>
+            <mat-error *ngIf="form.get('cityId')?.hasError('required')">Please select a city.</mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="map-wrapper">
+          <label class="map-label">Location (click on the map to place a marker)</label>
+          <div #mapContainer class="map-container" aria-label="Map to select location"></div>
+          @if (form.value.latitude && form.value.longitude) {
+            <div class="coords">
+              Lat: {{ form.value.latitude | number: '1.6-6' }}, Lng:
+              {{ form.value.longitude | number: '1.6-6' }}
+            </div>
+          }
+          <mat-error *ngIf="form.get('latitude')?.invalid || form.get('longitude')?.invalid">
+            Please select a location on the map.
+          </mat-error>
+        </div>
+
+        <div class="file-upload-container">
+          <input
+            #imageInput
+            type="file"
+            multiple
+            accept="image/*"
+            (change)="onFilesSelected($event)"
+            hidden
+          />
+          <button
+            mat-icon-button
+            type="button"
+            color="primary"
+            (click)="imageInput.click()"
+            [disabled]="imagesCount() >= MAX_IMAGES"
+          >
+            <mat-icon>cloud_upload</mat-icon>
+          </button>
+          <span>Upload images ({{ imagesCount() }}/{{ MAX_IMAGES }})</span>
+        </div>
+
+        @if (imagePreviews().length) {
+          <div class="images-grid">
+            @for (img of imagePreviews(); track img.url; let i = $index) {
+              <div class="image-preview">
+                <img class="preview-image" [src]="img.url" [alt]="'Preview ' + (i + 1)" />
+                <button
+                  mat-mini-fab
+                  color="warn"
+                  class="remove-image-btn"
+                  type="button"
+                  (click)="removeImage(i)"
+                >
+                  <mat-icon>close</mat-icon>
+                </button>
+              </div>
+            }
+          </div>
+        }
+
+        @if (noImages()) {
+          <mat-error>Please upload at least one image.</mat-error>
+        }
+
+        <button mat-stroked-button color="primary" class="submit-btn" type="submit">
+          @if (!submitting()) {
+            Create factory
+          } @else {
+            <mat-spinner diameter="22"></mat-spinner>&nbsp;Please wait...
+          }
+        </button>
+
+        <button mat-stroked-button class="cancel-btn" type="button" (click)="cancel()">Cancel</button>
+
+        @if (submitSuccess()) {
+          <div class="form-feedback success">Factory was created successfully.</div>
+        }
+        @if (submitError()) {
+          <div class="form-feedback error">{{ submitError() }}</div>
+        }
+      </form>
+    </div>
+  </div>
+</div>
+
