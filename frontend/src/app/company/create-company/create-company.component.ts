@@ -325,7 +325,9 @@ export class CreateCompanyComponent implements OnInit, AfterViewInit, OnDestroy 
       },
       error: (err) => {
         this.submitting.set(false);
-        this.submitError.set(err?.error?.message || 'An error occurred.');
+        const message = err?.error || 'An error occurred.';
+        this.submitError.set(message);
+        this.snackBar.open(message, 'Close', { duration: 5000 });
       },
     });
   }
