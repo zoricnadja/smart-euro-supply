@@ -179,7 +179,10 @@ public class VehicleService {
                 }
             }
 
-            if (vehicle.getLocation() != null) dto.setLocationId(vehicle.getLocation().getId());
+            if (vehicle.getLocation() != null){
+                dto.setLongitude(vehicle.getLocation().getLongitude());
+                dto.setLatitude(vehicle.getLocation().getLatitude());
+            }
 
             return dto;
         });
@@ -220,7 +223,10 @@ public class VehicleService {
             }
         }
 
-        if (vehicle.getLocation() != null) dto.setLocationId(vehicle.getLocation().getId());
+        if (vehicle.getLocation() != null){
+            dto.setLongitude(vehicle.getLocation().getLongitude());
+            dto.setLatitude(vehicle.getLocation().getLatitude());
+        }
 
         return dto;
     }

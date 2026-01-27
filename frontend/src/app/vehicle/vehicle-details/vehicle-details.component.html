@@ -88,6 +88,22 @@
         </div>
       </div>
 
+      <div class="detail-section">
+        <div class="section-header-row">
+          <h2 class="section-heading">Location</h2>
+          <div class="item-actions"></div>
+        </div>
+
+        <div class="map-wrapper">
+          <label class="map-label">Current vehicle location</label>
+          <div #mapContainer class="map-container" style="height:320px; width:100%; border-radius:8px; overflow:hidden;"></div>
+
+          <div class="coords">
+            Lat: {{ vehicle.latitude }}, Lng: {{ vehicle.longitude }}
+          </div>
+        </div>
+      </div>
+
     } @else {
       <div class="loading-state">
         <mat-spinner diameter="40"></mat-spinner>

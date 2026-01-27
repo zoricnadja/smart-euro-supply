@@ -22,6 +22,8 @@ export interface VehicleBasicInfo {
   modelName: string;
   brandId: number;
   brandName: string;
+  longitude?: number;
+  latitude?: number;
 }
 
 export interface VehicleFilters {

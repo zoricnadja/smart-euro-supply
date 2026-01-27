@@ -16,7 +16,6 @@ import { VehicleDetailsComponent } from './vehicle/vehicle-details/vehicle-detai
 import { CompaniesComponent } from './company/companies/companies.component';
 import { CompanyDetailsComponent } from './company/company-details/company-details.component';
 import {DistanceStatsComponent} from './vehicle/distance-stats/distance-stats.component';
-import {NovakompComponent} from './vehicle/novakomp/novakomp.component';
 
 const routes: Routes = [
   {path: '', component : HomeComponent},
