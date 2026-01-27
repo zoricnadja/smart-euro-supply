@@ -5,6 +5,14 @@
       <div class="item-actions">
         <button
           mat-icon-button
+          color="primary"
+          aria-label="See stats"
+          type="button"
+          routerLink="/vehicles/{{ vehicle?.id }}/distance-stats">
+          <mat-icon class="material-icons">show_chart</mat-icon>
+        </button>
+        <button
+          mat-icon-button
           color="warn"
           aria-label="Delete vehicle"
           type="button"

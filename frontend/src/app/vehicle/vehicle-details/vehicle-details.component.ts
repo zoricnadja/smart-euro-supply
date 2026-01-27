@@ -1,5 +1,5 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { Vehicle } from '../../models/vehicle.model';
 import { VehicleService } from '../../services/vehicle.service';
@@ -16,7 +16,7 @@ import { MaterialModule } from '../../infrastructure/material/material-module';
   standalone: true,
   templateUrl: './vehicle-details.component.html',
   styleUrls: ['./vehicle-details.component.scss'],
-  imports: [MaterialModule, ReactiveFormsModule, FormsModule]
+  imports: [MaterialModule, ReactiveFormsModule, FormsModule, RouterLink]
 })
 export class VehicleDetailsComponent implements OnInit {
   vehicle: Vehicle | null = null;

@@ -33,3 +33,8 @@ export interface VehicleFilters {
   sortBy?: 'licensePlate' | 'brand.name' | 'model.name';
   sortDirection?: 'asc' | 'desc';
 }
+
+export interface DistancePoint {
+  time: string;
+  distance: number;
+}
