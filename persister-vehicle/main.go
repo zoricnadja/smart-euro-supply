@@ -30,7 +30,7 @@ func main() {
 	db, _ := sql.Open("pgx", pgConn)
 
 	influxClient := influxdb2.NewClient(os.Getenv("INFLUX_URL"), os.Getenv("INFLUX_TOKEN"))
-	writeAPI := influxClient.WriteAPIBlocking(os.Getenv("INFLUX_ORG"), os.Getenv("INFLUX_BUCKET")) 
+	writeAPI := influxClient.WriteAPIBlocking(os.Getenv("INFLUX_ORG"), os.Getenv("INFLUX_BUCKET"))
 
 	// 2. RabbitMQ Connection
 	rmqURL := fmt.Sprintf("amqp://%s:%s@rabbitmq-smarteurosupply:5672/",
@@ -54,11 +54,9 @@ func main() {
 			t = time.Now() // Fallback
 		}
 
-		// A. Postgres Update
 		db.Exec(`UPDATE vehicle_location SET longitude = $1, latitude = $2 WHERE id = $3`,
 			msg.Longitude, msg.Latitude, msg.VehicleLocationID)
 
-		// B. InfluxDB Write (to 'vehicles' bucket)
 		p := influxdb2.NewPoint(
 			"location_stats",
 			map[string]string{"vehicle_id": fmt.Sprintf("%d", msg.VehicleID)},
@@ -66,5 +64,8 @@ func main() {
 			t,
 		)
 		writeAPI.WritePoint(context.Background(), p)
+
+		log.Printf("Persisted vehicle_id=%d location_id=%d distance=%.2f\n",
+			msg.VehicleID, msg.VehicleLocationID, msg.Distance)
 	}
 }
