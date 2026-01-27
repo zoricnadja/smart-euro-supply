@@ -11,6 +11,10 @@ services:
       MAIL_USERNAME: ${MAIL_USERNAME}
       MAIL_PASSWORD: ${MAIL_PASSWORD}
       JWT_SECRET: ${JWT_SECRET}
+      INFLUX_URL: http://influxdb-smarteurosupply:8086
+      INFLUX_TOKEN: ${INFLUX_TOKEN}
+      INFLUX_ORG: ${INFLUX_ORG}
+      INFLUX_BUCKET: vehicles
     volumes:
       - ./backend:/app
       - ./uploads:/app/uploads
