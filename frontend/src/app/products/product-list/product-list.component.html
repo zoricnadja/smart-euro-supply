@@ -1,0 +1,118 @@
+<div class="page baseline-content">
+  <div class="width-90 card">
+    <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; width: 100%">
+      <h2 style="margin: 0 auto; position: absolute; left: 50%; transform: translateX(-50%)">Products</h2>
+      <div class="item-actions">
+        <button
+          mat-raised-button
+          aria-label="add product"
+          style="background: #7ec1ee !important; margin-right: 4rem"
+          class="submit-btn"
+          type="button"
+          (click)="createNewProduct()"
+        >
+          +
+        </button>
+      </div>
+    </div>
+
+    <div class="filters-section">
+      <div class="filters-row">
+        <mat-form-field class="filter-field search-field" appearance="outline">
+          <mat-label>Search</mat-label>
+          <input
+            matInput
+            [value]="searchTerm()"
+            (input)="onSearchChange($any($event.target).value)"
+            placeholder="Search by type, description, or category"
+          />
+          <mat-icon matPrefix>search</mat-icon>
+          @if (searchTerm()) {
+            <button mat-icon-button matSuffix type="button" (click)="clearSearch()">
+              <mat-icon>close</mat-icon>
+            </button>
+          }
+        </mat-form-field>
+
+        <mat-form-field class="filter-field sort-field" appearance="outline">
+          <mat-label>Sort By</mat-label>
+          <mat-select [value]="filters.sortBy" (selectionChange)="onSortChange($event.value)">
+            <mat-option value="type">Type</mat-option>
+            <mat-option value="category.type">Category</mat-option>
+            <mat-option value="price">Price</mat-option>
+            <mat-option value="quantity">Quantity</mat-option>
+            <mat-option value="weight">Weight</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <button
+          mat-icon-button
+          (click)="toggleSortDirection()"
+          [matTooltip]="filters.sortDirection === 'asc' ? 'Ascending' : 'Descending'"
+          class="sort-direction-btn"
+        >
+          <mat-icon>{{ filters.sortDirection === 'asc' ? 'arrow_upward' : 'arrow_downward' }}</mat-icon>
+        </button>
+
+        <button
+          mat-stroked-button
+          (click)="clearFilters()"
+          class="clear-filters-btn"
+          [disabled]="!searchTerm()"
+        >
+          <mat-icon>clear</mat-icon>
+          Clear Filters
+        </button>
+      </div>
+
+      <div class="results-info">
+        Showing {{ products().length }} of {{ totalItems }} products
+        @if (filters.search) {
+          <span class="filtered-text">(filtered)</span>
+        }
+      </div>
+    </div>
+
+    @if (products().length === 0) {
+      <div class="empty-state">
+        <mat-icon>inventory_2</mat-icon>
+        <p>No products found</p>
+        @if (searchTerm()) {
+          <button mat-raised-button color="primary" (click)="clearFilters()">Clear Filters</button>
+        }
+      </div>
+    } @else {
+      <div class="list">
+        @for (p of products(); track p.id) {
+          <div class="item">
+            <div class="item-content">
+              <h3>{{ p.type }}</h3>
+              <p>
+                {{ p.category.type }}  Qty: {{ p.quantity }}  Price: {{ p.price }}  Weight: {{ p.weight }}
+              </p>
+            </div>
+            <div class="item-actions">
+              <button mat-icon-button type="button" aria-label="View product details" (click)="goToDetails(p.id!)" matTooltip="View Details">
+                <mat-icon>info</mat-icon>
+              </button>
+              <button mat-icon-button color="warn" type="button" aria-label="Delete product" (click)="delete($index)" matTooltip="Delete">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <div class="pagination">
+      <button mat-button (click)="prevPage()" [disabled]="currentPage === 0">
+        <mat-icon>chevron_left</mat-icon>
+      </button>
+      <span class="page-info">Page {{ currentPage + 1 }} of {{ totalPages || 1 }}</span>
+      <button mat-button (click)="nextPage()" [disabled]="currentPage + 1 >= totalPages">
+        <mat-icon>chevron_right</mat-icon>
+      </button>
+    </div>
+  </div>
+</div>
+
