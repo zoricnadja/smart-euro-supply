@@ -2,7 +2,7 @@ package com.example.smarteurosupply.service;
 
 import com.example.smarteurosupply.dto.warehouse.TemperaturePointDTO;
 import com.example.smarteurosupply.dto.warehouse.WarehouseFilter;
-import com.example.smarteurosupply.model.Warehouse;
+import com.example.smarteurosupply.model.warehouse.Warehouse;
 import com.example.smarteurosupply.repository.*;
 import com.example.smarteurosupply.util.ImageUtils;
 import com.influxdb.client.InfluxDBClient;
@@ -83,7 +83,6 @@ public class WarehouseService {
     public void deleteWarehouse(int warehouseId) {
         warehouseRepository.deleteById(warehouseId);
     }
-
 
     public Page<Warehouse> getAll(WarehouseFilter filter, Pageable pageable) {
         Specification<Warehouse> spec = WarehouseSpecification.filterBy(filter);

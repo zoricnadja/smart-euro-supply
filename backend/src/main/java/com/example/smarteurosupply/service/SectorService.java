@@ -1,7 +1,7 @@
 package com.example.smarteurosupply.service;
 
-import com.example.smarteurosupply.model.Sector;
-import com.example.smarteurosupply.model.Warehouse;
+import com.example.smarteurosupply.model.warehouse.Sector;
+import com.example.smarteurosupply.model.warehouse.Warehouse;
 import com.example.smarteurosupply.repository.SectorRepository;
 import com.example.smarteurosupply.repository.WarehouseRepository;
 import lombok.RequiredArgsConstructor;
