@@ -15,6 +15,7 @@ import { VehiclesComponent } from './vehicle/vehicles/vehicles.component';
 import { VehicleDetailsComponent } from './vehicle/vehicle-details/vehicle-details.component';
 import { CompaniesComponent } from './company/companies/companies.component';
 import { CompanyDetailsComponent } from './company/company-details/company-details.component';
+import {DistanceStatsComponent} from './vehicle/distance-stats/distance-stats.component';
 
 const routes: Routes = [
   {path: '', component : HomeComponent},
@@ -36,8 +37,9 @@ const routes: Routes = [
   {path:'create-vehicle',component : CreateVehicleComponent},
   { path: 'vehicles', children: [
     { path: '', component: VehiclesComponent },
-    { path: ':id', component: VehicleDetailsComponent },
+    { path: ':id', component: VehicleDetailsComponent},
   ], canActivate: [AuthGuard, RoleGuard], data: { roles: ['SUPER_MANAGER', 'MANAGER'] }},
+  {path: 'vehicles/:id/distance-stats', component: DistanceStatsComponent, canActivate: [AuthGuard, RoleGuard], data: { roles: ['SUPER_MANAGER', 'MANAGER'] }},
 ];
 
 @NgModule({

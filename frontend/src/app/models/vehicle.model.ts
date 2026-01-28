@@ -22,6 +22,8 @@ export interface VehicleBasicInfo {
   modelName: string;
   brandId: number;
   brandName: string;
+  longitude?: number;
+  latitude?: number;
 }
 
 export interface VehicleFilters {
@@ -32,4 +34,9 @@ export interface VehicleFilters {
   maxWeightLimit?: number;
   sortBy?: 'licensePlate' | 'brand.name' | 'model.name';
   sortDirection?: 'asc' | 'desc';
+}
+
+export interface DistancePoint {
+  time: string;
+  distance: number;
 }
