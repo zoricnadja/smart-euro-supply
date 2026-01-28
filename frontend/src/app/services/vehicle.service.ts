@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import {HttpClient, HttpParams} from '@angular/common/http';
 import {Observable} from 'rxjs';
 import {environment} from '../../environment/environment';
-import {VehicleBrand, VehicleModel, Vehicle, VehicleFilters} from '../models/vehicle.model';
+import {VehicleBrand, VehicleModel, Vehicle, VehicleFilters, DistancePoint} from '../models/vehicle.model';
 import { Page } from '../models/page.model';
 
 @Injectable({
@@ -74,5 +74,12 @@ export class VehicleService {
 
   updateVehicle(vehicle: Vehicle, vehicleId: number | undefined): Observable<Vehicle> {
     return this.http.put<Vehicle>(`${environment.apiUrl}/vehicles/`+vehicleId, vehicle);
+  }
+
+  getDistanceData(vehicleId: number, from: string, to: string): Observable<DistancePoint[]> {
+    const params = new HttpParams()
+      .set('from', from)
+      .set('to', to);
+    return this.http.get<DistancePoint[]>(`${environment.apiUrl}/vehicles/${vehicleId}/distance-stats`, { params });
   }
 }

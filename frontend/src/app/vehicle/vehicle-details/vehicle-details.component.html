@@ -5,6 +5,14 @@
       <div class="item-actions">
         <button
           mat-icon-button
+          color="primary"
+          aria-label="See stats"
+          type="button"
+          routerLink="/vehicles/{{ vehicle?.id }}/distance-stats">
+          <mat-icon class="material-icons">show_chart</mat-icon>
+        </button>
+        <button
+          mat-icon-button
           color="warn"
           aria-label="Delete vehicle"
           type="button"
@@ -76,6 +84,22 @@
           <div class="info-row">
             <span class="info-label">Weight limit:</span>
             <span class="info-value">{{ vehicle.weightLimit }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <div class="section-header-row">
+          <h2 class="section-heading">Location</h2>
+          <div class="item-actions"></div>
+        </div>
+
+        <div class="map-wrapper">
+          <label class="map-label">Current vehicle location</label>
+          <div #mapContainer class="map-container" style="height:320px; width:100%; border-radius:8px; overflow:hidden;"></div>
+
+          <div class="coords">
+            Lat: {{ vehicle.latitude }}, Lng: {{ vehicle.longitude }}
           </div>
         </div>
       </div>
