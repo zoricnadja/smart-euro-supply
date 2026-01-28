@@ -54,6 +54,7 @@ spring:
     token: ${INFLUX_TOKEN}
     org: ${INFLUX_ORG}
     vehicles-bucket: "vehicles"
+    warehouses-bucket: "warehouses"
 management:
   endpoints:
     web:
