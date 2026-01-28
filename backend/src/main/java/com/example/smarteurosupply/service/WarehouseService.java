@@ -132,7 +132,7 @@ public class WarehouseService {
         );
     }
 
-    public List<TemperaturePointDTO> getSectorTemperature(String id, LocalDateTime from, LocalDateTime to) {
+    public List<TemperaturePointDTO> getSectorTemperature(String sector_id, String warehouse_id, LocalDateTime from, LocalDateTime to) {
         long daysBetween = ChronoUnit.DAYS.between(from, to);
         if (daysBetween > 365) {
             throw new IllegalArgumentException("Period cannot exceed one year.");
@@ -148,11 +148,13 @@ public class WarehouseService {
         String query = String.format(
                 "from(bucket: \"%s\") " +
                         "|> range(start: %s, stop: %s) " +
-                        "|> filter(fn: (r) => r[\"_measurement\"] == \"temperature_stats\") " +
+                        "|> filter(fn: (r) => r[\"_measurement\"] == \"location_stats\") " +
+                        "|> filter(fn: (r) => r[\"warehouse_id\"] == \"%s\") " +
                         "|> filter(fn: (r) => r[\"sector_id\"] == \"%s\") " +
+                        "|> filter(fn: (r) => r[\"_field\"] == \"temperature\") " +
                         "|> aggregateWindow(every: %s, fn: sum, createEmpty: true) " +
                         "|> yield(name: \"sum\")",
-                bucket, startStr, stopStr, id, windowPeriod
+                bucket, startStr, stopStr, warehouse_id, sector_id, windowPeriod
         );
 
         List<FluxTable> tables = influxDBClient.getQueryApi().query(query);

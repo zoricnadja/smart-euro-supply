@@ -30,12 +30,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDateTime;
-import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -284,7 +284,7 @@ public class VehicleService {
         for (FluxTable table : tables) {
             for (FluxRecord record : table.getRecords()) {
                 results.add(new DistancePointDTO(
-                        record.getTime().atOffset(ZoneOffset.UTC),
+                        Objects.requireNonNull(record.getTime()).atOffset(ZoneOffset.UTC),
                         record.getValue() != null ? ((Number) record.getValue()).doubleValue() : 0.0
                 ));
             }

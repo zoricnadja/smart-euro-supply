@@ -144,12 +144,13 @@ public class WarehouseController {
     }
 
     @PreAuthorize("hasAnyAuthority('MANAGER','SUPER_MANAGER')")
-    @GetMapping("/{id}/temperature-stats")
+    @GetMapping("{warehouse_id}/sectors/{sector_id}/temperature-stats")
     public ResponseEntity<List<TemperaturePointDTO>> getTemperatureStats(
-            @PathVariable String id,
+            @PathVariable String sector_id,
+            @PathVariable String warehouse_id,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to) {
 
-        return ResponseEntity.ok(warehouseService.getSectorTemperature(id, from, to));
+        return ResponseEntity.ok(warehouseService.getSectorTemperature(sector_id, warehouse_id, from, to));
     }
 }
