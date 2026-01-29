@@ -77,7 +77,7 @@ export class WarehouseService {
     return this.http.delete<Warehouse>(`${environment.apiUrl}/warehouses/${warehouseId}/sectors/${sectorId}`);
   }
 
-  getSectorTemperature(sectorId: number, warehouseId: number, from: string, to: string): Observable<TemperaturePoint[]> {
+  getSectorTemperatureData(sectorId: number, warehouseId: number, from: string, to: string): Observable<TemperaturePoint[]> {
     const params = new HttpParams()
       .set('from', from)
       .set('to', to);

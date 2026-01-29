@@ -3,16 +3,8 @@ import {VehicleService} from '../../services/vehicle.service';
 import Chart from 'chart.js/auto';
 import {FormControl, FormGroup, FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {CommonModule} from '@angular/common';
-import {MatFormFieldModule} from '@angular/material/form-field';
-import {MatIconModule} from '@angular/material/icon';
-import {MatButtonModule} from '@angular/material/button';
-import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
-import {MatInputModule} from '@angular/material/input';
-import {MatSelectModule} from '@angular/material/select';
-import {MatNativeDateModule, MatOptionModule} from '@angular/material/core';
-import {MatCardModule} from '@angular/material/card';
-import {MatDatepickerModule} from '@angular/material/datepicker';
 import {ActivatedRoute} from '@angular/router';
+import { MaterialModule } from '../../infrastructure/material/material-module';
 
 @Component({
   selector: 'app-distance-stats',
@@ -22,16 +14,7 @@ import {ActivatedRoute} from '@angular/router';
   imports: [CommonModule,
     FormsModule,
     ReactiveFormsModule,
-    MatFormFieldModule,
-    MatIconModule,
-    MatButtonModule,
-    MatProgressSpinnerModule,
-    MatInputModule,
-    MatSelectModule,
-    MatOptionModule,
-    MatCardModule,
-    MatDatepickerModule,
-    MatNativeDateModule],
+    MaterialModule],
 })
 export class DistanceStatsComponent implements OnInit{
   @ViewChild('distanceChart') chartCanvas!: ElementRef;
