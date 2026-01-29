@@ -14,9 +14,7 @@ public class SectorMapper {
     private final ModelMapper modelMapper;
 
     public SectorResponse toDto(Sector sector) {
-        SectorResponse response = modelMapper.map(sector, SectorResponse.class);
-        response.setLastMeasuredTemperature(sector.getLastMeasuredTemperature().getValue());
-        return response;
+        return modelMapper.map(sector, SectorResponse.class);
     }
 
     public Sector toSector(CreateSectorRequest dto){

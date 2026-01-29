@@ -151,6 +151,6 @@ public class WarehouseController {
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to) {
 
-        return ResponseEntity.ok(warehouseService.getSectorTemperature(sector_id, warehouse_id, from, to));
+        return ResponseEntity.ok(sectorService.getSectorTemperature(sector_id, warehouse_id, from, to));
     }
 }

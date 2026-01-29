@@ -20,7 +20,7 @@ public class Sector extends BaseEntity {
     private String name;
     private String description;
     private float temperatureSetpoint;
-    @OneToOne
+    @OneToOne(cascade = CascadeType.PERSIST)
     @JoinColumn(name = "last_measured_temperature_id")
-    private Temperature lastMeasuredTemperature =  new Temperature();
+    private Temperature lastMeasuredTemperature;
 }
