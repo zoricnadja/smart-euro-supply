@@ -33,11 +33,16 @@ func main() {
 	// 2. RabbitMQ Connection
 	rmqURL := fmt.Sprintf("amqp://%s:%s@rabbitmq-smarteurosupply:5672/",
 		os.Getenv("RABBITMQ_USER"), os.Getenv("RABBITMQ_PASS"))
-	conn, _ := amqp.Dial(rmqURL)
+	conn, err := amqp.Dial(rmqURL)
+	if err != nil {
+		log.Fatal(err)
+	}
 	ch, _ := conn.Channel()
 
-	msgs, _ := ch.Consume("sectors", "", true, false, false, false, nil)
-
+	msgs, err := ch.Consume("warehouses", "", true, false, false, false, nil)
+	if err != nil {
+		log.Fatal(err)
+	}
 	log.Println("Sector Persister [Bucket: " + os.Getenv("INFLUX_BUCKET") + "] started...")
 
 	for d := range msgs {
@@ -52,8 +57,11 @@ func main() {
 			t = time.Now() // Fallback
 		}
 
-		db.Exec(`UPDATE temperature SET value = $1 WHERE id = $2`,
+		_, err = db.Exec(`UPDATE temperature SET value = $1 WHERE id = $2`,
 			msg.Temperature, msg.TemperatureID)
+		if err != nil {
+			log.Fatal(err)
+		}
 
 		p := influxdb2.NewPoint(
 			"temperature_stats",
