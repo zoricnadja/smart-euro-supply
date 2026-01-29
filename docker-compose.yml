@@ -156,6 +156,18 @@ services:
     networks:
       - app-network
 
+  factory-simulator:
+    build: ./simulators/factory
+    container_name: factory-simulator-smarteurosupply
+    environment:
+      - RABBITMQ_USER=${RABBITMQ_USER}
+      - RABBITMQ_PASS=${RABBITMQ_PASS}
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - app-network
+
 volumes:
   postgres-db-data:
   pgadmin-data:
