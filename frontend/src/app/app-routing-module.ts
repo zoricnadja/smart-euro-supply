@@ -39,7 +39,7 @@ const routes: Routes = [
       { path: '', component: FactoryListComponent },
       { path: 'new', component : CreateFactoryComponent, canActivate: [AuthGuard, RoleGuard], data: { roles: ['SUPER_MANAGER', 'MANAGER'] }},
       { path: ':id', component: FactoryDetailsComponent },
-    ] },
+    ], canActivate: [AuthGuard, RoleGuard], data: { roles: ['SUPER_MANAGER', 'MANAGER'] } },
   { path: 'forbidden', component: ForbiddenComponent},
   {path:'create-vehicle',component : CreateVehicleComponent},
   { path: 'vehicles', children: [
