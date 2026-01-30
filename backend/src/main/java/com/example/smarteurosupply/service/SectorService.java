@@ -81,7 +81,7 @@ public class SectorService {
                         "|> filter(fn: (r) => r[\"_measurement\"] == \"temperature_stats\") " +
                         "|> filter(fn: (r) => r[\"sector_id\"] == \"%s\") " +
                         "|> filter(fn: (r) => r[\"_field\"] == \"temperature\") " +
-                        "|> aggregateWindow(every: %s, fn: mean, createEmpty: true) " +
+                        "|> aggregateWindow(every: %s, fn: mean, createEmpty: true, timeSrc:\"_start\") " +
                         "|> yield(name: \"mean\")",
                 bucket, startStr, stopStr, sector_id, windowPeriod
         );

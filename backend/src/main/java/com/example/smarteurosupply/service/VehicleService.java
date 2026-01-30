@@ -272,7 +272,7 @@ public class VehicleService {
                         "|> filter(fn: (r) => r[\"_measurement\"] == \"location_stats\") " +
                         "|> filter(fn: (r) => r[\"vehicle_id\"] == \"%s\") " +
                         "|> filter(fn: (r) => r[\"_field\"] == \"distance\") " +
-                        "|> aggregateWindow(every: %s, fn: sum, createEmpty: true) " +
+                        "|> aggregateWindow(every: %s, fn: sum, createEmpty: true,  timeSrc:\"_start\") " +
                         "|> yield(name: \"sum\")",
                 bucket, startStr, stopStr, vehicleId, windowPeriod
         );
