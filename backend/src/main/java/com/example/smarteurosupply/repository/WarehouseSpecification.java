@@ -1,7 +1,7 @@
 package com.example.smarteurosupply.repository;
 
 import com.example.smarteurosupply.dto.warehouse.WarehouseFilter;
-import com.example.smarteurosupply.model.Warehouse;
+import com.example.smarteurosupply.model.warehouse.Warehouse;
 import org.springframework.data.jpa.domain.Specification;
 import jakarta.persistence.criteria.Predicate;
 import java.util.ArrayList;

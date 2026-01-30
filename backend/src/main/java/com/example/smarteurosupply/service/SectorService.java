@@ -1,22 +1,46 @@
 package com.example.smarteurosupply.service;
 
-import com.example.smarteurosupply.model.Sector;
-import com.example.smarteurosupply.model.Warehouse;
+import com.example.smarteurosupply.dto.warehouse.TemperaturePointDTO;
+import com.example.smarteurosupply.model.warehouse.Sector;
+import com.example.smarteurosupply.model.warehouse.Temperature;
+import com.example.smarteurosupply.model.warehouse.Warehouse;
 import com.example.smarteurosupply.repository.SectorRepository;
+import com.example.smarteurosupply.repository.TemperatureRepository;
 import com.example.smarteurosupply.repository.WarehouseRepository;
+import com.influxdb.client.InfluxDBClient;
+import com.influxdb.query.FluxRecord;
+import com.influxdb.query.FluxTable;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class SectorService {
+
+    @Value("${spring.influx.warehouses-bucket}")
+    private String bucket;
+
+    private final InfluxDBClient influxDBClient;
     private final SectorRepository sectorRepository;
     private final WarehouseRepository warehouseRepository;
+    private final TemperatureRepository temperatureRepository;
 
     public Warehouse add(Sector sector, int warehouseId) {
         Warehouse warehouse = warehouseRepository.findById(warehouseId).orElseThrow(() -> new IllegalArgumentException("Warehouse with id: " + warehouseId + " does not exist"));
+        Temperature temperature = new Temperature();
+        temperature =  temperatureRepository.save(temperature);
+        sector.setLastMeasuredTemperature(temperature);
         sector = sectorRepository.save(sector);
         warehouse.getSectors().add(sector);
         return warehouseRepository.save(warehouse);
@@ -36,5 +60,52 @@ public class SectorService {
         warehouse.getSectors().remove(sector);
         sectorRepository.deleteById(sectorId);
         return warehouseRepository.save(warehouse);
+    }
+
+    public List<TemperaturePointDTO> getSectorTemperature(String sector_id, String warehouse_id, LocalDateTime from, LocalDateTime to) {
+        long daysBetween = ChronoUnit.DAYS.between(from, to);
+        if (daysBetween > 365) {
+            throw new IllegalArgumentException("Period cannot exceed one year.");
+        }
+
+        String windowPeriod = determineWindowPeriod(daysBetween);
+
+        DateTimeFormatter fluxFormatter = DateTimeFormatter.ISO_INSTANT;
+
+        String startStr = from.atOffset(ZoneOffset.UTC).format(fluxFormatter);
+        String stopStr = to.atOffset(ZoneOffset.UTC).format(fluxFormatter);
+
+        String query = String.format(
+                "from(bucket: \"%s\") " +
+                        "|> range(start: %s, stop: %s) " +
+                        "|> filter(fn: (r) => r[\"_measurement\"] == \"temperature_stats\") " +
+                        "|> filter(fn: (r) => r[\"sector_id\"] == \"%s\") " +
+                        "|> filter(fn: (r) => r[\"_field\"] == \"temperature\") " +
+                        "|> aggregateWindow(every: %s, fn: mean, createEmpty: true, timeSrc:\"_start\") " +
+                        "|> yield(name: \"mean\")",
+                bucket, startStr, stopStr, sector_id, windowPeriod
+        );
+
+        List<FluxTable> tables = influxDBClient.getQueryApi().query(query);
+
+        List<TemperaturePointDTO> results = new ArrayList<>();
+
+        for (FluxTable table : tables) {
+            for (FluxRecord record : table.getRecords()) {
+                results.add(new TemperaturePointDTO(
+                        Objects.requireNonNull(record.getTime()).atOffset(ZoneOffset.UTC),
+                        record.getValue() != null ? ((Number) record.getValue()).doubleValue() : 0.0
+                ));
+            }
+        }
+
+        return results;
+    }
+
+    private String determineWindowPeriod(long days) {
+        if (days <= 7) return "1d";
+        if (days <= 31) return "1d";
+        if (days <= 180) return "1w";
+        return "1mo";
     }
 }

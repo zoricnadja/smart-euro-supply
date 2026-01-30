@@ -1,5 +1,8 @@
-package com.example.smarteurosupply.model;
+package com.example.smarteurosupply.model.warehouse;
 
+import com.example.smarteurosupply.model.BaseEntity;
+import com.example.smarteurosupply.model.City;
+import com.example.smarteurosupply.model.Country;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
