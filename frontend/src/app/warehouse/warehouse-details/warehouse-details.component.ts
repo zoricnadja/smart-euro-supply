@@ -1,9 +1,9 @@
 import { Component, OnInit, signal, ChangeDetectorRef } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { Warehouse, Sector } from '../../models/warehouse.model';
 import { WarehouseService } from '../../services/warehouse.service';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ImageUploadDialogComponent } from '../../shared/image-upload-dialog/image-upload-dialog.component';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { BasicInfoDialogComponent } from '../basic-info-dialog/basic-info-dialog.component';
@@ -11,6 +11,7 @@ import { CreateSectorDialogComponent } from '../create-sector-dialog/create-sect
 import { EditSectorDialogComponent } from '../edit-sector-dialog/edit-sector-dialog.component';
 import { firstValueFrom } from 'rxjs';
 import { ConfirmDialogData, ConfirmDialogComponent } from '../../shared/confirm-dialog.component/confirm-dialog.component';
+import { MaterialModule } from '../../infrastructure/material/material-module';
 
 interface ImagePreview {
   url: string;
@@ -19,9 +20,10 @@ interface ImagePreview {
 
 @Component({
   selector: 'app-warehouse-details',
-  standalone: false,
+  standalone: true,
   templateUrl: './warehouse-details.component.html',
-  styleUrls: ['./warehouse-details.component.scss']
+  styleUrls: ['./warehouse-details.component.scss'],
+  imports: [MaterialModule, ReactiveFormsModule, FormsModule, RouterLink],
 })
 export class WarehouseDetailsComponent implements OnInit {
   warehouse: Warehouse | null = null;

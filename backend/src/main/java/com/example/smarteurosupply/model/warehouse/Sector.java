@@ -1,5 +1,6 @@
-package com.example.smarteurosupply.model;
+package com.example.smarteurosupply.model.warehouse;
 
+import com.example.smarteurosupply.model.BaseEntity;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -12,12 +13,14 @@ import lombok.Setter;
 @NoArgsConstructor
 @Entity
 @Table(name = "sectors")
-public class Sector extends BaseEntity{
+public class Sector extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
     private String name;
     private String description;
     private float temperatureSetpoint;
-    private float lastMeasuredTemperature;
+    @OneToOne(cascade = CascadeType.PERSIST)
+    @JoinColumn(name = "last_measured_temperature_id")
+    private Temperature lastMeasuredTemperature;
 }

@@ -7,12 +7,16 @@ import { City, Country } from '../../models/address.model';
 import { Factory, FactoryBasicInfo } from '../../models/factory.model';
 import { AddressService } from '../../services/address.service';
 import { FactoryService } from '../../services/factory.service';
+import {MaterialModule} from '../../infrastructure/material/material-module';
 
 @Component({
   selector: 'app-factory-basic-info-dialog',
-  standalone: false,
   templateUrl: './factory-basic-info-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    ReactiveFormsModule,
+    MaterialModule
+  ]
 })
 export class FactoryBasicInfoDialogComponent implements AfterViewInit {
   private readonly fb = inject(FormBuilder);

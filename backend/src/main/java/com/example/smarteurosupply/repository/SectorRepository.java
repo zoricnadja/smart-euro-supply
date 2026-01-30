@@ -1,6 +1,6 @@
 package com.example.smarteurosupply.repository;
 
-import com.example.smarteurosupply.model.Sector;
+import com.example.smarteurosupply.model.warehouse.Sector;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

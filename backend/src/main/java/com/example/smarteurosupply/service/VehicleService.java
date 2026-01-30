@@ -10,6 +10,9 @@ import com.example.smarteurosupply.repository.VehicleModelRepository;
 import com.example.smarteurosupply.repository.VehicleRepository;
 import com.example.smarteurosupply.repository.VehicleSpecification;
 import com.example.smarteurosupply.util.ImageUtils;
+import com.influxdb.client.InfluxDBClient;
+import com.influxdb.query.FluxRecord;
+import com.influxdb.query.FluxTable;
 import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
@@ -26,7 +29,13 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -35,20 +44,24 @@ public class VehicleService {
 
     @Value("${spring.app.vehicle-dir}")
     private String vehicleImagesDir;
+    @Value("${spring.influx.vehicles-bucket}")
+    private String bucket;
 
     private final VehicleRepository vehicleRepository;
     private final VehicleBrandRepository vehicleBrandRepository;
     private final VehicleModelRepository vehicleModelRepository;
     private final VehicleLocationRepository vehicleLocationRepository;
     private final ModelMapper modelMapper;
+    private final InfluxDBClient influxDBClient;
 
     @Autowired
-    public VehicleService(VehicleRepository vehicleRepository, VehicleBrandRepository vehicleBrandRepository , VehicleModelRepository vehicleModelRepository, VehicleLocationRepository vehicleLocationRepository, ModelMapper modelMapper) {
+    public VehicleService(VehicleRepository vehicleRepository, VehicleBrandRepository vehicleBrandRepository , VehicleModelRepository vehicleModelRepository, VehicleLocationRepository vehicleLocationRepository, ModelMapper modelMapper, InfluxDBClient influxDBClient) {
         this.vehicleRepository = vehicleRepository;
         this.vehicleModelRepository = vehicleModelRepository;
         this.vehicleLocationRepository = vehicleLocationRepository;
         this.modelMapper = modelMapper;
         this.vehicleBrandRepository = vehicleBrandRepository;
+        this.influxDBClient = influxDBClient;
     }
 
     @PostConstruct
@@ -166,7 +179,10 @@ public class VehicleService {
                 }
             }
 
-            if (vehicle.getLocation() != null) dto.setLocationId(vehicle.getLocation().getId());
+            if (vehicle.getLocation() != null){
+                dto.setLongitude(vehicle.getLocation().getLongitude());
+                dto.setLatitude(vehicle.getLocation().getLatitude());
+            }
 
             return dto;
         });
@@ -207,7 +223,10 @@ public class VehicleService {
             }
         }
 
-        if (vehicle.getLocation() != null) dto.setLocationId(vehicle.getLocation().getId());
+        if (vehicle.getLocation() != null){
+            dto.setLongitude(vehicle.getLocation().getLongitude());
+            dto.setLatitude(vehicle.getLocation().getLatitude());
+        }
 
         return dto;
     }
@@ -231,5 +250,53 @@ public class VehicleService {
         }
 
         vehicleRepository.deleteById(vehicleId);
+    }
+
+
+    public List<DistancePointDTO> getVehicleDistance(String vehicleId, LocalDateTime from, LocalDateTime to) {
+        long daysBetween = ChronoUnit.DAYS.between(from, to);
+        if (daysBetween > 365) {
+            throw new IllegalArgumentException("Period cannot exceed one year.");
+        }
+
+        String windowPeriod = determineWindowPeriod(daysBetween);
+
+        DateTimeFormatter fluxFormatter = DateTimeFormatter.ISO_INSTANT;
+
+        String startStr = from.atOffset(ZoneOffset.UTC).format(fluxFormatter);
+        String stopStr = to.atOffset(ZoneOffset.UTC).format(fluxFormatter);
+
+        String query = String.format(
+                "from(bucket: \"%s\") " +
+                        "|> range(start: %s, stop: %s) " +
+                        "|> filter(fn: (r) => r[\"_measurement\"] == \"location_stats\") " +
+                        "|> filter(fn: (r) => r[\"vehicle_id\"] == \"%s\") " +
+                        "|> filter(fn: (r) => r[\"_field\"] == \"distance\") " +
+                        "|> aggregateWindow(every: %s, fn: sum, createEmpty: true,  timeSrc:\"_start\") " +
+                        "|> yield(name: \"sum\")",
+                bucket, startStr, stopStr, vehicleId, windowPeriod
+        );
+
+        List<FluxTable> tables = influxDBClient.getQueryApi().query(query);
+
+        List<DistancePointDTO> results = new ArrayList<>();
+
+        for (FluxTable table : tables) {
+            for (FluxRecord record : table.getRecords()) {
+                results.add(new DistancePointDTO(
+                        Objects.requireNonNull(record.getTime()).atOffset(ZoneOffset.UTC),
+                        record.getValue() != null ? ((Number) record.getValue()).doubleValue() : 0.0
+                ));
+            }
+        }
+
+        return results;
+    }
+
+    private String determineWindowPeriod(long days) {
+        if (days <= 7) return "1d";
+        if (days <= 31) return "1d";
+        if (days <= 180) return "1w";
+        return "1mo";
     }
 }

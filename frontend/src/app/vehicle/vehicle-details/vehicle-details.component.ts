@@ -1,5 +1,5 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Component, OnInit, ChangeDetectorRef, AfterViewInit, ViewChild, ElementRef } from '@angular/core';
+import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { Vehicle } from '../../models/vehicle.model';
 import { VehicleService } from '../../services/vehicle.service';
@@ -10,21 +10,27 @@ import { firstValueFrom } from 'rxjs';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../shared/confirm-dialog.component/confirm-dialog.component';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { MaterialModule } from '../../infrastructure/material/material-module';
+import * as L from 'leaflet';
 
 @Component({
   selector: 'app-vehicle-details',
   standalone: true,
   templateUrl: './vehicle-details.component.html',
   styleUrls: ['./vehicle-details.component.scss'],
-  imports: [MaterialModule, ReactiveFormsModule, FormsModule]
+  imports: [MaterialModule, ReactiveFormsModule, FormsModule, RouterLink],
 })
-export class VehicleDetailsComponent implements OnInit {
+export class VehicleDetailsComponent implements OnInit, AfterViewInit {
+  @ViewChild('mapContainer', { static: false }) mapContainer!: ElementRef<HTMLDivElement>;
+  private map!: L.Map | null;
+  private marker: L.Marker | null = null;
+  private mapInitAttempts = 0;
+
   vehicle: Vehicle | null = null;
   vehicleId = 0;
 
   constructor(
     private route: ActivatedRoute,
-      public router: Router,
+    public router: Router,
     private vehicleService: VehicleService,
     private cdr: ChangeDetectorRef,
     public dialog: MatDialog,
@@ -38,14 +44,85 @@ export class VehicleDetailsComponent implements OnInit {
     });
   }
 
+  ngAfterViewInit(): void {
+    // try to initialize map now if container is present (if vehicle block was rendered)
+    setTimeout(() => this.ensureMapInitialized(), 50);
+  }
+
+  onWindowResize(_ev: Event) {
+    try { this.map?.invalidateSize(); } catch (e) { /* ignore */ }
+  }
+
+  private ensureMapInitialized(): void {
+    if (this.map) return;
+
+    if (!this.mapContainer || !this.mapContainer.nativeElement) {
+      this.mapInitAttempts++;
+      if (this.mapInitAttempts <= 10) {
+        setTimeout(() => this.ensureMapInitialized(), 200);
+      }
+      return;
+    }
+
+    this.map = L.map(this.mapContainer.nativeElement, {
+      zoomControl: true,
+      attributionControl: true
+    }).setView([44.0165, 21.0059], 7);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    }).addTo(this.map);
+
+    try {
+      this.map.whenReady(() => { try { this.map?.invalidateSize(); } catch(e){} });
+    } catch (e) {  }
+
+    if (this.vehicle && this.vehicle.latitude != null && this.vehicle.longitude != null) {
+      this.setMarker(this.vehicle.latitude, this.vehicle.longitude);
+      this.map.setView([this.vehicle.latitude, this.vehicle.longitude], 12);
+      setTimeout(() => { try { this.map?.invalidateSize(); } catch(e){} }, 300);
+    }
+  }
+
   private loadVehicle(id: number): void {
     this.vehicleService.getVehicleById(id).subscribe({
       next: (v) => {
         this.vehicle = v;
         this.cdr.detectChanges();
+        // initialize map if now available (map container exists only when template rendered)
+        setTimeout(() => this.ensureMapInitialized(), 50);
+        // set marker if map is initialized
+        if (this.map && this.vehicle.latitude != null && this.vehicle.longitude != null) {
+          this.setMarker(this.vehicle.latitude, this.vehicle.longitude);
+          this.map.setView([this.vehicle.latitude, this.vehicle.longitude], 12);
+          setTimeout(() => { try { this.map?.invalidateSize(); } catch(e){} }, 300);
+        }
       },
       error: (err) => console.error('Error fetching vehicle:', err)
     });
+  }
+
+  private setMarker(lat: number, lng: number) {
+    if (!this.map) return;
+
+    if (this.marker) {
+      this.marker.setLatLng([lat, lng]);
+    } else {
+      this.marker = L.marker([lat, lng], {
+        icon: L.icon({
+          iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
+          iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
+          shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
+          iconSize: [25, 41],
+          iconAnchor: [12, 41],
+        }),
+        draggable: false,
+      }).addTo(this.map);
+    }
+    // ensure layout fix after marker change
+    setTimeout(() => { try { this.map?.invalidateSize(); } catch(e){} }, 200);
   }
 
   openImageDialog(): void {

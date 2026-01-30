@@ -4,6 +4,7 @@ import { AuthService } from '../../services/auth.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ImageService } from '../../services/image.service';
 import { RegistrationRequest } from '../../models/user.model';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-registration.component',
@@ -23,6 +24,7 @@ export class RegistrationComponent {
     private authService: AuthService,
     private snackBar: MatSnackBar,
     private imageService: ImageService,
+    private router: Router
   ) {
     this.registerForm = initializeForm();
   }
@@ -76,7 +78,8 @@ export class RegistrationComponent {
     console.log(this.selectedFile?.bytes);
     this.authService.register(formData).subscribe({
       next: () => {
-        this.snackBar.open('Registration successful. Please activate your account via email.', 'Close', { panelClass: 'success-snackbar' });
+        const ref = this.snackBar.open('Registration successful. Please activate your account via email.', 'Close', { panelClass: 'success-snackbar' });
+        this.router.navigate(['']);
       },
       error: (errorMessage: string) => {
         this.snackBar.open(errorMessage, 'Close', { panelClass: 'error-snackbar' });

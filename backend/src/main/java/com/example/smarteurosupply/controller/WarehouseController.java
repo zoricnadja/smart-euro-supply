@@ -3,8 +3,8 @@ package com.example.smarteurosupply.controller;
 import com.example.smarteurosupply.dto.warehouse.*;
 import com.example.smarteurosupply.mapper.SectorMapper;
 import com.example.smarteurosupply.mapper.WarehouseMapper;
-import com.example.smarteurosupply.model.Sector;
-import com.example.smarteurosupply.model.Warehouse;
+import com.example.smarteurosupply.model.warehouse.Sector;
+import com.example.smarteurosupply.model.warehouse.Warehouse;
 import com.example.smarteurosupply.service.SectorService;
 import com.example.smarteurosupply.service.WarehouseService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -13,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
@@ -139,5 +141,16 @@ public class WarehouseController {
     public ResponseEntity<WarehouseResponse> deleteSector(@PathVariable int sectorId, @PathVariable int warehouseId) {
         Warehouse warehouse = sectorService.delete(sectorId, warehouseId);
         return ResponseEntity.ok(warehouseMapper.toDto(warehouse));
+    }
+
+    @PreAuthorize("hasAnyAuthority('MANAGER','SUPER_MANAGER')")
+    @GetMapping("{warehouse_id}/sectors/{sector_id}/temperature-stats")
+    public ResponseEntity<List<TemperaturePointDTO>> getTemperatureStats(
+            @PathVariable String sector_id,
+            @PathVariable String warehouse_id,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to) {
+
+        return ResponseEntity.ok(sectorService.getSectorTemperature(sector_id, warehouse_id, from, to));
     }
 }

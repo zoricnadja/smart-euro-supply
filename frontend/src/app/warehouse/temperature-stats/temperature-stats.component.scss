@@ -1,0 +1,115 @@
+.stats-card {
+  margin: 20px;
+  padding: 15px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1) !important;
+}
+
+/* Adopt warehouse details card spacing and visuals */
+.warehouse-details-card {
+  /* width/padding defined globally in warehouse-details component scss; keep card appearance consistent */
+  width: 90%;
+  max-width: 1200px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  padding: 32px;
+  margin: 0 auto;
+}
+
+.detail-section {
+  margin-bottom: 40px;
+}
+
+.section-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.section-heading {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #2c3e50;
+  margin: 0;
+}
+
+.controls-container {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.chart-container {
+  height: 420px;
+  width: 100%;
+  position: relative;
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 16px;
+  border: 1px solid #e9ecef;
+}
+
+.chart-canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+mat-form-field {
+  min-width: 220px;
+}
+
+/* Shared page/card/header styles copied from warehouse-details for visual parity */
+.warehouse-page {
+  min-height: 100vh;
+  padding: 20px;
+  background: #f4f4f4;
+}
+
+.details-header {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-bottom: 24px;
+  border-bottom: 2px solid #e8ecef;
+  margin-bottom: 32px;
+}
+
+/* Center icons inside action buttons (delete/edit etc.) */
+.details-header .item-actions button[mat-icon-button],
+.section-header-row .item-actions button[mat-icon-button] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0; /* ensure icon is centered without extra padding shifting it */
+  line-height: 1; /* prevent vertical shift due to line-height */
+}
+
+/* Ensure mat-icon inside icon-buttons are block-level and don't introduce inline spacing */
+.warehouse-details-card .item-actions mat-icon {
+  display: block;
+  line-height: 1;
+  margin: 0;
+}
+
+/* Also ensure generic detail-card icon-buttons are fixed-size and centered */
+.warehouse-details-card button[mat-icon-button] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px !important;
+  height: 38px !important;
+  padding: 0 !important;
+}
+
+/* Info card appearance for controls area if needed */
+.info-table {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 24px;
+  border: 1px solid #e9ecef;
+}

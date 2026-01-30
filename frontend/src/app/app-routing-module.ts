@@ -21,6 +21,8 @@ import {FactoryDetailsComponent} from './factories/factory-details/factory-detai
 import { ProductListComponent } from './products/product-list/product-list.component';
 import { CreateProductComponent } from './products/create-product/create-product.component';
 import { ProductDetailsComponent } from './products/product-details/product-details.component';
+import {DistanceStatsComponent} from './vehicle/distance-stats/distance-stats.component';
+import { TemperatureStatsComponent } from './warehouse/temperature-stats/temperature-stats.component';
 
 const routes: Routes = [
   {path: '', component : HomeComponent},
@@ -30,8 +32,13 @@ const routes: Routes = [
   { path: 'warehouses', children: [
     { path: '', component: WarehousesComponent },
     { path: 'new', component: CreateWarehouseComponent },
-    { path: ':id', component: WarehouseDetailsComponent }
-  ], canActivate: [AuthGuard, RoleGuard], data: { roles: ['SUPER_MANAGER', 'MANAGER']}},
+    { path: ':id', component: WarehouseDetailsComponent },
+    ]
+  , canActivate: [AuthGuard, RoleGuard], data: { roles: ['SUPER_MANAGER', 'MANAGER']}},
+    { path: 'warehouses/:id/sectors/:sectorId/temperature-stats', component: TemperatureStatsComponent,
+    canActivate: [AuthGuard, RoleGuard], data: { roles: ['SUPER_MANAGER', 'MANAGER']}
+  },
+
   { path: 'companies', children: [
     { path: '', component: CompaniesComponent },
     {path: 'new', component : CreateCompanyComponent, canActivate: [AuthGuard, RoleGuard], data: { roles: ['BUYER'] }},
@@ -51,8 +58,9 @@ const routes: Routes = [
   {path:'create-vehicle',component : CreateVehicleComponent},
   { path: 'vehicles', children: [
     { path: '', component: VehiclesComponent },
-    { path: ':id', component: VehicleDetailsComponent },
+    { path: ':id', component: VehicleDetailsComponent},
   ], canActivate: [AuthGuard, RoleGuard], data: { roles: ['SUPER_MANAGER', 'MANAGER'] }},
+  {path: 'vehicles/:id/distance-stats', component: DistanceStatsComponent, canActivate: [AuthGuard, RoleGuard], data: { roles: ['SUPER_MANAGER', 'MANAGER'] }},
 ];
 
 @NgModule({

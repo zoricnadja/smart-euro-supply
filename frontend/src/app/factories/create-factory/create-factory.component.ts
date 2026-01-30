@@ -8,20 +8,24 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import * as L from 'leaflet';
 import { Router } from '@angular/router';
 import { AddressService } from '../../services/address.service';
 import { FactoryService } from '../../services/factory.service';
 import { City, Country } from '../../models/address.model';
+import {MaterialModule} from '../../infrastructure/material/material-module';
 
 type ImagePreview = { file: File; url: string };
 
 @Component({
   selector: 'app-create-factory',
-  standalone: false,
   templateUrl: './create-factory.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    ReactiveFormsModule,
+    MaterialModule
+  ]
 })
 export class CreateFactoryComponent implements AfterViewInit {
   private readonly fb = inject(FormBuilder);

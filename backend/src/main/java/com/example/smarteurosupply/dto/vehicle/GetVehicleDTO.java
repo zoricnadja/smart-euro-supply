@@ -16,5 +16,6 @@ public class GetVehicleDTO {
     private int brandId;
     private String brandName;
 
-    private int locationId;
+    private Float longitude;
+    private Float latitude;
 }
