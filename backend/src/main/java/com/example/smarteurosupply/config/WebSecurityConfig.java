@@ -65,6 +65,7 @@ public class WebSecurityConfig {
                 .exceptionHandling(exceptionHandling ->
                         exceptionHandling.authenticationEntryPoint(restAuthenticationEntryPoint))
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/actuator/**").permitAll()
                         .requestMatchers("/api/v1/auth/**").permitAll()
 //                        .requestMatchers("/api/v1/files/profiles/**").permitAll()
                         .requestMatchers(HttpMethod.GET).permitAll()

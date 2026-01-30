@@ -30,6 +30,7 @@ import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatProgressSpinnerModule, MatSpinner } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatStepperModule } from '@angular/material/stepper';
+import {MatSnackBarModule} from '@angular/material/snack-bar';
 const MaterialModules = [
   CommonModule,
     MatToolbarModule,
@@ -64,7 +65,8 @@ const MaterialModules = [
     MatStepperModule,
     MatProgressSpinnerModule,
     MatTooltipModule,
-    MatChipsModule
+    MatChipsModule,
+    MatSnackBarModule
 ]
 @NgModule({
   providers: [

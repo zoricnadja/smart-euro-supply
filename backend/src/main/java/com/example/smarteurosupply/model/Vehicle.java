@@ -16,7 +16,7 @@ import java.util.List;
 public class Vehicle {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    int id;
+    Integer id;
     String licensePlate;
     float weightLimit;
     @ManyToOne
