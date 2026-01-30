@@ -1,7 +1,6 @@
 package main
 
 import (
-	"context"
 	"database/sql"
 	"encoding/json"
 	"fmt"
@@ -22,59 +21,123 @@ type SectorMessage struct {
 }
 
 func main() {
-	// 1. Database Connections
-	pgConn := fmt.Sprintf("postgres://%s:%s@db-smarteurosupply:5432/%s",
-		os.Getenv("POSTGRES_USER"), os.Getenv("POSTGRES_PASSWORD"), os.Getenv("POSTGRES_DB"))
-	db, _ := sql.Open("pgx", pgConn)
+	pgConn := fmt.Sprintf(
+		"postgres://%s:%s@db-smarteurosupply:5432/%s",
+		os.Getenv("POSTGRES_USER"),
+		os.Getenv("POSTGRES_PASSWORD"),
+		os.Getenv("POSTGRES_DB"),
+	)
+	db, err := sql.Open("pgx", pgConn)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer func(db *sql.DB) {
+		err := db.Close()
+		if err != nil {
+			log.Fatal(err)
+		}
+	}(db)
 
-	influxClient := influxdb2.NewClient(os.Getenv("INFLUX_URL"), os.Getenv("INFLUX_TOKEN"))
-	writeAPI := influxClient.WriteAPIBlocking(os.Getenv("INFLUX_ORG"), os.Getenv("INFLUX_BUCKET"))
+	influxClient := influxdb2.NewClient(
+		os.Getenv("INFLUX_URL"),
+		os.Getenv("INFLUX_TOKEN"),
+	)
 
-	// 2. RabbitMQ Connection
-	rmqURL := fmt.Sprintf("amqp://%s:%s@rabbitmq-smarteurosupply:5672/",
-		os.Getenv("RABBITMQ_USER"), os.Getenv("RABBITMQ_PASS"))
+	writeAPI := influxClient.WriteAPI(
+		os.Getenv("INFLUX_ORG"),
+		os.Getenv("INFLUX_BUCKET"),
+	)
+
+	go func() {
+		for err := range writeAPI.Errors() {
+			log.Println("Influx async write error:", err)
+		}
+	}()
+
+	rmqURL := fmt.Sprintf(
+		"amqp://%s:%s@rabbitmq-smarteurosupply:5672/",
+		os.Getenv("RABBITMQ_USER"),
+		os.Getenv("RABBITMQ_PASS"),
+	)
+
 	conn, err := amqp.Dial(rmqURL)
 	if err != nil {
 		log.Fatal(err)
 	}
-	ch, _ := conn.Channel()
-
-	msgs, err := ch.Consume("warehouses", "", true, false, false, false, nil)
-	if err != nil {
-		log.Fatal(err)
-	}
-	log.Println("Sector Persister [Bucket: " + os.Getenv("INFLUX_BUCKET") + "] started...")
-
-	for d := range msgs {
-		var msg SectorMessage
-		if err := json.Unmarshal(d.Body, &msg); err != nil {
-			continue
-		}
-
-		// Parse the simulator timestamp
-		t, err := time.Parse(time.RFC3339, msg.Timestamp)
-		if err != nil {
-			t = time.Now() // Fallback
-		}
-
-		_, err = db.Exec(`UPDATE temperature SET value = $1 WHERE id = $2`,
-			msg.Temperature, msg.TemperatureID)
+	defer func(conn *amqp.Connection) {
+		err := conn.Close()
 		if err != nil {
 			log.Fatal(err)
 		}
+	}(conn)
 
-		p := influxdb2.NewPoint(
-			"temperature_stats",
-			map[string]string{"sector_id": fmt.Sprintf("%d", msg.SectorID)},
-			map[string]interface{}{"temperature": msg.Temperature},
-			t,
-		)
-		err = writeAPI.WritePoint(context.Background(), p)
-		if err != nil {
-			log.Println("Error occurred while writing a point : ", err.Error())
+	ch, err := conn.Channel()
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	msgs, err := ch.Consume(
+		"warehouses",
+		"",
+		true,
+		false,
+		false,
+		false,
+		nil,
+	)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Println("Sector Persister [Bucket:", os.Getenv("INFLUX_BUCKET"), "] started...")
+
+	// 4. Consume messages
+	for d := range msgs {
+		var messages []SectorMessage
+
+		if err := json.Unmarshal(d.Body, &messages); err != nil {
+			log.Println("Invalid message:", err)
+			continue
 		}
 
-		log.Printf("Persisted sector_id=%d temperature_id=%d temperature=%.2f\n",
-			msg.SectorID, msg.TemperatureID, msg.Temperature)
+		for _, msg := range messages {
+			t, err := time.Parse(time.RFC3339, msg.Timestamp)
+			if err != nil {
+				t = time.Now()
+			}
+
+			_, err = db.Exec(
+				`UPDATE temperature SET value = $1 WHERE id = $2`,
+				msg.Temperature,
+				msg.TemperatureID,
+			)
+			if err != nil {
+				log.Println("Postgres error:", err)
+				continue
+			}
+
+			p := influxdb2.NewPoint(
+				"temperature_stats",
+				map[string]string{
+					"sector_id": fmt.Sprintf("%d", msg.SectorID),
+				},
+				map[string]interface{}{
+					"temperature": msg.Temperature,
+				},
+				t,
+			)
+
+			writeAPI.WritePoint(p)
+
+			log.Printf(
+				"Persisted sector_id=%d temperature_id=%d temperature=%.2f",
+				msg.SectorID,
+				msg.TemperatureID,
+				msg.Temperature,
+			)
+		}
 	}
+
+	writeAPI.Flush()
+	influxClient.Close()
 }
