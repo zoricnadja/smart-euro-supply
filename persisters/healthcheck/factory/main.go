@@ -91,7 +91,7 @@ func main() {
 
 		var isUp bool
 		err = pgPool.QueryRow(context.Background(),
-			"SELECT is_up FROM factories WHERE id = $1", factoryID).Scan(&isUp)
+			"SELECT is_up FROM factory_status WHERE id = $1", factoryID).Scan(&isUp)
 		if err != nil {
 			if err.Error() == "no rows in result set" {
 				log.Printf("Factory %d not found in database\n", factoryID)
@@ -102,7 +102,7 @@ func main() {
 
 		if !isUp {
 			_, err := pgPool.Exec(context.Background(),
-				"UPDATE factories SET is_up = true, last_healthcheck = $1 WHERE id = $2",
+				"UPDATE factory_status SET is_up = true, last_healthcheck = $1 WHERE id = $2",
 				timestamp, factoryID)
 			if err != nil {
 				log.Fatalf("Failed to update factory status in PostgreSQL: %v", err)
@@ -128,7 +128,7 @@ func startPeriodicCheck(pgPool *pgxpool.Pool, writeAPI api.WriteAPI) {
 		fmt.Println("Performing periodic check for inactive factories...")
 
 		rows, err := pgPool.Query(context.Background(),
-			"SELECT id, is_up FROM factories WHERE last_healthcheck IS NULL OR last_healthcheck < $1",
+			"SELECT id, is_up FROM factory_status WHERE last_healthcheck IS NULL OR last_healthcheck < $1",
 			time.Now().Add(-timeout))
 		if err != nil {
 			log.Printf("Failed to query PostgreSQL for inactive factories: %v", err)
@@ -146,7 +146,7 @@ func startPeriodicCheck(pgPool *pgxpool.Pool, writeAPI api.WriteAPI) {
 			}
 
 			_, err = pgPool.Exec(context.Background(),
-				"UPDATE factories SET is_up = false, last_healthcheck = $1 WHERE id = $2",
+				"UPDATE factory_status SET is_up = false, last_healthcheck = $1 WHERE id = $2",
 				time.Now(), factoryID)
 			if err != nil {
 				log.Printf("Failed to update factory status in PostgreSQL: %v", err)
