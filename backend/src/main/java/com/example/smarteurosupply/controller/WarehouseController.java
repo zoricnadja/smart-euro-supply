@@ -136,21 +136,20 @@ public class WarehouseController {
         return ResponseEntity.ok(sectorMapper.toDto(sector));
     }
 
-    @DeleteMapping(value = "/{warehouseId}/sectors/{sectorId}")
     @PreAuthorize("hasAnyAuthority('SUPER_MANAGER', 'MANAGER')")
+    @DeleteMapping(value = "/{warehouseId}/sectors/{sectorId}")
     public ResponseEntity<WarehouseResponse> deleteSector(@PathVariable int sectorId, @PathVariable int warehouseId) {
         Warehouse warehouse = sectorService.delete(sectorId, warehouseId);
         return ResponseEntity.ok(warehouseMapper.toDto(warehouse));
     }
 
     @PreAuthorize("hasAnyAuthority('MANAGER','SUPER_MANAGER')")
-    @GetMapping("{warehouse_id}/sectors/{sector_id}/temperature-stats")
+    @GetMapping("temperature-stats/{sector_id}")
     public ResponseEntity<List<TemperaturePointDTO>> getTemperatureStats(
             @PathVariable String sector_id,
-            @PathVariable String warehouse_id,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to) {
 
-        return ResponseEntity.ok(sectorService.getSectorTemperature(sector_id, warehouse_id, from, to));
+        return ResponseEntity.ok(sectorService.getSectorTemperature(sector_id, from, to));
     }
 }

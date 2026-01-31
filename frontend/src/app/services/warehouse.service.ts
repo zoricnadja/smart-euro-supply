@@ -77,10 +77,10 @@ export class WarehouseService {
     return this.http.delete<Warehouse>(`${environment.apiUrl}/warehouses/${warehouseId}/sectors/${sectorId}`);
   }
 
-  getSectorTemperatureData(sectorId: number, warehouseId: number, from: string, to: string): Observable<TemperaturePoint[]> {
+  getSectorTemperatureData(sectorId: number, from: string, to: string): Observable<TemperaturePoint[]> {
     const params = new HttpParams()
       .set('from', from)
       .set('to', to);
-    return this.http.get<TemperaturePoint[]>(`${environment.apiUrl}/warehouses/${warehouseId}/sectors/${sectorId}/temperature-stats`, { params });
+    return this.http.get<TemperaturePoint[]>(`${environment.apiUrl}/warehouses/temperature-stats/${sectorId}`, { params });
   }
 }

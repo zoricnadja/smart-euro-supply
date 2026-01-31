@@ -1,10 +1,12 @@
 package com.example.smarteurosupply.service;
 
+import com.example.smarteurosupply.controller.AuthController;
 import com.example.smarteurosupply.model.user.User;
 import com.example.smarteurosupply.model.user.UserRole;
 import com.example.smarteurosupply.model.user.UserStatus;
 import com.example.smarteurosupply.repository.UserRepository;
 import com.example.smarteurosupply.util.ImageUtils;
+import com.example.smarteurosupply.util.TokenUtils;
 import jakarta.annotation.PostConstruct;
 import jakarta.transaction.Transactional;
 import jakarta.validation.ConstraintViolation;
@@ -12,10 +14,10 @@ import jakarta.validation.ConstraintViolationException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.authentication.DisabledException;
-import org.springframework.security.authentication.LockedException;
+import org.springframework.security.authentication.*;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -38,6 +40,8 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final TokenUtils tokenUtils;
+    private final AuthenticationManager authenticationManager;
 
     @PostConstruct
     public void init() throws IOException {
@@ -125,6 +129,21 @@ public class UserService {
         return ImageUtils.getImageFilename(profileDir, username);
     }
 
+    //todo cache
+    public AuthController.TokenResult login(String username, String password) {
+        Authentication authentication = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(username, password)
+        );
+
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+
+        User user = this.validateUserForLogin((User) authentication.getPrincipal());
+        String jwt = tokenUtils.generateToken(user);
+        int expiresIn = tokenUtils.getExpiresIn();
+        return new AuthController.TokenResult(jwt, expiresIn);
+    }
+
+    //todo cache
     public User validateUserForLogin(User user) throws AuthenticationException {
         if (user.isDeleted()) {
             throw new BadCredentialsException("User account has been deleted.");
