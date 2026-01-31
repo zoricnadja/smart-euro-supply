@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -42,12 +43,14 @@ public class WarehouseService {
     public void init() throws IOException {
         Files.createDirectories(Paths.get(warehouseDir));
     }
+
     public Warehouse createWarehouse(Warehouse warehouse) {
         validateNameAvailable(warehouse.getName());
         warehouse = warehouseRepository.save(warehouse);
         return warehouse;
     }
 
+    @CachePut(value = "warehouse-images", key = "#warehouseId")
     public List<String> saveImages(List<MultipartFile> images, int warehouseId, String url) throws IOException {
         Path dir = Paths.get(warehouseDir, String.valueOf(warehouseId));
         return ImageUtils.saveImages(images, dir, url);
@@ -65,15 +68,17 @@ public class WarehouseService {
             throw new IllegalArgumentException("Name already exists");
         }
     }
+
     @CacheEvict(value = "warehouse", key = "#warehouse.id")
     public Warehouse updateWarehouse(Warehouse warehouse) {
-        Warehouse oldWarehouse = warehouseRepository.findById(warehouse.getId()).orElseThrow(() -> new IllegalArgumentException("Warehouse not found"));
+        Warehouse oldWarehouse = warehouseRepository.findById(warehouse.getId())
+                .orElseThrow(() -> new IllegalArgumentException("Warehouse not found"));
         warehouse.setSectors(oldWarehouse.getSectors());
         warehouse = warehouseRepository.save(warehouse);
         return warehouse;
     }
 
-    @CacheEvict(value = "warehouse", key = "#warehouseId")
+    @CacheEvict(value = {"warehouse", "warehouse-images"}, key = "#warehouseId")
     public void deleteWarehouse(int warehouseId) {
         warehouseRepository.deleteById(warehouseId);
     }
@@ -112,7 +117,7 @@ public class WarehouseService {
         return warehouseMapper.toDto(warehouse);
     }
 
-    @CacheEvict(value = "warehouse-images", key = "#warehouseId")
+    @CachePut(value = "warehouse-images", key = "#warehouseId")
     public List<String> updateImages(
             int warehouseId,
             List<MultipartFile> newImages,

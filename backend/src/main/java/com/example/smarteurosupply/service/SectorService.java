@@ -73,7 +73,7 @@ public class SectorService {
 
     @Cacheable(
             value = "sector-temperature",
-            key = "#sector_id + ':' + #from + ':' + #to"
+            key = "#sector_id + ':' + #from.toLocalDate() + ':' + #to.toLocalDate()"
     )
     public List<TemperaturePointDTO> getSectorTemperature(String sector_id, LocalDateTime from, LocalDateTime to) {
         long daysBetween = ChronoUnit.DAYS.between(from, to);
