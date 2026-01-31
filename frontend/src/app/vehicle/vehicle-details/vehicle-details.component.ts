@@ -11,13 +11,14 @@ import { ConfirmDialogComponent, ConfirmDialogData } from '../../shared/confirm-
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { MaterialModule } from '../../infrastructure/material/material-module';
 import * as L from 'leaflet';
+import {SecureImagePipe} from '../../auth/secure-image-pipe';
 
 @Component({
   selector: 'app-vehicle-details',
   standalone: true,
   templateUrl: './vehicle-details.component.html',
   styleUrls: ['./vehicle-details.component.scss'],
-  imports: [MaterialModule, ReactiveFormsModule, FormsModule, RouterLink],
+  imports: [MaterialModule, ReactiveFormsModule, FormsModule, RouterLink, SecureImagePipe],
 })
 export class VehicleDetailsComponent implements OnInit, AfterViewInit {
   @ViewChild('mapContainer', { static: false }) mapContainer!: ElementRef<HTMLDivElement>;

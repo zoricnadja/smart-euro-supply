@@ -41,8 +41,10 @@
 
         @if (vehicle.imageUrls && vehicle.imageUrls.length > 0) {
           <div class="image-gallery">
-            @for (imageUrl of vehicle.imageUrls; track $index) {
-              <img [src]="imageUrl" alt="Vehicle image" />
+            @for (imgUrl of vehicle.imageUrls; track $index) {
+              @if (imgUrl | secureImage | async; as safeUrl) {
+                <img [src]="safeUrl" alt="Vehicle image"/>
+              }
             }
           </div>
         } @else {
