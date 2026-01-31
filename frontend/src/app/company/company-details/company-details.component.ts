@@ -8,13 +8,15 @@ import { MaterialModule } from '../../infrastructure/material/material-module';
 import * as L from 'leaflet';
 import { DenyCompanyDialogComponent } from '../deny-company-dialog/deny-company-dialog.component';
 import {AuthService} from '../../services/auth.service';
+import {SecureImagePipe} from '../../auth/secure-image-pipe';
+import {HttpClient} from '@angular/common/http';
 
 @Component({
   selector: 'app-company-details',
   standalone: true,
   templateUrl: './company-details.component.html',
   styleUrls: ['./company-details.component.scss'],
-  imports: [MaterialModule]
+  imports: [MaterialModule, SecureImagePipe]
 })
 export class CompanyDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('mapContainer', { static: false }) mapContainer!: ElementRef<HTMLDivElement>;
@@ -31,7 +33,8 @@ export class CompanyDetailsComponent implements OnInit, AfterViewInit, OnDestroy
     private cdr: ChangeDetectorRef,
     public dialog: MatDialog,
     private snackBar: MatSnackBar,
-    private authService: AuthService
+    private authService: AuthService,
+    private http: HttpClient
   ) {}
 
   ngOnInit(): void {
@@ -100,8 +103,19 @@ export class CompanyDetailsComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   openProof(url: string) {
-    // open proof in new tab (browser will handle PDFs/images)
-    window.open(url, '_blank');
+
+    this.http.get(url, { responseType: 'blob' }).subscribe({
+      next: (blob) => {
+        const newWindow = window.open('', '_blank');
+        const objectUrl = URL.createObjectURL(blob);
+        if (newWindow) {
+          newWindow.location.href = objectUrl;
+        }
+      },
+      error: (err) => {
+        this.router.navigate(['/forbidden']);
+      }
+    });
   }
 
   isImage(url: string): boolean {
