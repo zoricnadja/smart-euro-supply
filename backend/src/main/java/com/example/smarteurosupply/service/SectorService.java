@@ -17,6 +17,7 @@ import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
@@ -108,9 +109,19 @@ public class SectorService {
 
         for (FluxTable table : tables) {
             for (FluxRecord record : table.getRecords()) {
+                Instant recordTime = record.getTime();
+                if (recordTime == null) {
+                    log.warn("Skipping record with null timestamp for sector {}", sector_id);
+                    continue;
+                }
+
+                double value = record.getValue() != null
+                        ? ((Number) record.getValue()).doubleValue()
+                        : 0.0;
+
                 results.add(new TemperaturePointDTO(
-                        Objects.requireNonNull(record.getTime()).atOffset(ZoneOffset.UTC),
-                        record.getValue() != null ? ((Number) record.getValue()).doubleValue() : 0.0
+                        recordTime.atOffset(ZoneOffset.UTC),
+                        value
                 ));
             }
         }

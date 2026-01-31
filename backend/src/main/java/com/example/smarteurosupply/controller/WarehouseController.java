@@ -110,7 +110,7 @@ public class WarehouseController {
 
     @DeleteMapping(value = "/{warehouseId}")
     @PreAuthorize("hasAnyAuthority('SUPER_MANAGER', 'MANAGER')")
-    public ResponseEntity<Void> deleteWarehouse(@PathVariable int warehouseId) {
+    public ResponseEntity<Void> deleteWarehouse(@PathVariable int warehouseId) throws IOException {
         warehouseService.deleteWarehouse(warehouseId);
         return ResponseEntity.noContent().build();
     }

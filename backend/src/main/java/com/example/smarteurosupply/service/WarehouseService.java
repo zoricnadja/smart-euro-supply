@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -78,9 +79,15 @@ public class WarehouseService {
         return warehouse;
     }
 
-    @CacheEvict(value = {"warehouse", "warehouse-images"}, key = "#warehouseId")
-    public void deleteWarehouse(int warehouseId) {
+    @Caching(evict = {
+            @CacheEvict(value = "warehouse", key = "#warehouseId"),
+            @CacheEvict(value = "warehouse-images", key = "#warehouseId"),
+            @CacheEvict(value = "sector-temperature", allEntries = true)
+    })
+    public void deleteWarehouse(int warehouseId) throws IOException {
         warehouseRepository.deleteById(warehouseId);
+        Path dir = Paths.get(warehouseDir, String.valueOf(warehouseId));
+        ImageUtils.clearDirectory(dir);
     }
 
     public Page<Warehouse> getAll(WarehouseFilter filter, Pageable pageable) {
