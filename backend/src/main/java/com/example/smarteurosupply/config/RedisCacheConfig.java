@@ -44,6 +44,7 @@ public class RedisCacheConfig {
                 return RedisCacheManager.builder(factory)
                         .cacheDefaults(defaultConfig)
                         .withInitialCacheConfigurations(configs)
+                        .transactionAware()
                         .build();
         }
 }

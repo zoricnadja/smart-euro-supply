@@ -87,7 +87,7 @@ public class WarehouseService {
     public void deleteWarehouse(int warehouseId) throws IOException {
         warehouseRepository.deleteById(warehouseId);
         Path dir = Paths.get(warehouseDir, String.valueOf(warehouseId));
-        ImageUtils.clearDirectory(dir);
+        ImageUtils.deleteDirectory(dir);
     }
 
     public Page<Warehouse> getAll(WarehouseFilter filter, Pageable pageable) {

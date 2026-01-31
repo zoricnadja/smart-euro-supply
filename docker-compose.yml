@@ -182,12 +182,24 @@ services:
     container_name: redis-smarteurosupply
     ports:
       - "6379:6379"
-    command: redis-server --appendonly yes
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
     volumes:
       - redis-data:/data
     networks:
       - app-network
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 256M
 
 volumes:
   postgres-db-data:
@@ -195,6 +207,7 @@ volumes:
   maven-repo:
   influxdb-data:
   redis-data:
+    driver: local
 
 networks:
   app-network:
