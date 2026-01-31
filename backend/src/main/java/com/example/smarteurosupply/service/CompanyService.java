@@ -98,7 +98,8 @@ public class CompanyService {
     }
 
     @Transactional(readOnly = true)
-    public CompanyResponse getCompanyDto(Integer id, String imagesUrl, String proofUrl) throws IOException {
+    public CompanyResponse getCompanyDto(Integer id, String imagesUrl, String proofUrl) throws IOException, AuthenticationException {
+        authorizeCompany(id);
         Company company = companyRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Company not found"));
         return mapCompanyToResponse(company, imagesUrl, proofUrl);
     }
