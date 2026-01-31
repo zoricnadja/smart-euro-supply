@@ -33,8 +33,4 @@ public class Factory extends BaseEntity {
 
     private Double latitude;
     private Double longitude;
-
-    private Boolean isUp = false;
-
-    private LocalDateTime lastHealthcheck;
 }
