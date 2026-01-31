@@ -17,7 +17,7 @@ import lombok.Setter;
 public class Location extends BaseEntity{
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Integer id;
     private float longitude;
     private float latitude;
 }

@@ -1,7 +1,25 @@
 {
-    "vehicle_id":1,
-    "vehicle_location_id":2,
-    "longitude":45.2671,
-    "latitude":19.8335,
-    "distance":25.6
+    "vehicle_simulator_message": {
+        "vehicle_id": 1,
+        "vehicle_location_id": 2,
+        "longitude": 45.2671,
+        "latitude": 19.8335,
+        "distance": 25.6,
+        "timestamp": "2026-01-30T12:00:00Z"
+    },
+    "warehouse_simulator_message":
+    [
+        {
+            "sector_id": 1,
+            "temperature_id": 10,
+            "temperature": 21.5,
+            "timestamp": "2026-01-30T12:00:00Z"
+        },
+        {
+            "sector_id": 2,
+            "temperature_id": 11,
+            "temperature": 19.8,
+            "timestamp": "2026-01-30T12:00:00Z"
+        }
+    ]
 }

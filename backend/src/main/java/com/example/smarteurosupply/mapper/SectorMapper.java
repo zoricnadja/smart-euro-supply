@@ -3,7 +3,7 @@ package com.example.smarteurosupply.mapper;
 import com.example.smarteurosupply.dto.warehouse.CreateSectorRequest;
 import com.example.smarteurosupply.dto.warehouse.UpdateSectorRequest;
 import com.example.smarteurosupply.dto.warehouse.SectorResponse;
-import com.example.smarteurosupply.model.Sector;
+import com.example.smarteurosupply.model.warehouse.Sector;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;

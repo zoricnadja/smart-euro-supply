@@ -1,0 +1,120 @@
+package com.example.smarteurosupply.service;
+
+import com.example.smarteurosupply.dto.factory.FactoryFilter;
+import com.example.smarteurosupply.model.Factory;
+import com.example.smarteurosupply.repository.FactoryRepository;
+import com.example.smarteurosupply.repository.FactorySpecification;
+import com.example.smarteurosupply.util.ImageUtils;
+import jakarta.annotation.PostConstruct;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class FactoryService {
+    private final FactoryRepository factoryRepository;
+
+    @Value("${spring.app.factory-dir}")
+    private String factoryDir;
+
+    @PostConstruct
+    public void init() throws IOException {
+        Files.createDirectories(Paths.get(factoryDir));
+    }
+
+    public Factory createFactory(Factory factory) {
+        validateNameAvailable(factory.getName());
+        return factoryRepository.save(factory);
+    }
+
+    public Factory updateFactory(Factory factory) {
+        factoryRepository.findById(factory.getId())
+                .orElseThrow(() -> new IllegalArgumentException("Factory not found"));
+        return factoryRepository.save(factory);
+    }
+
+    public void deleteFactory(int factoryId) {
+        factoryRepository.deleteById(factoryId);
+    }
+
+    public Factory findById(Integer id) {
+        return factoryRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Factory not found"));
+    }
+
+    public Page<Factory> getAll(FactoryFilter filter, Pageable pageable) {
+        Specification<Factory> spec = FactorySpecification.filterBy(filter);
+
+        Sort sort = createSort(filter.getSortBy(), filter.getSortDirection());
+        PageRequest pageRequest = PageRequest.of(
+                pageable.getPageNumber(),
+                pageable.getPageSize(),
+                sort
+        );
+
+        return factoryRepository.findAll(spec, pageRequest);
+    }
+
+    private Sort createSort(String sortBy, String sortDirection) {
+        Sort.Direction direction = "desc".equalsIgnoreCase(sortDirection)
+                ? Sort.Direction.DESC
+                : Sort.Direction.ASC;
+
+        String sortField = switch (sortBy != null ? sortBy : "name") {
+            case "country.name" -> "country.name";
+            case "city.name" -> "city.name";
+            default -> "name";
+        };
+
+        return Sort.by(direction, sortField);
+    }
+
+    private void validateNameAvailable(String name) {
+        Optional<Factory> existing = factoryRepository.findByName(name);
+        if (existing.isPresent()) {
+            throw new IllegalArgumentException("Name already exists");
+        }
+    }
+
+    public List<String> saveImages(List<MultipartFile> images, int factoryId, String url) throws IOException {
+        Path dir = Paths.get(factoryDir, String.valueOf(factoryId));
+        return ImageUtils.saveImages(images, dir, url);
+    }
+
+    public List<String> getImages(int factoryId, String url) throws IOException {
+        Path dir = Paths.get(factoryDir, String.valueOf(factoryId));
+        return ImageUtils.getImages(dir, url);
+    }
+
+    public List<String> updateImages(
+            int factoryId,
+            List<MultipartFile> newImages,
+            List<String> imagesToDelete,
+            String baseUrl
+    ) throws IOException {
+        Path directory = Paths.get(factoryDir, String.valueOf(factoryId));
+
+        return ImageUtils.updateImages(
+                directory,
+                newImages,
+                imagesToDelete,
+                baseUrl
+        );
+    }
+}

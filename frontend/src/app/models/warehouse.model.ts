@@ -30,3 +30,8 @@ export interface WarehouseFilters {
   sortBy?: 'name' | 'country.name' | 'city.name';
   sortDirection?: 'asc' | 'desc';
 }
+
+export interface TemperaturePoint {
+    time: string;
+    value: number;
+}

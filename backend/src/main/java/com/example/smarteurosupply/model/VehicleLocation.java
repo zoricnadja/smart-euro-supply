@@ -17,7 +17,7 @@ import lombok.Setter;
 public class VehicleLocation {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    int id;
+    Integer id;
     float longitude;
     float latitude;
 }

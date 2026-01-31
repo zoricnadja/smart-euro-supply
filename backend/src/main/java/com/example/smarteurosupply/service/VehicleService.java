@@ -14,6 +14,7 @@ import com.influxdb.client.InfluxDBClient;
 import com.influxdb.query.FluxRecord;
 import com.influxdb.query.FluxTable;
 import jakarta.annotation.PostConstruct;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,6 +24,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -30,12 +32,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDateTime;
-import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -69,7 +71,13 @@ public class VehicleService {
         Files.createDirectories(Paths.get(vehicleImagesDir));
     }
 
+    @Transactional
     public CreatedVehicleDTO createVehicle(CreateVehicleDTO createVehicleDTO, List<MultipartFile> images, String url) throws IOException {
+
+        if(images == null || images.isEmpty()) {
+            throw new IllegalArgumentException("At least one image is required");
+        }
+
         Vehicle vehicle = new Vehicle();
         vehicle.setLicensePlate(createVehicleDTO.getLicensePlate());
         vehicle.setWeightLimit(createVehicleDTO.getWeightLimit());
@@ -97,22 +105,24 @@ public class VehicleService {
         return createdVehicleDTO;
     }
 
-    public List<String> getImages(int vehicleId, String url) throws IOException {
+    private List<String> getImages(int vehicleId, String url) throws IOException {
         Path dir = Paths.get(vehicleImagesDir, String.valueOf(vehicleId));
         return ImageUtils.getImages(dir, url);
     }
 
-    public List<String> updateImages(int vehicleId, List<MultipartFile> newImages, List<String> imagesToDelete, String baseUrl) throws IOException {
-        Path directory = Paths.get(vehicleImagesDir, String.valueOf(vehicleId));
+    @Transactional
+    public GetVehicleDTO updateImages(int vehicleId, List<MultipartFile> newImages, List<String> imagesToDelete, String baseUrl) throws IOException {
+        Vehicle vehicle = vehicleRepository.findByIdWithLock(vehicleId)
+                .orElseThrow(() -> new EntityNotFoundException("Vehicle not found"));
 
-        return ImageUtils.updateImages(
-                directory,
-                newImages,
-                imagesToDelete,
-                baseUrl
-        );
+        GetVehicleDTO vehicleDTO = mapToGetVehicleDTO(vehicle);
+
+        Path directory = Paths.get(vehicleImagesDir, String.valueOf(vehicleId));
+        vehicleDTO.setImageUrls(ImageUtils.updateImages(directory, newImages, imagesToDelete, baseUrl));
+        return vehicleDTO;
     }
 
+    @Transactional
     public UpdatedVehicleDTO updateVehicle(int vehicleId, UpdateVehicleDTO updateVehicleDTO) {
         Vehicle vehicle = vehicleRepository.findById(vehicleId)
                 .orElseThrow(() -> new IllegalArgumentException("Vehicle not found"));
@@ -149,6 +159,7 @@ public class VehicleService {
                  .collect(Collectors.toList());
     }
 
+    @Transactional(readOnly = true)
     public Page<Vehicle> getAll(VehicleFilter filter, Pageable pageable) {
         var spec = VehicleSpecification.filterBy(filter);
 
@@ -162,30 +173,9 @@ public class VehicleService {
         return vehicleRepository.findAll(spec, pageRequest);
     }
 
+    @Transactional(readOnly = true)
     public Page<GetVehicleDTO> getAllDtos(VehicleFilter filter, Pageable pageable) {
-        return getAll(filter, pageable).map(vehicle -> {
-            GetVehicleDTO dto = new GetVehicleDTO();
-            dto.setId(vehicle.getId());
-            dto.setLicensePlate(vehicle.getLicensePlate());
-            dto.setWeightLimit(vehicle.getWeightLimit());
-            dto.setImageUrls(List.of());
-
-            if (vehicle.getModel() != null) {
-                dto.setModelId(vehicle.getModel().getId());
-                dto.setModelName(vehicle.getModel().getName());
-                if (vehicle.getModel().getBrand() != null) {
-                    dto.setBrandId(vehicle.getModel().getBrand().getId());
-                    dto.setBrandName(vehicle.getModel().getBrand().getName());
-                }
-            }
-
-            if (vehicle.getLocation() != null){
-                dto.setLongitude(vehicle.getLocation().getLongitude());
-                dto.setLatitude(vehicle.getLocation().getLatitude());
-            }
-
-            return dto;
-        });
+        return getAll(filter, pageable).map(this::mapToGetVehicleDTO);
     }
 
     private Sort createSort(String sortBy, String sortDirection) {
@@ -206,31 +196,15 @@ public class VehicleService {
         return vehicleRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Vehicle not found"));
     }
 
-    public GetVehicleDTO getByIdDto(Integer id) {
+    @Transactional(readOnly = true)
+    public GetVehicleDTO getByIdDto(Integer id, String url) throws IOException {
         Vehicle vehicle = findById(id);
-        GetVehicleDTO dto = new GetVehicleDTO();
-        dto.setId(vehicle.getId());
-        dto.setLicensePlate(vehicle.getLicensePlate());
-        dto.setWeightLimit(vehicle.getWeightLimit());
-        dto.setImageUrls(List.of());
-
-        if (vehicle.getModel() != null) {
-            dto.setModelId(vehicle.getModel().getId());
-            dto.setModelName(vehicle.getModel().getName());
-            if (vehicle.getModel().getBrand() != null) {
-                dto.setBrandId(vehicle.getModel().getBrand().getId());
-                dto.setBrandName(vehicle.getModel().getBrand().getName());
-            }
-        }
-
-        if (vehicle.getLocation() != null){
-            dto.setLongitude(vehicle.getLocation().getLongitude());
-            dto.setLatitude(vehicle.getLocation().getLatitude());
-        }
-
+        GetVehicleDTO dto = mapToGetVehicleDTO(vehicle);
+        dto.setImageUrls(getImages(id, url));
         return dto;
     }
 
+    @Transactional
     public void deleteVehicle(int vehicleId) {
         Vehicle vehicle = vehicleRepository.findById(vehicleId).orElseThrow(() -> new IllegalArgumentException("Vehicle not found"));
 
@@ -272,7 +246,7 @@ public class VehicleService {
                         "|> filter(fn: (r) => r[\"_measurement\"] == \"location_stats\") " +
                         "|> filter(fn: (r) => r[\"vehicle_id\"] == \"%s\") " +
                         "|> filter(fn: (r) => r[\"_field\"] == \"distance\") " +
-                        "|> aggregateWindow(every: %s, fn: sum, createEmpty: true) " +
+                        "|> aggregateWindow(every: %s, fn: sum, createEmpty: true,  timeSrc:\"_start\") " +
                         "|> yield(name: \"sum\")",
                 bucket, startStr, stopStr, vehicleId, windowPeriod
         );
@@ -284,7 +258,7 @@ public class VehicleService {
         for (FluxTable table : tables) {
             for (FluxRecord record : table.getRecords()) {
                 results.add(new DistancePointDTO(
-                        record.getTime().atOffset(ZoneOffset.UTC),
+                        Objects.requireNonNull(record.getTime()).atOffset(ZoneOffset.UTC),
                         record.getValue() != null ? ((Number) record.getValue()).doubleValue() : 0.0
                 ));
             }
@@ -299,4 +273,29 @@ public class VehicleService {
         if (days <= 180) return "1w";
         return "1mo";
     }
+
+    private GetVehicleDTO mapToGetVehicleDTO(Vehicle vehicle) {
+        GetVehicleDTO dto = new GetVehicleDTO();
+        dto.setId(vehicle.getId());
+        dto.setLicensePlate(vehicle.getLicensePlate());
+        dto.setWeightLimit(vehicle.getWeightLimit());
+        dto.setImageUrls(List.of());
+
+        if (vehicle.getModel() != null) {
+            dto.setModelId(vehicle.getModel().getId());
+            dto.setModelName(vehicle.getModel().getName());
+            if (vehicle.getModel().getBrand() != null) {
+                dto.setBrandId(vehicle.getModel().getBrand().getId());
+                dto.setBrandName(vehicle.getModel().getBrand().getName());
+            }
+        }
+
+        if (vehicle.getLocation() != null) {
+            dto.setLongitude(vehicle.getLocation().getLongitude());
+            dto.setLatitude(vehicle.getLocation().getLatitude());
+        }
+
+        return dto;
+    }
+
 }

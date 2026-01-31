@@ -1,5 +1,8 @@
-package com.example.smarteurosupply.model;
+package com.example.smarteurosupply.model.warehouse;
 
+import com.example.smarteurosupply.model.BaseEntity;
+import com.example.smarteurosupply.model.City;
+import com.example.smarteurosupply.model.Country;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -18,7 +21,7 @@ import java.util.List;
 public class Warehouse extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Integer id;
     private String name;
     private String address;
     @ManyToOne

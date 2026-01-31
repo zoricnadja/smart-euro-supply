@@ -12,6 +12,10 @@ import jakarta.validation.ConstraintViolationException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.authentication.LockedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -121,18 +125,19 @@ public class UserService {
         return ImageUtils.getImageFilename(profileDir, username);
     }
 
-    public User validateUserForLogin(User user) {
+    public User validateUserForLogin(User user) throws AuthenticationException {
         if (user.isDeleted()) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User account has been deleted.");
+            throw new BadCredentialsException("User account has been deleted.");
         }
+
         if (user.isInactive()) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,
-                    "Your account is not activated. Please activate it using the link sent to your email.");
+            throw new DisabledException("Your account is not activated. Please activate it using the link sent to your email.");
         }
+
         if (user.isSuspended()) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,
-                    "Your account is suspended. You can no longer log in with this account.");
+            throw new LockedException("Your account is suspended. You can no longer log in with this account.");
         }
+
         return user;
     }
 

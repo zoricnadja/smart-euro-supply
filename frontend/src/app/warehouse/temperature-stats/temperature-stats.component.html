@@ -1,0 +1,65 @@
+<div class="warehouse-page baseline-content">
+  <div class="warehouse-details-card">
+    <div class="details-header" style="display: flex; justify-content:space-between;align-items: center;width: 100%;">
+      <h2 style="margin: 0 auto; position: absolute; left: 50%; transform: translateX(-50%);">Sector Temperature Analytics</h2>
+    </div>
+
+    @if (true) {
+      <div class="detail-section">
+        <div class="section-header-row">
+          <h2 class="section-heading">Time Period</h2>
+          <div class="item-actions">
+          </div>
+        </div>
+
+        <div class="info-table">
+          <div class="controls-container">
+            <mat-form-field appearance="outline" class="period-select">
+              <mat-label>Time Period</mat-label>
+              <mat-select [(ngModel)]="selectedPeriod" (selectionChange)="onPeriodChange()">
+                <mat-option *ngFor="let p of periods" [value]="p.value">
+                  {{p.label}}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" *ngIf="selectedPeriod === 'custom'" class="date-range-field">
+              <mat-label>Select Range</mat-label>
+              <mat-date-range-input [formGroup]="range" [rangePicker]="picker">
+                <input matStartDate formControlName="start" placeholder="From">
+                <input matEndDate formControlName="end" placeholder="To" (dateChange)="applyPeriod()">
+              </mat-date-range-input>
+              <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+              <mat-date-range-picker #picker></mat-date-range-picker>
+            </mat-form-field>
+
+            <div *ngIf="selectedPeriod === 'custom' && rangeError" class="form-feedback error" aria-live="polite">
+              {{ rangeError }}
+            </div>
+
+            <div class="spacer" style="flex:1"></div>
+            <button mat-stroked-button color="primary" (click)="applyPeriod()" [disabled]="selectedPeriod === 'custom' && !isRangeValid">Show</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <div class="section-header-row">
+          <h2 class="section-heading">Chart</h2>
+          <div class="item-actions">
+            <!-- optional chart actions -->
+          </div>
+        </div>
+
+        <div class="chart-container">
+          <canvas #temperatureChart class="chart-canvas"></canvas>
+        </div>
+      </div>
+    } @else {
+      <div class="loading-state">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p>Loading analytics...</p>
+      </div>
+    }
+  </div>
+</div>

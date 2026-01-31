@@ -1,0 +1,93 @@
+<div mat-dialog-content class="content">
+  <div class="modal-header full-width">
+    <h2 style="text-align: center">EDIT BASIC INFO</h2>
+  </div>
+  <div class="modal-content">
+    <form class="form" [formGroup]="form">
+      <div class="form-row">
+        <mat-form-field class="full-width" appearance="outline">
+          <mat-label>Name</mat-label>
+          <input matInput formControlName="name" />
+          @if (form.get('name')?.hasError('required')) {
+            <mat-error>Name is required.</mat-error>
+          }
+          @if (form.get('name')?.hasError('minLength')) {
+            <mat-error>Too few characters.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field class="full-width" appearance="outline">
+          <mat-label>Address</mat-label>
+          <input matInput formControlName="address" />
+          @if (form.get('address')?.hasError('required')) {
+            <mat-error>Address is required.</mat-error>
+          }
+          @if (form.get('address')?.hasError('minLength')) {
+            <mat-error>Too few characters.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field class="full-width" appearance="outline">
+          <mat-label>Country</mat-label>
+          <mat-select formControlName="countryId">
+            @for (country of countries; track $index) {
+              <mat-option [value]="country.id">{{ country.name }}</mat-option>
+            }
+          </mat-select>
+          @if (form.get('countryId')?.hasError('required')) {
+            <mat-error>Please select a country.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field class="full-width" appearance="outline">
+          <mat-label>City</mat-label>
+          <mat-select formControlName="cityId">
+            @for (city of cities; track $index) {
+              <mat-option [value]="city.id">{{ city.name }}</mat-option>
+            }
+          </mat-select>
+          @if (form.get('cityId')?.hasError('required')) {
+            <mat-error>Please select a city.</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="map-wrapper">
+        <label class="map-label">Location (click on the map to place a marker)</label>
+        <div #mapContainer class="map-container" aria-label="Map to select location"></div>
+        @if (
+          form.get('latitude')?.value !== null &&
+          form.get('latitude')?.value !== undefined &&
+          form.get('longitude')?.value !== null &&
+          form.get('longitude')?.value !== undefined
+        ) {
+          <div class="coords">Lat: {{ form.value.latitude }}, Lng: {{ form.value.longitude }}</div>
+        }
+        @if (form.get('latitude')?.invalid || form.get('longitude')?.invalid) {
+          <mat-error> Please select a location on the map. </mat-error>
+        }
+      </div>
+
+      <mat-dialog-actions class="actions" align="center">
+        <button
+          mat-stroked-button
+          style="width: 25% !important"
+          class="cancel-btn"
+          type="button"
+          (click)="onCancel()"
+        >
+          Cancel
+        </button>
+        <button
+          mat-raised-button
+          style="width: 25% !important"
+          class="submit-btn"
+          type="button"
+          (click)="onSubmit()"
+        >
+          Save Changes
+        </button>
+      </mat-dialog-actions>
+    </form>
+  </div>
+</div>

@@ -125,53 +125,57 @@ public final class ImageUtils {
         return ext.toLowerCase();
     }
 
-    public static List<String> updateImages(
-            Path directory,
-            List<MultipartFile> newImages,
-            List<String> imagesToDelete,
-            String baseUrl
-    ) throws IOException {
-
+    public static List<String> updateImages(Path directory, List<MultipartFile> newImages, List<String> imagesToDelete, String baseUrl) throws IOException {
         Files.createDirectories(directory);
-
         List<String> currentImages = getImages(directory, baseUrl);
 
-        if (imagesToDelete != null && !imagesToDelete.isEmpty()) {
-            for (String urlToDelete : imagesToDelete) {
-                String filename = extractFilenameFromUrl(urlToDelete);
-                if (filename != null && !filename.isBlank()) {
-                    Path fileToDelete = directory.resolve(filename);
-                    try {
-                        if (Files.deleteIfExists(fileToDelete)) {
-                            log.info("Deleted image: {}", filename);
-                            currentImages.remove(urlToDelete);
-                        } else {
-                            log.warn("Image not found for deletion: {}", filename);
-                        }
-                    } catch (IOException e) {
-                        log.error("Failed to delete image: {}", filename, e);
-                        throw new IOException("Failed to delete image: " + filename, e);
+        Deque<Runnable> rollbacks = new ArrayDeque<>();
+        List<Path> backupsToDelete = new ArrayList<>();
+
+        try {
+            if (imagesToDelete != null) {
+                for (String url : imagesToDelete) {
+                    String filename = extractFilenameFromUrl(url);
+                    Path file = directory.resolve(filename);
+                    if (Files.exists(file)) {
+                        Path backup = directory.resolve(filename + ".tmp");
+                        Files.move(file, backup, StandardCopyOption.REPLACE_EXISTING);
+
+                        backupsToDelete.add(backup);
+                        rollbacks.push(() -> quietMove(backup, file));
+
+                        currentImages.remove(url);
                     }
                 }
             }
-        }
-        if (newImages != null && !newImages.isEmpty()) {
 
-            for (MultipartFile file : newImages) {
-                validateFile(file);
+            if (newImages != null) {
+                for (MultipartFile file : newImages) {
+                    String filename = UUID.randomUUID() + "." + getExtension(file);
+                    Path target = directory.resolve(filename);
 
-                String extension = getExtension(file);
-                String filename = UUID.randomUUID() + "." + extension;
+                    Files.copy(file.getInputStream(), target);
+                    rollbacks.push(() -> quietDelete(target));
 
-                Path target = directory.resolve(filename);
-                Files.copy(file.getInputStream(), target, StandardCopyOption.REPLACE_EXISTING);
-
-                String newImageUrl = baseUrl + filename;
-                currentImages.add(newImageUrl);
+                    currentImages.add(baseUrl + filename);
+                }
             }
-        }
 
-        return currentImages;
+            for (Path backup : backupsToDelete) quietDelete(backup);
+            return currentImages;
+
+        } catch (Exception e) {
+            log.error("Error detected, rolling back changes...");
+            while (!rollbacks.isEmpty()) rollbacks.pop().run();
+            throw new IOException("Transaction failed, rolled back.", e);
+        }
+    }
+
+    private static void quietMove(Path source, Path target) {
+        try { Files.move(source, target, StandardCopyOption.REPLACE_EXISTING); } catch (IOException ignored) {}
+    }
+    private static void quietDelete(Path target) {
+        try { Files.deleteIfExists(target); } catch (IOException ignored) {}
     }
 
     public static String extractFilenameFromUrl(String url) {

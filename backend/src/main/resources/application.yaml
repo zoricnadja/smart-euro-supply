@@ -11,6 +11,7 @@ spring:
     vehicle-dir: "/app/uploads/vehicle_images"
     company-dir: "/app/uploads/company_images"
     company-proof-dir: "/app/uploads/company_proof_documents"
+    factory-dir: "/app/uploads/factory_images"
   jwt:
     app-name: smart-euro-supply
     secret: ${JWT_SECRET}
@@ -21,6 +22,8 @@ spring:
     username: ${SPRING_DATASOURCE_USERNAME}
     password: ${SPRING_DATASOURCE_PASSWORD}
     driver-class-name: org.postgresql.Driver
+    hikari:
+      transaction-isolation: TRANSACTION_READ_COMMITTED
   jpa:
     hibernate:
       ddl-auto: update
@@ -54,6 +57,7 @@ spring:
     token: ${INFLUX_TOKEN}
     org: ${INFLUX_ORG}
     vehicles-bucket: "vehicles"
+    warehouses-bucket: "warehouses"
 management:
   endpoints:
     web:

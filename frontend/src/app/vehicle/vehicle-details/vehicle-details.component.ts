@@ -30,7 +30,7 @@ export class VehicleDetailsComponent implements OnInit, AfterViewInit {
 
   constructor(
     private route: ActivatedRoute,
-      public router: Router,
+    public router: Router,
     private vehicleService: VehicleService,
     private cdr: ChangeDetectorRef,
     public dialog: MatDialog,
