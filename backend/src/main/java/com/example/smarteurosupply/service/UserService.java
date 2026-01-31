@@ -13,6 +13,8 @@ import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.*;
 import org.springframework.security.core.Authentication;
@@ -56,8 +58,9 @@ public class UserService {
         return userRepository.findByEmail(email);
     }
 
-    public Optional<User> findByUsername(String username) {
-        return userRepository.findByUsername(username);
+    @Cacheable(value = "users", key = "#username", unless = "#result == null")
+    public User findByUsername(String username) {
+        return userRepository.findByUsername(username).orElse(null);
     }
 
     public Optional<Object> findByActivationToken(String token) {
@@ -84,6 +87,7 @@ public class UserService {
         }
     }
 
+    @CacheEvict(value = "users", key = "#user.username")
     @Transactional
     public User update(User user, String newPassword) {
         try {
@@ -105,6 +109,7 @@ public class UserService {
         throw new ResponseStatusException(HttpStatus.BAD_REQUEST, errorMessage);
     }
 
+    @CacheEvict(value = "users", key = "#user.username")
     @Transactional
     public void delete(User user) {
         userRepository.deleteById(user.getId());
@@ -129,7 +134,6 @@ public class UserService {
         return ImageUtils.getImageFilename(profileDir, username);
     }
 
-    //todo cache
     public AuthController.TokenResult login(String username, String password) {
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(username, password)
@@ -143,7 +147,6 @@ public class UserService {
         return new AuthController.TokenResult(jwt, expiresIn);
     }
 
-    //todo cache
     public User validateUserForLogin(User user) throws AuthenticationException {
         if (user.isDeleted()) {
             throw new BadCredentialsException("User account has been deleted.");
