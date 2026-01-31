@@ -156,18 +156,6 @@ services:
     networks:
       - app-network
 
-  factory-simulator:
-    build: ./simulators/factory
-    container_name: factory-simulator-smarteurosupply
-    environment:
-      - RABBITMQ_USER=${RABBITMQ_USER}
-      - RABBITMQ_PASS=${RABBITMQ_PASS}
-    depends_on:
-      rabbitmq:
-        condition: service_healthy
-    networks:
-      - app-network
-
   persister-warehouse:
     build: ./persister-warehouse
     container_name: persister-warehouse
@@ -181,6 +169,36 @@ services:
       - INFLUX_TOKEN=${INFLUX_TOKEN}
       - INFLUX_ORG=${INFLUX_ORG}
       - INFLUX_BUCKET=warehouses
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+    networks:
+      - app-network
+
+  factory-simulator:
+    build: ./simulators/factory
+    container_name: factory-simulator-smarteurosupply
+    environment:
+      - RABBITMQ_USER=${RABBITMQ_USER}
+      - RABBITMQ_PASS=${RABBITMQ_PASS}
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  healthcheck-factory:
+    build: ./persisters/healthcheck/factory
+    container_name: persister-vehicle
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+      - RABBITMQ_USER=${RABBITMQ_USER}
+      - RABBITMQ_PASS=${RABBITMQ_PASS}
+      - INFLUX_TOKEN=${INFLUX_TOKEN}
+      - INFLUX_ORG=${INFLUX_ORG}
+      - INFLUX_BUCKET=factory_healthcheck
     depends_on:
       postgres: { condition: service_healthy }
       rabbitmq: { condition: service_healthy }
