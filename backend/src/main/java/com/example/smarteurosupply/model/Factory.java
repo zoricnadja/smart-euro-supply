@@ -6,6 +6,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDateTime;
+
 @Getter
 @Setter
 @AllArgsConstructor
@@ -31,4 +33,8 @@ public class Factory extends BaseEntity {
 
     private Double latitude;
     private Double longitude;
+
+    private Boolean isUp = false;
+
+    private LocalDateTime lastHealthcheck;
 }
