@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	// "flag"
 	"fmt"
 	"log"
 	"math/rand"
@@ -111,10 +112,24 @@ func sendHealthCheck(ch *amqp.Channel, factory Factory, status string) {
 }
 
 func main() {
+	// factoryID := flag.Int("id", 1, "Factory ID to simulate")
+	// flag.Parse()
+
 	config, err := loadConfig("config.json")
 	if err != nil {
 		log.Fatalf("Failed to load config: %v", err)
 	}
+
+	// var selectedFactory *Factory
+	// for _, factory := range config.Factories {
+	// 	if factory.ID == *factoryID {
+	// 		selectedFactory = &factory
+	// 		break
+	// 	}
+	// }
+	// if selectedFactory == nil {
+	// 	log.Fatalf("Factory with ID %d not found", *factoryID)
+	// }
 
 	ticker := time.NewTicker(12 * time.Hour)
 	defer ticker.Stop()
@@ -141,6 +156,7 @@ func main() {
 		for range ticker.C {
 			log.Println("Sending data...")
 			for _, factory := range config.Factories {
+				// for _, product := range selectedFactory.Products {}
 				for _, product := range factory.Products {
 					production := generateProduction(product)
 					message := FactoryMessage{
@@ -171,6 +187,7 @@ func main() {
 				log.Printf("Factory %s is down", factory.Name)
 				// sendHealthCheck(ch, factory, "down")
 			} else {
+				// sendHealthCheck(ch, *selectedFactory, "up")
 				sendHealthCheck(ch, factory, "up")
 			}
 		}
