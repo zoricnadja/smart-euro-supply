@@ -15,6 +15,8 @@ services:
       INFLUX_TOKEN: ${INFLUX_TOKEN}
       INFLUX_ORG: ${INFLUX_ORG}
       INFLUX_BUCKET: vehicles
+      SPRING_REDIS_HOST: redis
+      SPRING_REDIS_PORT: 6379
     volumes:
       - ./backend:/app
       - ./uploads:/app/uploads
@@ -175,11 +177,24 @@ services:
     networks:
       - app-network
 
+  redis:
+    image: redis:7-alpine
+    container_name: redis-smarteurosupply
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis-data:/data
+    networks:
+      - app-network
+    restart: unless-stopped
+
 volumes:
   postgres-db-data:
   pgadmin-data:
   maven-repo:
   influxdb-data:
+  redis-data:
 
 networks:
   app-network:
