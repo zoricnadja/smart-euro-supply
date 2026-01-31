@@ -1,0 +1,16 @@
+{
+    "vehicles": [
+    {
+      "vehicle_id": 1,
+      "location_id": 1,
+      "start_lat": 48.8566,
+      "start_lon": 2.3522
+    },
+    {
+      "vehicle_id": 2,
+      "location_id": 2,
+      "start_lat": 52.5200,
+      "start_lon": 13.4050
+    }
+  ]
+  }
