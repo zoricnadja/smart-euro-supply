@@ -54,6 +54,7 @@ public class CompanyService {
         this.emailService = emailService;
     }
 
+    @Transactional
     public CreatedCompanyDTO createCompany(CreateCompanyDTO createCompanyDTO, List<MultipartFile> images, List<MultipartFile> proofDocuments) throws IOException {
         Company company = modelMapper.map(createCompanyDTO, Company.class);
         company.setId(null);
@@ -93,11 +94,13 @@ public class CompanyService {
         return ImageUtils.getImages(dir, url);
     }
 
+    @Transactional(readOnly = true)
     public CompanyResponse getCompanyDto(Integer id, String imagesUrl, String proofUrl) throws IOException {
         Company company = companyRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Company not found"));
         return mapCompanyToResponse(company, imagesUrl, proofUrl);
     }
 
+    @Transactional(readOnly = true)
     public Page<CompanyResponse> getPagedCompanies(Boolean pending, Pageable pageable, String baseUrl) throws IOException {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || auth.getPrincipal() == null) {
