@@ -13,6 +13,8 @@ import com.influxdb.query.FluxTable;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -36,6 +38,7 @@ public class SectorService {
     private final WarehouseRepository warehouseRepository;
     private final TemperatureRepository temperatureRepository;
 
+    @CacheEvict(value = "warehouse", key = "#warehouseId")
     public Warehouse add(Sector sector, int warehouseId) {
         Warehouse warehouse = warehouseRepository.findById(warehouseId).orElseThrow(() -> new IllegalArgumentException("Warehouse with id: " + warehouseId + " does not exist"));
         Temperature temperature = new Temperature();
@@ -46,14 +49,20 @@ public class SectorService {
         return warehouseRepository.save(warehouse);
     }
 
-    public Sector update(Sector sector, int warehouseId) {
+    @CacheEvict(value = "warehouse", key = "#warehouseId")
+    public Warehouse update(Sector sector, int warehouseId) {
         Warehouse warehouse = warehouseRepository.findById(warehouseId).orElseThrow(() -> new IllegalArgumentException("Warehouse not found"));
         Sector oldSector = sectorRepository.findById(sector.getId()).orElseThrow(() -> new IllegalArgumentException("Sector not found"));
-        if(!warehouse.getSectors().contains(oldSector))
+        if(!warehouse.getSectors().contains(oldSector)) {
             throw new IllegalArgumentException(String.format("Sector %s not in Warehouse %s", oldSector.getId(), warehouseId));
-        return sectorRepository.save(sector);
+        }
+        sectorRepository.save(sector);
+        warehouse.getSectors().remove(oldSector);
+        warehouse.getSectors().add(sector);
+        return warehouse;
     }
 
+    @CacheEvict(value = "warehouse", key = "#warehouseId")
     public Warehouse delete(int sectorId, int warehouseId) {
         Warehouse warehouse = warehouseRepository.findById(warehouseId).orElseThrow(() -> new IllegalArgumentException("Warehouse not found"));
         Sector sector = sectorRepository.findById(sectorId).orElseThrow(() -> new IllegalArgumentException("Sector not found"));
@@ -62,7 +71,11 @@ public class SectorService {
         return warehouseRepository.save(warehouse);
     }
 
-    public List<TemperaturePointDTO> getSectorTemperature(String sector_id, String warehouse_id, LocalDateTime from, LocalDateTime to) {
+    @Cacheable(
+            value = "sector-temperature",
+            key = "#sector_id + ':' + #from + ':' + #to"
+    )
+    public List<TemperaturePointDTO> getSectorTemperature(String sector_id, LocalDateTime from, LocalDateTime to) {
         long daysBetween = ChronoUnit.DAYS.between(from, to);
         if (daysBetween > 365) {
             throw new IllegalArgumentException("Period cannot exceed one year.");

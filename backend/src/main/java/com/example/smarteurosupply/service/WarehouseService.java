@@ -1,6 +1,8 @@
 package com.example.smarteurosupply.service;
 
 import com.example.smarteurosupply.dto.warehouse.WarehouseFilter;
+import com.example.smarteurosupply.dto.warehouse.WarehouseResponse;
+import com.example.smarteurosupply.mapper.WarehouseMapper;
 import com.example.smarteurosupply.model.warehouse.Warehouse;
 import com.example.smarteurosupply.repository.*;
 import com.example.smarteurosupply.util.ImageUtils;
@@ -8,6 +10,8 @@ import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -32,6 +36,7 @@ public class WarehouseService {
     private String warehouseDir;
 
     private final WarehouseRepository warehouseRepository;
+    private final WarehouseMapper warehouseMapper;
 
     @PostConstruct
     public void init() throws IOException {
@@ -48,6 +53,7 @@ public class WarehouseService {
         return ImageUtils.saveImages(images, dir, url);
     }
 
+    @Cacheable(value = "warehouse-images", key = "#warehouseId")
     public List<String> getImages(int warehouseId, String url) throws IOException {
         Path dir = Paths.get(warehouseDir, String.valueOf(warehouseId));
         return ImageUtils.getImages(dir, url);
@@ -59,7 +65,7 @@ public class WarehouseService {
             throw new IllegalArgumentException("Name already exists");
         }
     }
-
+    @CacheEvict(value = "warehouse", key = "#warehouse.id")
     public Warehouse updateWarehouse(Warehouse warehouse) {
         Warehouse oldWarehouse = warehouseRepository.findById(warehouse.getId()).orElseThrow(() -> new IllegalArgumentException("Warehouse not found"));
         warehouse.setSectors(oldWarehouse.getSectors());
@@ -67,6 +73,7 @@ public class WarehouseService {
         return warehouse;
     }
 
+    @CacheEvict(value = "warehouse", key = "#warehouseId")
     public void deleteWarehouse(int warehouseId) {
         warehouseRepository.deleteById(warehouseId);
     }
@@ -98,10 +105,14 @@ public class WarehouseService {
         return Sort.by(direction, sortField);
     }
 
-    public Warehouse findById(Integer id) {
-        return warehouseRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Warehouse not found"));
+    @Cacheable(value = "warehouse", key = "#id")
+    public WarehouseResponse findById(Integer id) {
+        Warehouse warehouse = warehouseRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Warehouse not found"));
+        return warehouseMapper.toDto(warehouse);
     }
 
+    @CacheEvict(value = "warehouse-images", key = "#warehouseId")
     public List<String> updateImages(
             int warehouseId,
             List<MultipartFile> newImages,
