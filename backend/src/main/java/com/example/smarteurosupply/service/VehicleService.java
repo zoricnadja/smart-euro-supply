@@ -105,18 +105,21 @@ public class VehicleService {
         return createdVehicleDTO;
     }
 
-    public List<String> getImages(int vehicleId, String url) throws IOException {
+    private List<String> getImages(int vehicleId, String url) throws IOException {
         Path dir = Paths.get(vehicleImagesDir, String.valueOf(vehicleId));
         return ImageUtils.getImages(dir, url);
     }
 
     @Transactional
-    public List<String> updateImages(int vehicleId, List<MultipartFile> newImages, List<String> imagesToDelete, String baseUrl) throws IOException {
-        vehicleRepository.findByIdWithLock(vehicleId)
+    public GetVehicleDTO updateImages(int vehicleId, List<MultipartFile> newImages, List<String> imagesToDelete, String baseUrl) throws IOException {
+        Vehicle vehicle = vehicleRepository.findByIdWithLock(vehicleId)
                 .orElseThrow(() -> new EntityNotFoundException("Vehicle not found"));
 
+        GetVehicleDTO vehicleDTO = mapToGetVehicleDTO(vehicle);
+
         Path directory = Paths.get(vehicleImagesDir, String.valueOf(vehicleId));
-        return ImageUtils.updateImages(directory, newImages, imagesToDelete, baseUrl);
+        vehicleDTO.setImageUrls(ImageUtils.updateImages(directory, newImages, imagesToDelete, baseUrl));
+        return vehicleDTO;
     }
 
     @Transactional
