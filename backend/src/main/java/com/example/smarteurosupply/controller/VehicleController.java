@@ -57,11 +57,8 @@ public class VehicleController {
             @RequestPart(value = "imagesToDelete", required = false) List<String> imagesToDelete,
             HttpServletRequest request
     ) throws IOException {
-        GetVehicleDTO vehicleDto = vehicleService.getByIdDto(vehicleId);
         String url = request.getScheme() + "://" + request.getServerName() + "/api/v1/files/vehicles/" + vehicleId + "/";
-
-        vehicleDto.setImageUrls(vehicleService.updateImages(vehicleId, newImages, imagesToDelete, url));
-        return ResponseEntity.ok(vehicleDto);
+        return ResponseEntity.ok(vehicleService.updateImages(vehicleId, newImages, imagesToDelete, url));
     }
 
     @GetMapping
@@ -92,10 +89,8 @@ public class VehicleController {
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyAuthority('MANAGER','SUPER_MANAGER')")
     public ResponseEntity<GetVehicleDTO> getVehicleById(@PathVariable Integer id, HttpServletRequest request) throws IOException {
-        GetVehicleDTO response = vehicleService.getByIdDto(id);
         String url = request.getScheme() + "://" + request.getServerName() + "/api/v1/files/vehicles/" + id + "/";
-        response.setImageUrls(vehicleService.getImages(id, url));
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(vehicleService.getByIdDto(id, url));
     }
 
     @GetMapping("/models/{brandId}")

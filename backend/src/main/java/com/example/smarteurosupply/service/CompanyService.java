@@ -21,6 +21,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
@@ -41,15 +43,18 @@ public class CompanyService {
     private final ModelMapper modelMapper;
     private final CityRepository cityRepository;
     private final EmailService emailService;
+    private final TransactionTemplate transactionTemplate;
 
     @Autowired
-    public CompanyService(CompanyRepository companyRepository, ModelMapper modelMapper, CityRepository cityRepository, EmailService emailService) {
+    public CompanyService(CompanyRepository companyRepository, ModelMapper modelMapper, CityRepository cityRepository, EmailService emailService, TransactionTemplate transactionTemplate) {
+        this.transactionTemplate = transactionTemplate;
         this.companyRepository = companyRepository;
         this.modelMapper = modelMapper;
         this.cityRepository = cityRepository;
         this.emailService = emailService;
     }
 
+    @Transactional
     public CreatedCompanyDTO createCompany(CreateCompanyDTO createCompanyDTO, List<MultipartFile> images, List<MultipartFile> proofDocuments) throws IOException {
         Company company = modelMapper.map(createCompanyDTO, Company.class);
         company.setId(null);
@@ -89,11 +94,13 @@ public class CompanyService {
         return ImageUtils.getImages(dir, url);
     }
 
+    @Transactional(readOnly = true)
     public CompanyResponse getCompanyDto(Integer id, String imagesUrl, String proofUrl) throws IOException {
         Company company = companyRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Company not found"));
         return mapCompanyToResponse(company, imagesUrl, proofUrl);
     }
 
+    @Transactional(readOnly = true)
     public Page<CompanyResponse> getPagedCompanies(Boolean pending, Pageable pageable, String baseUrl) throws IOException {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || auth.getPrincipal() == null) {
@@ -139,17 +146,25 @@ public class CompanyService {
     }
 
     public void submitCompanyReview(CompanyReviewRequest companyReviewRequest, String baseUrl){
-        Company company = companyRepository.findById(companyReviewRequest.getCompanyId()).orElseThrow(() -> new IllegalArgumentException("Company not found"));
-        company.setStatus(companyReviewRequest.getApproved()?CompanyStatus.ACTIVE:CompanyStatus.DENIED);
-        company.setDenialReason(companyReviewRequest.getReason());
-        companyRepository.save(company);
+        Company company = transactionTemplate.execute(status -> {
+            Company comp = companyRepository.findById(companyReviewRequest.getCompanyId())
+                    .orElseThrow(() -> new IllegalArgumentException("Company not found"));
 
-        if (company.getOwner() != null && company.getOwner().getEmail() != null) {
-            if (!companyReviewRequest.getApproved()) {
-                emailService.sendCompanyDeniedEmail(company.getOwner().getEmail(), companyReviewRequest.getReason(), baseUrl);
+            if (comp.getStatus() != CompanyStatus.PENDING) {
+                throw new IllegalStateException("This company has already been reviewed.");
             }
-            else {
+
+            comp.setStatus(companyReviewRequest.getApproved() ? CompanyStatus.ACTIVE : CompanyStatus.DENIED);
+            comp.setDenialReason(companyReviewRequest.getReason());
+
+            return companyRepository.save(comp);
+        });
+
+        if (company != null && company.getOwner() != null && company.getOwner().getEmail() != null) {
+            if (companyReviewRequest.getApproved()) {
                 emailService.sendCompanyApprovedEmail(company.getOwner().getEmail(), baseUrl);
+            } else {
+                emailService.sendCompanyDeniedEmail(company.getOwner().getEmail(), companyReviewRequest.getReason(), baseUrl);
             }
         }
     }

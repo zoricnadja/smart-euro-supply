@@ -33,4 +33,7 @@ public class Company {
     private float latitude;
     private float longitude;
     private String denialReason;
+
+    @Version
+    private Integer version;
 }
