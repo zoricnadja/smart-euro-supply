@@ -11,13 +11,24 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-@Table(name = "sectors")
-public class Sector extends BaseEntity{
+@Table(name = "factories")
+public class Factory extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Integer id;
+
     private String name;
-    private String description;
-    private float temperatureSetpoint;
-    private float lastMeasuredTemperature;
+
+    private String address;
+
+    @ManyToOne
+    @JoinColumn(name = "city_id")
+    private City city;
+
+    @ManyToOne
+    @JoinColumn(name = "country_id")
+    private Country country;
+
+    private Double latitude;
+    private Double longitude;
 }

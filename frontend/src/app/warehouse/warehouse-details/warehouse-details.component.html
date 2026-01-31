@@ -117,6 +117,14 @@
                     (click)="deleteSector($index)">
                     <mat-icon class="material-icons">delete</mat-icon>
                   </button>
+                  <button
+                    mat-icon-button
+                    color="primary"
+                    aria-label="See stats"
+                    type="button"
+                    [routerLink]="['/warehouses', warehouse.id, 'sectors', sector?.id, 'temperature-stats']">
+                    <mat-icon class="material-icons">show_chart</mat-icon>
+                  </button>
                 </div>
 
                 <h3 class="sector-name">{{ sector.name }}</h3>

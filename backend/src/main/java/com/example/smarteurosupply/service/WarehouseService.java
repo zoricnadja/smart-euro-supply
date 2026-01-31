@@ -1,7 +1,7 @@
 package com.example.smarteurosupply.service;
 
 import com.example.smarteurosupply.dto.warehouse.WarehouseFilter;
-import com.example.smarteurosupply.model.Warehouse;
+import com.example.smarteurosupply.model.warehouse.Warehouse;
 import com.example.smarteurosupply.repository.*;
 import com.example.smarteurosupply.util.ImageUtils;
 import jakarta.annotation.PostConstruct;
@@ -28,9 +28,10 @@ import java.util.Optional;
 @Slf4j
 public class WarehouseService {
 
-    private final WarehouseRepository warehouseRepository;
     @Value("${spring.app.warehouse-dir}")
     private String warehouseDir;
+
+    private final WarehouseRepository warehouseRepository;
 
     @PostConstruct
     public void init() throws IOException {
@@ -69,7 +70,6 @@ public class WarehouseService {
     public void deleteWarehouse(int warehouseId) {
         warehouseRepository.deleteById(warehouseId);
     }
-
 
     public Page<Warehouse> getAll(WarehouseFilter filter, Pageable pageable) {
         Specification<Warehouse> spec = WarehouseSpecification.filterBy(filter);

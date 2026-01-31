@@ -5,7 +5,7 @@ import com.example.smarteurosupply.dto.warehouse.UpdateWarehouseRequest;
 import com.example.smarteurosupply.dto.warehouse.WarehouseResponse;
 import com.example.smarteurosupply.model.City;
 import com.example.smarteurosupply.model.Country;
-import com.example.smarteurosupply.model.Warehouse;
+import com.example.smarteurosupply.model.warehouse.Warehouse;
 import com.example.smarteurosupply.repository.CityRepository;
 import com.example.smarteurosupply.repository.CountryRepository;
 import lombok.RequiredArgsConstructor;

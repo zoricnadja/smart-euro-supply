@@ -1,4 +1,4 @@
-import { NgModule, provideBrowserGlobalErrorListeners, provideZonelessChangeDetection } from '@angular/core';
+import { NgModule, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 
 import { AppRoutingModule } from './app-routing-module';
@@ -9,7 +9,11 @@ import { HTTP_INTERCEPTORS, provideHttpClient, withFetch, withInterceptorsFromDi
 import { AuthInterceptor } from './interceptors/auth.interceptor';
 import { SharedModule } from './shared/shared-module';
 import { LayoutModule } from './layout/layout-module';
-import { BrowserAnimationsModule, provideNoopAnimations } from '@angular/platform-browser/animations';
+import { FactoriesModule } from './factories/factories-module';
+import { WarehouseModuleModule } from './warehouse/warehouse-module';
+import { ProductsModule } from './products/products-module';
+import {VehicleModule} from './vehicle/vehicle-module';
+import {CompanyModule} from './company/company-module';
 
 @NgModule({
   declarations: [
@@ -22,6 +26,12 @@ import { BrowserAnimationsModule, provideNoopAnimations } from '@angular/platfor
     AppRoutingModule,
     LayoutModule,
     SharedModule,
+    WarehouseModuleModule,
+    FactoriesModule,
+    ProductsModule,
+    VehicleModule,
+    AuthModule,
+    CompanyModule,
   ],
   providers: [
     provideBrowserGlobalErrorListeners(),

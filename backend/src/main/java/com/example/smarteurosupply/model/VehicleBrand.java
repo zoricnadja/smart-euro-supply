@@ -17,6 +17,6 @@ import lombok.Setter;
 public class VehicleBrand {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    int id;
+    Integer id;
     String name;
 }

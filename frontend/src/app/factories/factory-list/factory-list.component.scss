@@ -1,0 +1,76 @@
+.filters-section {
+  padding: 16px;
+  background: #f8fafc;
+  border-radius: 8px;
+  margin-bottom: 24px;
+}
+
+.filters-row {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+
+  .filter-field {
+    flex: 1;
+    min-width: 200px;
+
+    &.search-field {
+      flex: 2;
+      min-width: 300px;
+    }
+
+    &.sort-field {
+      flex: 0.7;
+      min-width: 140px;
+    }
+  }
+
+  .sort-direction-btn {
+    margin-top: 8px;
+  }
+
+  .clear-filters-btn {
+    white-space: nowrap;
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+.active-filters {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+
+  .filter-label {
+    font-weight: 600;
+    color: #64748b;
+    font-size: 0.9rem;
+  }
+
+  mat-chip-set {
+    display: flex;
+    gap: 4px;
+  }
+
+  mat-chip {
+    background-color: #e0f2fe;
+    color: #0369a1;
+    font-size: 0.85rem;
+  }
+}
+
+.results-info {
+  margin-top: 12px;
+  font-size: 0.9rem;
+  color: #64748b;
+
+  .filtered-text {
+    font-style: italic;
+    color: #94a3b8;
+  }
+}

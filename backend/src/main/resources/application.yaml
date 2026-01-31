@@ -11,6 +11,8 @@ spring:
     vehicle-dir: "/app/uploads/vehicle_images"
     company-dir: "/app/uploads/company_images"
     company-proof-dir: "/app/uploads/company_proof_documents"
+    factory-dir: "/app/uploads/factory_images"
+    product-dir: "/app/uploads/product_images"
   jwt:
     app-name: smart-euro-supply
     secret: ${JWT_SECRET}
@@ -54,6 +56,7 @@ spring:
     token: ${INFLUX_TOKEN}
     org: ${INFLUX_ORG}
     vehicles-bucket: "vehicles"
+    warehouses-bucket: "warehouses"
 management:
   endpoints:
     web:

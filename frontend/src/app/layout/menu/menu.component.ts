@@ -20,6 +20,8 @@ export class MenuComponent {
     { path: '/companies', label: 'COMPANIES', roles: ['BUYER'] },
     { path: '/companies', label: 'COMPANY REQUESTS', roles: ['MANAGER', 'SUPER_MANAGER'] },
     { path: '/vehicles', label: 'VEHICLES', roles: ['MANAGER', 'SUPER_MANAGER'] },
+    { path: '/factories', label: 'FACTORIES', roles: ['MANAGER', 'SUPER_MANAGER'] },
+    { path: '/products', label: 'PRODUCTS', roles: ['MANAGER', 'SUPER_MANAGER'] },
   ];
   constructor(private userService: UserService){  }
 
