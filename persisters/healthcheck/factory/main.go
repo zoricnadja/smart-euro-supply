@@ -108,14 +108,22 @@ func main() {
 				log.Fatalf("Failed to update factory status in PostgreSQL: %v", err)
 			}
 			fmt.Printf("Factory %d status updated to UP\n", factoryID)
-		}
 
-		p := influxdb2.NewPoint("factory_status",
-			map[string]string{"factory_id": fmt.Sprintf("%d", factoryID)},
-			map[string]interface{}{"status": true},
-			timestamp)
-		writeAPI.WritePoint(p)
-		writeAPI.Flush()
+			p := influxdb2.NewPoint("factory_status",
+				map[string]string{"factory_id": fmt.Sprintf("%d", factoryID)},
+				map[string]interface{}{"status": true},
+				timestamp)
+			writeAPI.WritePoint(p)
+			writeAPI.Flush()
+		} else {
+			_, err := pgPool.Exec(context.Background(),
+				"UPDATE factory_status SET last_healthcheck = $1 WHERE id = $2",
+				timestamp, factoryID)
+			if err != nil {
+				log.Fatalf("Failed to update factory status in PostgreSQL: %v", err)
+			}
+			fmt.Printf("Factory %d timestamp updated\n", factoryID)
+		}
 	}
 }
 
@@ -128,7 +136,7 @@ func startPeriodicCheck(pgPool *pgxpool.Pool, writeAPI api.WriteAPI) {
 		fmt.Println("Performing periodic check for inactive factories...")
 
 		rows, err := pgPool.Query(context.Background(),
-			"SELECT id, is_up FROM factory_status WHERE last_healthcheck IS NULL OR last_healthcheck < $1",
+			"SELECT id, is_up FROM factory_status WHERE (last_healthcheck IS NULL OR last_healthcheck < $1) AND is_up = true",
 			time.Now().Add(-timeout))
 		if err != nil {
 			log.Printf("Failed to query PostgreSQL for inactive factories: %v", err)
@@ -160,11 +168,7 @@ func startPeriodicCheck(pgPool *pgxpool.Pool, writeAPI api.WriteAPI) {
 			writeAPI.WritePoint(p)
 			writeAPI.Flush()
 
-			if isUp {
-				fmt.Printf("Factory %d status updated to DOWN\n", factoryID)
-			} else {
-				fmt.Printf("Factory %d already DOWN, timestamp updated\n", factoryID)
-			}
+			fmt.Printf("Factory %d status updated to DOWN\n", factoryID)
 		}
 	}
 }
