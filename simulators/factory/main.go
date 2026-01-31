@@ -95,7 +95,7 @@ func sendHealthCheck(ch *amqp.Channel, factory Factory, status string) {
 
 	err = ch.Publish(
 		"smarteuro_exchange",
-		"factory.data",
+		"factory.healthcheck",
 		false,
 		false,
 		amqp.Publishing{
