@@ -61,7 +61,12 @@ export class CompanyDetailsComponent implements OnInit, AfterViewInit, OnDestroy
         // init or update map if view is ready
         setTimeout(() => this.initMapIfNeeded(), 0);
       },
-      error: (err) => console.error('Error fetching company:', err)
+      error: (err) =>{
+        console.error('Error fetching company:', err);
+        if(err.status === 403){
+          this.router.navigate(['/forbidden']);
+        }
+      }
     });
   }
 
