@@ -35,26 +35,26 @@
             }
           </mat-form-field>
 
-          <div class="full-width" style="display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: start;">
-            <mat-form-field appearance="outline">
-              <mat-label>New category type</mat-label>
-              <input matInput formControlName="newCategoryType" />
-            </mat-form-field>
+<!--          <div class="full-width" style="display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: start;">-->
+<!--            <mat-form-field appearance="outline">-->
+<!--              <mat-label>New category type</mat-label>-->
+<!--              <input matInput formControlName="newCategoryType" />-->
+<!--            </mat-form-field>-->
 
-            <button
-              mat-stroked-button
-              type="button"
-              (click)="createCategoryInline()"
-              [disabled]="creatingCategory()"
-              style="height: 56px;"
-            >
-              @if (!creatingCategory()) { Add } @else { <mat-spinner diameter="18"></mat-spinner> }
-            </button>
-          </div>
+<!--            <button-->
+<!--              mat-stroked-button-->
+<!--              type="button"-->
+<!--              (click)="createCategoryInline()"-->
+<!--              [disabled]="creatingCategory()"-->
+<!--              style="height: 56px;"-->
+<!--            >-->
+<!--              @if (!creatingCategory()) { Add } @else { <mat-spinner diameter="18"></mat-spinner> }-->
+<!--            </button>-->
+<!--          </div>-->
 
-          @if (categoryCreateError()) {
-            <div class="form-feedback error full-width">{{ categoryCreateError() }}</div>
-          }
+<!--          @if (categoryCreateError()) {-->
+<!--            <div class="form-feedback error full-width">{{ categoryCreateError() }}</div>-->
+<!--          }-->
 
           <mat-form-field class="full-width" appearance="outline">
             <mat-label>Factories</mat-label>

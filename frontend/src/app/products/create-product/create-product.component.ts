@@ -35,8 +35,8 @@ export class CreateProductComponent {
   categories = signal<Category[]>([]);
   factories = signal<Factory[]>([]);
 
-  creatingCategory = signal(false);
-  categoryCreateError = signal<string | null>(null);
+  // creatingCategory = signal(false);
+  // categoryCreateError = signal<string | null>(null);
 
   imagePreview = signal<ImagePreview | null>(null);
   readonly MAX_IMAGE_MB = 5;
@@ -46,7 +46,7 @@ export class CreateProductComponent {
     type: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
     description: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(500)]],
     categoryId: [null as number | null, [Validators.required]],
-    newCategoryType: [''],
+    // newCategoryType: [''],
     factoryIds: [[] as number[], [Validators.required]],
     quantity: [0, [Validators.required, Validators.min(0)]],
     price: [0, [Validators.required, Validators.min(0)]],
@@ -73,25 +73,25 @@ export class CreateProductComponent {
     });
   }
 
-  createCategoryInline(): void {
-    const type = String(this.form.get('newCategoryType')?.value ?? '').trim();
-    if (!type) return;
-
-    this.creatingCategory.set(true);
-    this.categoryCreateError.set(null);
-
-    this.categoryService.createCategory(type).subscribe({
-      next: (created) => {
-        this.categories.set([...this.categories(), created]);
-        this.form.patchValue({ categoryId: created.id, newCategoryType: '' });
-        this.creatingCategory.set(false);
-      },
-      error: (err) => {
-        this.creatingCategory.set(false);
-        this.categoryCreateError.set(err?.error?.error || 'Error creating category.');
-      },
-    });
-  }
+  // createCategoryInline(): void {
+  //   const type = String(this.form.get('newCategoryType')?.value ?? '').trim();
+  //   if (!type) return;
+  //
+  //   this.creatingCategory.set(true);
+  //   this.categoryCreateError.set(null);
+  //
+  //   this.categoryService.createCategory(type).subscribe({
+  //     next: (created) => {
+  //       this.categories.set([...this.categories(), created]);
+  //       this.form.patchValue({ categoryId: created.id, newCategoryType: '' });
+  //       this.creatingCategory.set(false);
+  //     },
+  //     error: (err) => {
+  //       this.creatingCategory.set(false);
+  //       this.categoryCreateError.set(err?.error?.error || 'Error creating category.');
+  //     },
+  //   });
+  // }
 
   onFilesSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
