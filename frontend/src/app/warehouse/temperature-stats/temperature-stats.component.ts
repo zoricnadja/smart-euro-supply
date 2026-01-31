@@ -119,7 +119,7 @@ export class TemperatureStatsComponent implements OnInit{
       from.setDate(to.getDate() - days);
     }
 
-    this.warehouseService.getSectorTemperatureData(this.sectorId, this.warehouseId, from.toISOString(), to.toISOString())
+    this.warehouseService.getSectorTemperatureData(this.sectorId,from.toISOString(), to.toISOString())
       .subscribe(data => this.updateChart(data));
   }
 

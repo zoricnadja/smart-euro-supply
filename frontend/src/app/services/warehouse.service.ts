@@ -69,8 +69,8 @@ export class WarehouseService {
     return this.http.post<Warehouse>(`${environment.apiUrl}/warehouses/${warehouseId}/sectors`, sector);
   }
   
-  updateSector(sector: Sector, warehouseId: number): Observable<Sector> {
-    return this.http.put<Sector>(`${environment.apiUrl}/warehouses/${warehouseId}/sectors`, sector);
+  updateSector(sector: Sector, warehouseId: number): Observable<Warehouse> {
+    return this.http.put<Warehouse>(`${environment.apiUrl}/warehouses/${warehouseId}/sectors`, sector);
   }
   
   deleteSector(sectorId: number, warehouseId: number): Observable<Warehouse> {
