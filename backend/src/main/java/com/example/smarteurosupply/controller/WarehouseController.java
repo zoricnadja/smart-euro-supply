@@ -94,12 +94,10 @@ public class WarehouseController {
             @RequestPart(value = "imagesToDelete", required = false) List<String> imagesToDelete,
             HttpServletRequest request
             ) throws IOException {
-        WarehouseResponse warehouseResponse =  warehouseService.findById(warehouseId);
         String url = request.getScheme() + "://" +
-                request.getServerName() + "/api/v1/files/warehouses/" + warehouseResponse.getId() + "/";
+                request.getServerName() + "/api/v1/files/warehouses/" + warehouseId + "/";
 
-        warehouseResponse.setImageUrls(warehouseService.updateImages(warehouseResponse.getId(), newImages, imagesToDelete, url));
-        return ResponseEntity.ok(warehouseResponse);
+        return ResponseEntity.ok(warehouseService.updateImages(warehouseId, newImages, imagesToDelete, url));
     }
 
     @DeleteMapping(value = "/{warehouseId}")

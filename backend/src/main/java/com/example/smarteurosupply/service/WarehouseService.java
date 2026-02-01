@@ -8,6 +8,7 @@ import com.example.smarteurosupply.model.warehouse.Warehouse;
 import com.example.smarteurosupply.repository.*;
 import com.example.smarteurosupply.util.ImageUtils;
 import jakarta.annotation.PostConstruct;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -29,7 +30,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -50,7 +50,6 @@ public class WarehouseService {
     @Transactional
     public WarehouseResponse createWarehouse(CreateWarehouseRequest request, List<MultipartFile> images, String url) throws IOException {
         Warehouse warehouse = warehouseMapper.toWarehouse(request);
-        validateNameAvailable(warehouse.getName());
         warehouse = warehouseRepository.save(warehouse);
         WarehouseResponse warehouseResponse = warehouseMapper.toDto(warehouse);
         url = url + warehouse.getId() + "/";
@@ -69,13 +68,6 @@ public class WarehouseService {
     public List<String> getImages(int warehouseId, String url) throws IOException {
         Path dir = Paths.get(warehouseDir, String.valueOf(warehouseId));
         return ImageUtils.getImages(dir, url);
-    }
-
-    private void validateNameAvailable(String name) {
-        Optional<Warehouse> existingWarehouse = warehouseRepository.findByName(name);
-        if (existingWarehouse.isPresent()) {
-            throw new IllegalArgumentException("Name already exists");
-        }
     }
 
     @Transactional
@@ -136,21 +128,32 @@ public class WarehouseService {
         return warehouseMapper.toDto(warehouse);
     }
 
-    @CachePut(value = "warehouse-images", key = "#warehouseId")
+    @Caching(
+            put = @CachePut(value = "warehouse-images", key = "#warehouseId"),
+            evict = @CacheEvict(value = "warehouse", key = "#warehouseId")
+    )
     @Transactional
-    public List<String> updateImages(
+    public WarehouseResponse updateImages(
             int warehouseId,
             List<MultipartFile> newImages,
             List<String> imagesToDelete,
             String baseUrl
     ) throws IOException {
+        Warehouse warehouse = warehouseRepository.findByIdWithLock(warehouseId)
+                .orElseThrow(() -> new EntityNotFoundException("Warehouse not found"));
+
         Path directory = Paths.get(warehouseDir, String.valueOf(warehouseId));
 
-        return ImageUtils.updateImages(
+        List<String> updatedImageUrls = ImageUtils.updateImages(
                 directory,
                 newImages,
                 imagesToDelete,
                 baseUrl
         );
+
+        WarehouseResponse response = warehouseMapper.toDto(warehouse);
+        response.setImageUrls(updatedImageUrls);
+
+        return response;
     }
 }

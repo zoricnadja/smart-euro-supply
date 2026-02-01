@@ -25,4 +25,6 @@ public class Sector extends BaseEntity implements Serializable {
     @OneToOne(cascade = CascadeType.PERSIST)
     @JoinColumn(name = "last_measured_temperature_id")
     private Temperature lastMeasuredTemperature;
+    @Version
+    private Integer version;
 }
