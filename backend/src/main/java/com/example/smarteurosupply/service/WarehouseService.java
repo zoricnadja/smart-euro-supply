@@ -39,6 +39,8 @@ public class WarehouseService {
     @Value("${spring.app.warehouse-dir}")
     private String warehouseDir;
 
+    private final TemperatureRepository temperatureRepository;
+    private final SectorRepository sectorRepository;
     private final WarehouseRepository warehouseRepository;
     private final WarehouseMapper warehouseMapper;
 
@@ -87,6 +89,13 @@ public class WarehouseService {
             @CacheEvict(value = "sector-temperature", allEntries = true)
     })
     public void deleteWarehouse(int warehouseId) throws IOException {
+        Warehouse warehouse = warehouseRepository.findById(warehouseId).orElseThrow(() -> new IllegalArgumentException("Warehouse not found"));
+        warehouse.getSectors().forEach(sector ->
+                {
+                    temperatureRepository.delete(sector.getLastMeasuredTemperature());
+                    sectorRepository.deleteById(sector.getId());
+                }
+        );
         warehouseRepository.deleteById(warehouseId);
         Path dir = Paths.get(warehouseDir, String.valueOf(warehouseId));
         ImageUtils.deleteDirectory(dir);
