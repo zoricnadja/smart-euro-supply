@@ -71,13 +71,13 @@ func main() {
 	defer conn.Close()
 	defer ch.Close()
 
-	ticker := time.NewTicker(10 * time.Second)
+	ticker := time.NewTicker(10 * time.Minute)
 	healthCheckTicker := time.NewTicker(1 * time.Minute)
 
 	log.Printf("Vehicle %d started at (%.4f, %.4f) starting at LocationID %d",
 		vData.VehicleID, currentLat, currentLon, currentLocID)
 
-	go sendHealthChecks(ch, vData.VehicleID, healthCheckTicker)
+	go sendHealthChecks(ch, vData.StatusID, healthCheckTicker)
 
 	for range ticker.C {
 		distance := (40.0 + rand.Float64()*70.0) * (10.0 / 60.0)
@@ -121,10 +121,10 @@ func sendVehicleData(ch *amqp.Channel, msg VehicleMessage) {
 	}
 }
 
-func sendHealthChecks(ch *amqp.Channel, vehicleID int, ticker *time.Ticker) {
+func sendHealthChecks(ch *amqp.Channel, statusID int, ticker *time.Ticker) {
 	for range ticker.C {
 		msg := HealthCheckMessage{
-			StatusID:  vehicleID,
+			StatusID:  statusID,
 			Timestamp: time.Now().Format(time.RFC3339),
 		}
 		body, _ := json.Marshal(msg)
@@ -141,13 +141,12 @@ func sendHealthChecks(ch *amqp.Channel, vehicleID int, ticker *time.Ticker) {
 		if err != nil {
 			log.Printf("Failed to send healthcheck: %v", err)
 		} else {
-			log.Printf("Healthcheck sent for vehicle %d", vehicleID)
+			log.Printf("Healthcheck sent for vehicle with status %d", statusID)
 		}
 	}
 }
 
 func setupRabbit() (*amqp.Connection, *amqp.Channel) {
-	log.Println(os.Getenv("RABBITMQ_USER"), os.Getenv("RABBITMQ_PASS"))
 	rmqURL := fmt.Sprintf("amqp://%s:%s@localhost:5672/",
 		os.Getenv("RABBITMQ_USER"), os.Getenv("RABBITMQ_PASS"))
 	conn, err := amqp.Dial(rmqURL)
