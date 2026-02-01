@@ -2,8 +2,10 @@ package com.example.smarteurosupply.service;
 
 import com.example.smarteurosupply.dto.factory.FactoryFilter;
 import com.example.smarteurosupply.model.Factory;
+import com.example.smarteurosupply.model.FactoryStatus;
 import com.example.smarteurosupply.repository.FactoryRepository;
 import com.example.smarteurosupply.repository.FactorySpecification;
+import com.example.smarteurosupply.repository.FactoryStatusRepository;
 import com.example.smarteurosupply.util.ImageUtils;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +31,7 @@ import java.util.Optional;
 @Slf4j
 public class FactoryService {
     private final FactoryRepository factoryRepository;
+    private final FactoryStatusRepository factoryStatusRepository;
 
     @Value("${spring.app.factory-dir}")
     private String factoryDir;
@@ -40,7 +43,13 @@ public class FactoryService {
 
     public Factory createFactory(Factory factory) {
         validateNameAvailable(factory.getName());
-        return factoryRepository.save(factory);
+        Factory createdFactory =  factoryRepository.save(factory);
+
+        FactoryStatus factoryStatus = new FactoryStatus();
+        factoryStatus.setId(createdFactory.getId());
+        factoryStatusRepository.save(factoryStatus);
+
+        return createdFactory;
     }
 
     public Factory updateFactory(Factory factory) {
