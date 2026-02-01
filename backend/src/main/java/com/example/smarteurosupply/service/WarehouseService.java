@@ -1,6 +1,9 @@
 package com.example.smarteurosupply.service;
 
+import com.example.smarteurosupply.dto.warehouse.CreateWarehouseRequest;
 import com.example.smarteurosupply.dto.warehouse.WarehouseFilter;
+import com.example.smarteurosupply.dto.warehouse.WarehouseResponse;
+import com.example.smarteurosupply.mapper.WarehouseMapper;
 import com.example.smarteurosupply.model.warehouse.Warehouse;
 import com.example.smarteurosupply.repository.*;
 import com.example.smarteurosupply.util.ImageUtils;
@@ -14,6 +17,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -32,15 +36,23 @@ public class WarehouseService {
     private String warehouseDir;
 
     private final WarehouseRepository warehouseRepository;
+    private final WarehouseMapper warehouseMapper;
 
     @PostConstruct
     public void init() throws IOException {
         Files.createDirectories(Paths.get(warehouseDir));
     }
-    public Warehouse createWarehouse(Warehouse warehouse) {
+
+    @Transactional
+    public WarehouseResponse createWarehouse(CreateWarehouseRequest request, List<MultipartFile> images, String url) throws IOException {
+        Warehouse warehouse = warehouseMapper.toWarehouse(request);
         validateNameAvailable(warehouse.getName());
         warehouse = warehouseRepository.save(warehouse);
-        return warehouse;
+        WarehouseResponse warehouseResponse = warehouseMapper.toDto(warehouse);
+        url = url + warehouse.getId() + "/";
+        warehouseResponse.setImageUrls(this.saveImages(images, warehouseResponse.getId(), url));
+
+        return warehouseResponse;
     }
 
     public List<String> saveImages(List<MultipartFile> images, int warehouseId, String url) throws IOException {
@@ -60,6 +72,7 @@ public class WarehouseService {
         }
     }
 
+    @Transactional
     public Warehouse updateWarehouse(Warehouse warehouse) {
         Warehouse oldWarehouse = warehouseRepository.findById(warehouse.getId()).orElseThrow(() -> new IllegalArgumentException("Warehouse not found"));
         warehouse.setSectors(oldWarehouse.getSectors());
@@ -67,10 +80,12 @@ public class WarehouseService {
         return warehouse;
     }
 
+    @Transactional
     public void deleteWarehouse(int warehouseId) {
         warehouseRepository.deleteById(warehouseId);
     }
 
+    @Transactional
     public Page<Warehouse> getAll(WarehouseFilter filter, Pageable pageable) {
         Specification<Warehouse> spec = WarehouseSpecification.filterBy(filter);
 

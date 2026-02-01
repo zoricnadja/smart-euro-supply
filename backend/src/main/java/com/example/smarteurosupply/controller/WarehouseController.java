@@ -72,15 +72,9 @@ public class WarehouseController {
             HttpServletRequest request,
             @Valid @RequestPart("data") CreateWarehouseRequest createWarehouseDTO,
             @RequestPart(value = "images", required = false) List<MultipartFile> images) throws IOException {
-
-        Warehouse warehouse = warehouseMapper.toWarehouse(createWarehouseDTO);
-
-        warehouse = warehouseService.createWarehouse(warehouse);
-        WarehouseResponse warehouseResponse = warehouseMapper.toDto(warehouse);
         String url = request.getScheme() + "://" +
-                request.getServerName() + "/api/v1/files/warehouses/" + warehouse.getId() + "/";
-
-        warehouseResponse.setImageUrls(warehouseService.saveImages(images, warehouseResponse.getId(), url));
+                request.getServerName() + "/api/v1/files/warehouses/";
+        WarehouseResponse warehouseResponse = warehouseService.createWarehouse(createWarehouseDTO, images, url);
         return new ResponseEntity<>(warehouseResponse, HttpStatus.CREATED);
     }
 
