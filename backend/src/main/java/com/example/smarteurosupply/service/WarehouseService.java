@@ -100,7 +100,7 @@ public class WarehouseService {
         ImageUtils.deleteDirectory(dir);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public Page<Warehouse> getAll(WarehouseFilter filter, Pageable pageable) {
         Specification<Warehouse> spec = WarehouseSpecification.filterBy(filter);
 
@@ -129,6 +129,7 @@ public class WarehouseService {
     }
 
     @Cacheable(value = "warehouse", key = "#id")
+    @Transactional(readOnly = true)
     public WarehouseResponse findById(Integer id) {
         Warehouse warehouse = warehouseRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Warehouse not found"));
@@ -136,6 +137,7 @@ public class WarehouseService {
     }
 
     @CachePut(value = "warehouse-images", key = "#warehouseId")
+    @Transactional
     public List<String> updateImages(
             int warehouseId,
             List<MultipartFile> newImages,
