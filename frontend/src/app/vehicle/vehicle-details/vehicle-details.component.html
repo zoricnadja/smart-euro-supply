@@ -3,6 +3,7 @@
     <div class="details-header" style="display: flex; justify-content:space-between;align-items: center;width: 100%;">
       <h2 style="margin: 0 auto; position: absolute; left: 50%; transform: translateX(-50%);">{{ vehicle?.licensePlate || 'Vehicle Details' }}</h2>
       <div class="item-actions">
+        <mat-chip class="status-chip" [class.chip-online]="vehicleStatus?.isUp" [class.chip-offline]="!vehicleStatus?.isUp">{{ vehicleStatus?.isUp? 'ONLINE':'OFFLINE' }}</mat-chip>
         <button
           mat-icon-button
           color="primary"

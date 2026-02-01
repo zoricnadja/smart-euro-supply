@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef, AfterViewInit, ViewChild, ElementRef } from '@angular/core';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
-import { Vehicle } from '../../models/vehicle.model';
+import {Vehicle, VehicleStatus} from '../../models/vehicle.model';
 import { VehicleService } from '../../services/vehicle.service';
 import { ImageUploadDialogComponent } from '../../shared/image-upload-dialog/image-upload-dialog.component';
 import { UpdateVehicleDialogComponent } from '../update-vehicle-dialog/update-vehicle-dialog.component';
@@ -27,6 +27,7 @@ export class VehicleDetailsComponent implements OnInit, AfterViewInit {
   private mapInitAttempts = 0;
 
   vehicle: Vehicle | null = null;
+  vehicleStatus: VehicleStatus | null = null;
   vehicleId = 0;
 
   constructor(
@@ -42,6 +43,7 @@ export class VehicleDetailsComponent implements OnInit, AfterViewInit {
     this.route.params.subscribe(params => {
       this.vehicleId = +params['id'];
       this.loadVehicle(this.vehicleId);
+      this.loadVehicleStatus(this.vehicleId);
     });
   }
 
@@ -102,6 +104,15 @@ export class VehicleDetailsComponent implements OnInit, AfterViewInit {
         }
       },
       error: (err) => console.error('Error fetching vehicle:', err)
+    });
+  }
+
+  private loadVehicleStatus(id: number): void {
+    this.vehicleService.getVehicleStatusById(id).subscribe({
+      next: (v) => {
+        this.vehicleStatus = v;
+      },
+      error: (err) => console.error('Error fetching vehicle status:', err)
     });
   }
 
