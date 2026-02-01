@@ -1,21 +1,25 @@
 package com.example.smarteurosupply.service;
 
+import com.example.smarteurosupply.controller.AuthController;
 import com.example.smarteurosupply.model.user.User;
 import com.example.smarteurosupply.model.user.UserRole;
 import com.example.smarteurosupply.model.user.UserStatus;
 import com.example.smarteurosupply.repository.UserRepository;
 import com.example.smarteurosupply.util.ImageUtils;
+import com.example.smarteurosupply.util.TokenUtils;
 import jakarta.annotation.PostConstruct;
 import jakarta.transaction.Transactional;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.authentication.DisabledException;
-import org.springframework.security.authentication.LockedException;
+import org.springframework.security.authentication.*;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -38,6 +42,8 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final TokenUtils tokenUtils;
+    private final AuthenticationManager authenticationManager;
 
     @PostConstruct
     public void init() throws IOException {
@@ -52,8 +58,9 @@ public class UserService {
         return userRepository.findByEmail(email);
     }
 
-    public Optional<User> findByUsername(String username) {
-        return userRepository.findByUsername(username);
+    @Cacheable(value = "users", key = "#username", unless = "#result == null")
+    public User findByUsername(String username) {
+        return userRepository.findByUsername(username).orElse(null);
     }
 
     public Optional<Object> findByActivationToken(String token) {
@@ -80,6 +87,7 @@ public class UserService {
         }
     }
 
+    @CacheEvict(value = "users", key = "#user.username")
     @Transactional
     public User update(User user, String newPassword) {
         try {
@@ -101,6 +109,7 @@ public class UserService {
         throw new ResponseStatusException(HttpStatus.BAD_REQUEST, errorMessage);
     }
 
+    @CacheEvict(value = "users", key = "#user.username")
     @Transactional
     public void delete(User user) {
         userRepository.deleteById(user.getId());
@@ -123,6 +132,19 @@ public class UserService {
 
     public String getImageFilename(String username) throws IOException {
         return ImageUtils.getImageFilename(profileDir, username);
+    }
+
+    public AuthController.TokenResult login(String username, String password) {
+        Authentication authentication = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(username, password)
+        );
+
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+
+        User user = this.validateUserForLogin((User) authentication.getPrincipal());
+        String jwt = tokenUtils.generateToken(user);
+        int expiresIn = tokenUtils.getExpiresIn();
+        return new AuthController.TokenResult(jwt, expiresIn);
     }
 
     public User validateUserForLogin(User user) throws AuthenticationException {

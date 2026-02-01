@@ -1,6 +1,13 @@
 spring:
   application:
     name: smarteurosupply
+  cache:
+    type: redis
+  data:
+    redis:
+      host: ${SPRING_REDIS_HOST:localhost}
+      port: ${SPRING_REDIS_PORT:6379}
+      timeout: 6000
   servlet:
     multipart:
       max-file-size: 10MB
@@ -58,6 +65,12 @@ spring:
     org: ${INFLUX_ORG}
     vehicles-bucket: "vehicles"
     warehouses-bucket: "warehouses"
+  spring:
+    devtools:
+      restart:
+        enabled: false
+      livereload:
+        enabled: false
 management:
   endpoints:
     web:

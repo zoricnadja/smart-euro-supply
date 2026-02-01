@@ -8,7 +8,6 @@ import com.example.smarteurosupply.mapper.UserMapper;
 import com.example.smarteurosupply.model.user.User;
 import com.example.smarteurosupply.service.EmailService;
 import com.example.smarteurosupply.service.UserService;
-import com.example.smarteurosupply.util.TokenUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -16,10 +15,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
@@ -35,25 +30,16 @@ import java.net.URI;
 @RequiredArgsConstructor
 public class AuthController {
 
-    private final TokenUtils tokenUtils;
-    private final AuthenticationManager authenticationManager;
     private final UserService userService;
     private final EmailService emailService;
     private final UserMapper userMapper;
 
+    public record TokenResult(String jwt, int expiresIn) { }
+
     @PostMapping(value = "/login", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<UserTokenState> login(@RequestBody LoginRequest request) {
-        Authentication authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword())
-        );
-
-        SecurityContextHolder.getContext().setAuthentication(authentication);
-
-        User user = userService.validateUserForLogin((User) authentication.getPrincipal());
-        String jwt = tokenUtils.generateToken(user);
-        int expiresIn = tokenUtils.getExpiresIn();
-
-        return ResponseEntity.ok(new UserTokenState(jwt, expiresIn));
+        TokenResult result = userService.login(request.getUsername(), request.getPassword());
+        return ResponseEntity.ok(new UserTokenState(result.jwt(), result.expiresIn()));
     }
 
     @PostMapping(value = "/register", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
