@@ -104,6 +104,18 @@ public class FileController {
         response.setHeader("Cache-Control", "public, max-age=86400");
     }
 
+    @GetMapping("/products/{productId}/{filename}")
+    public void getProductImage(
+            @PathVariable long productId,
+            @PathVariable String filename,
+            HttpServletResponse response) {
+
+        String internalPath = "/internal/files/product_images/" + productId + "/" + filename;
+        response.setHeader("X-Accel-Redirect", internalPath);
+        response.setHeader("Content-Type", getContentType(filename));
+        response.setHeader("Cache-Control", "public, max-age=86400");
+    }
+
     private String getContentType(String filename) {
         String extension = filename.substring(filename.lastIndexOf(".") + 1).toLowerCase();
         return switch (extension) {

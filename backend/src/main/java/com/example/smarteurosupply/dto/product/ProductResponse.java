@@ -1,0 +1,23 @@
+package com.example.smarteurosupply.dto.product;
+
+import com.example.smarteurosupply.dto.CategoryDTO;
+import com.example.smarteurosupply.dto.factory.FactoryResponse;
+import lombok.Data;
+
+import java.util.List;
+
+@Data
+public class ProductResponse {
+    private Integer id;
+    private String type;
+    private String description;
+    private Double quantity;
+    private Double price;
+    private Double weight;
+    private Boolean isAvailable;
+
+    private CategoryDTO category;
+    private List<FactoryResponse> factories;
+
+    private String imageUrl;
+}

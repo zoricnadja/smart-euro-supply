@@ -1,0 +1,51 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { environment } from '../../environment/environment';
+import { Page } from '../models/page.model';
+import {Product, ProductFilters, ProductUpdate} from '../models/product.model';
+
+@Injectable({ providedIn: 'root' })
+export class ProductService {
+  private readonly http = inject(HttpClient);
+
+  createProduct(product: FormData): Observable<Product> {
+    return this.http.post<Product>(`${environment.apiUrl}/products`, product);
+  }
+
+  updateProduct(product: ProductUpdate): Observable<Product> {
+    return this.http.put<Product>(`${environment.apiUrl}/products`, product);
+  }
+
+  updateProductImage(productId: number, formData: FormData): Observable<Product> {
+    return this.http.put<Product>(`${environment.apiUrl}/products/${productId}/image`, formData);
+  }
+
+  getProducts(page: number, size: number, filters?: ProductFilters): Observable<Page<Product>> {
+    let params = new HttpParams().set('page', page.toString()).set('size', size.toString());
+
+    if (filters) {
+      if (filters.search) params = params.set('search', filters.search);
+
+      if (filters.categoryTypes?.length) {
+        filters.categoryTypes.forEach((t) => (params = params.append('categoryTypes', t)));
+      }
+
+      if (filters.forSale !== undefined) params = params.set('forSale', String(filters.forSale));
+      if (filters.isDeleted !== undefined) params = params.set('isDeleted', String(filters.isDeleted));
+
+      if (filters.sortBy) params = params.set('sortBy', filters.sortBy);
+      if (filters.sortDirection) params = params.set('sortDirection', filters.sortDirection);
+    }
+
+    return this.http.get<Page<Product>>(`${environment.apiUrl}/products`, { params });
+  }
+
+  getProductById(id: number): Observable<Product> {
+    return this.http.get<Product>(`${environment.apiUrl}/products/${id}`);
+  }
+
+  deleteProduct(id: number): Observable<void> {
+    return this.http.delete<void>(`${environment.apiUrl}/products/${id}`);
+  }
+}

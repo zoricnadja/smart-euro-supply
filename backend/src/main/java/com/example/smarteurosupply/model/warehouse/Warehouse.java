@@ -9,6 +9,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,7 +19,7 @@ import java.util.List;
 @NoArgsConstructor
 @Entity
 @Table(name = "warehouses")
-public class Warehouse extends BaseEntity {
+public class Warehouse extends BaseEntity implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
@@ -35,5 +36,6 @@ public class Warehouse extends BaseEntity {
     @OneToMany(cascade = {CascadeType.PERSIST,  CascadeType.REMOVE})
     @JoinColumn(name = "warehouse_id")
     private List<Sector> sectors = new ArrayList<>();
-
+    @Version
+    private Integer version;
 }

@@ -18,6 +18,9 @@ import { CompanyDetailsComponent } from './company/company-details/company-detai
 import {FactoryListComponent} from './factories/factory-list/factory-list.component';
 import {CreateFactoryComponent} from './factories/create-factory/create-factory.component';
 import {FactoryDetailsComponent} from './factories/factory-details/factory-details.component';
+import { ProductListComponent } from './products/product-list/product-list.component';
+import { CreateProductComponent } from './products/create-product/create-product.component';
+import { ProductDetailsComponent } from './products/product-details/product-details.component';
 import {DistanceStatsComponent} from './vehicle/distance-stats/distance-stats.component';
 import { TemperatureStatsComponent } from './warehouse/temperature-stats/temperature-stats.component';
 
@@ -30,7 +33,7 @@ const routes: Routes = [
     { path: '', component: WarehousesComponent },
     { path: 'new', component: CreateWarehouseComponent },
     { path: ':id', component: WarehouseDetailsComponent },
-    ]    
+    ]
   , canActivate: [AuthGuard, RoleGuard], data: { roles: ['SUPER_MANAGER', 'MANAGER']}},
     { path: 'warehouses/:id/sectors/:sectorId/temperature-stats', component: TemperatureStatsComponent,
     canActivate: [AuthGuard, RoleGuard], data: { roles: ['SUPER_MANAGER', 'MANAGER']}
@@ -45,6 +48,11 @@ const routes: Routes = [
       { path: '', component: FactoryListComponent },
       { path: 'new', component : CreateFactoryComponent, canActivate: [AuthGuard, RoleGuard], data: { roles: ['SUPER_MANAGER', 'MANAGER'] }},
       { path: ':id', component: FactoryDetailsComponent },
+    ], canActivate: [AuthGuard, RoleGuard], data: { roles: ['SUPER_MANAGER', 'MANAGER'] } },
+  { path: 'products', children: [
+      { path: '', component: ProductListComponent },
+      { path: 'new', component: CreateProductComponent, canActivate: [AuthGuard, RoleGuard], data: { roles: ['SUPER_MANAGER', 'MANAGER'] } },
+      { path: ':id', component: ProductDetailsComponent },
     ], canActivate: [AuthGuard, RoleGuard], data: { roles: ['SUPER_MANAGER', 'MANAGER'] } },
   { path: 'forbidden', component: ForbiddenComponent},
   {path:'create-vehicle',component : CreateVehicleComponent},
