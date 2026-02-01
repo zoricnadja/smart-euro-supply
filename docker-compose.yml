@@ -171,9 +171,12 @@ services:
       - INFLUX_TOKEN=${INFLUX_TOKEN}
       - INFLUX_ORG=${INFLUX_ORG}
       - INFLUX_BUCKET=warehouses
+      - REDIS_ADDR=${REDIS_ADDR}
     depends_on:
       postgres: { condition: service_healthy }
       rabbitmq: { condition: service_healthy }
+      redis:
+        condition: service_healthy
     networks:
       - app-network
 
