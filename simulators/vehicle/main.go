@@ -16,6 +16,7 @@ import (
 type VehicleConfig struct {
 	VehicleID  int     `json:"vehicle_id"`
 	LocationID int     `json:"location_id"`
+	StatusID   int     `json:"status_id"`
 	StartLat   float64 `json:"start_lat"`
 	StartLon   float64 `json:"start_lon"`
 }
@@ -31,6 +32,11 @@ type VehicleMessage struct {
 	Latitude          float64 `json:"latitude"`
 	Distance          float64 `json:"distance"`
 	Timestamp         string  `json:"timestamp"`
+}
+
+type HealthCheckMessage struct {
+	StatusID  int    `json:"vehicle_status_id"`
+	Timestamp string `json:"timestamp"`
 }
 
 func main() {
@@ -65,9 +71,13 @@ func main() {
 	defer conn.Close()
 	defer ch.Close()
 
-	ticker := time.NewTicker(10 * time.Minute)
+	ticker := time.NewTicker(10 * time.Second)
+	healthCheckTicker := time.NewTicker(1 * time.Minute)
+
 	log.Printf("Vehicle %d started at (%.4f, %.4f) starting at LocationID %d",
 		vData.VehicleID, currentLat, currentLon, currentLocID)
+
+	go sendHealthChecks(ch, vData.VehicleID, healthCheckTicker)
 
 	for range ticker.C {
 		distance := (40.0 + rand.Float64()*70.0) * (10.0 / 60.0)
@@ -108,6 +118,31 @@ func sendVehicleData(ch *amqp.Channel, msg VehicleMessage) {
 		log.Printf("Failed to send: %v", err)
 	} else {
 		log.Printf("Vehicle %d moved %.2fkm to (%.4f, %.4f)", msg.VehicleID, msg.Distance, msg.Latitude, msg.Longitude)
+	}
+}
+
+func sendHealthChecks(ch *amqp.Channel, vehicleID int, ticker *time.Ticker) {
+	for range ticker.C {
+		msg := HealthCheckMessage{
+			StatusID:  vehicleID,
+			Timestamp: time.Now().Format(time.RFC3339),
+		}
+		body, _ := json.Marshal(msg)
+		err := ch.Publish(
+			"smarteuro_exchange",
+			"vehicle.healthcheck",
+			false,
+			false,
+			amqp.Publishing{
+				ContentType: "application/json",
+				Body:        body,
+			},
+		)
+		if err != nil {
+			log.Printf("Failed to send healthcheck: %v", err)
+		} else {
+			log.Printf("Healthcheck sent for vehicle %d", vehicleID)
+		}
 	}
 }
 
