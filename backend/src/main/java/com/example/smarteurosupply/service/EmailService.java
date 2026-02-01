@@ -7,6 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -22,6 +23,7 @@ public class EmailService {
         this.mailSender = mailSender;
     }
 
+    @Async("emailTaskExecutor")
     public void sendActivationEmail(String to, String token, String baseUrl) {
         try {
             MimeMessage message = mailSender.createMimeMessage();
@@ -171,6 +173,7 @@ public class EmailService {
             """, activationLink, activationLink);
     }
 
+    @Async("emailTaskExecutor")
     public void sendCompanyApprovedEmail(String to, String baseUrl) {
         try {
             MimeMessage message = mailSender.createMimeMessage();
@@ -189,6 +192,7 @@ public class EmailService {
         }
     }
 
+    @Async("emailTaskExecutor")
     public void sendCompanyDeniedEmail(String to, String reason, String baseUrl) {
         try {
             MimeMessage message = mailSender.createMimeMessage();

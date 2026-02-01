@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"database/sql"
 	"encoding/json"
 	"fmt"
@@ -11,6 +12,7 @@ import (
 	influxdb2 "github.com/influxdata/influxdb-client-go/v2"
 	_ "github.com/jackc/pgx/v5/stdlib"
 	amqp "github.com/rabbitmq/amqp091-go"
+	"github.com/redis/go-redis/v9"
 )
 
 type SectorMessage struct {
@@ -53,6 +55,19 @@ func main() {
 			log.Println("Influx async write error:", err)
 		}
 	}()
+	redisClient := redis.NewClient(&redis.Options{
+		Addr:     os.Getenv("REDIS_ADDR"),     // e.g., "redis-smarteurosupply:6379"
+		Password: os.Getenv("REDIS_PASSWORD"), // "" if no password
+		DB:       0,
+	})
+	defer redisClient.Close()
+
+	// Test Redis connection
+	ctx := context.Background()
+	if err := redisClient.Ping(ctx).Err(); err != nil {
+		log.Fatal("Redis connection failed:", err)
+	}
+	log.Println("Redis connected successfully")
 
 	rmqURL := fmt.Sprintf(
 		"amqp://%s:%s@rabbitmq-smarteurosupply:5672/",
@@ -129,6 +144,10 @@ func main() {
 
 			writeAPI.WritePoint(p)
 
+			if err := invalidateSectorCache(ctx, redisClient, msg.SectorID); err != nil {
+				log.Println("Cache invalidation error:", err)
+			}
+
 			log.Printf(
 				"Persisted sector_id=%d temperature_id=%d temperature=%.2f",
 				msg.SectorID,
@@ -140,4 +159,33 @@ func main() {
 
 	writeAPI.Flush()
 	influxClient.Close()
+}
+
+func invalidateSectorCache(ctx context.Context, client *redis.Client, sectorID int) error {
+	pattern := fmt.Sprintf("sector-temperature::%d:*", sectorID)
+	var cursor uint64
+	var deletedCount int
+
+	for {
+		keys, nextCursor, err := client.Scan(ctx, cursor, pattern, 100).Result()
+		if err != nil {
+			return err
+		}
+
+		if len(keys) > 0 {
+			deleted, err := client.Del(ctx, keys...).Result()
+			if err != nil {
+				return err
+			}
+			deletedCount += int(deleted)
+		}
+
+		cursor = nextCursor
+		if cursor == 0 {
+			break
+		}
+	}
+
+	log.Printf("Invalidated %d cache entries for sector %d", deletedCount, sectorID)
+	return nil
 }

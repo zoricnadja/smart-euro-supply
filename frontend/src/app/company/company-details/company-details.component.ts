@@ -152,7 +152,7 @@ export class CompanyDetailsComponent implements OnInit, AfterViewInit, OnDestroy
       },
       error: (err) => {
         console.error('Error approving company', err);
-        this.snackBar.open('Error approving company', 'Close', { duration: 3000 });
+        this.snackBar.open(err.error, 'Close', { duration: 3000 });
       }
     });
   }
@@ -174,7 +174,7 @@ export class CompanyDetailsComponent implements OnInit, AfterViewInit, OnDestroy
         },
         error: (err) => {
           console.error('Error denying company', err);
-          this.snackBar.open('Error denying company', 'Close', { duration: 3000 });
+          this.snackBar.open(err.error, 'Close', { duration: 3000 });
         }
       });
     });
