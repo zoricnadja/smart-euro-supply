@@ -5,10 +5,11 @@ import com.example.smarteurosupply.dto.product.CreateProductRequest;
 import com.example.smarteurosupply.dto.product.ProductResponse;
 import com.example.smarteurosupply.dto.product.UpdateProductRequest;
 import com.example.smarteurosupply.dto.factory.FactoryResponse;
-import com.example.smarteurosupply.model.Category;
+import com.example.smarteurosupply.model.product.Category;
 import com.example.smarteurosupply.model.Factory;
-import com.example.smarteurosupply.model.Product;
-import com.example.smarteurosupply.repository.CategoryRepository;
+import com.example.smarteurosupply.model.product.Product;
+import com.example.smarteurosupply.model.product.Quantity;
+import com.example.smarteurosupply.repository.product.CategoryRepository;
 import com.example.smarteurosupply.repository.FactoryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -35,7 +36,8 @@ public class ProductMapper {
         Product product = new Product();
         product.setType(dto.getType());
         product.setDescription(dto.getDescription());
-        product.setQuantity(dto.getQuantity());
+        //TODO: change
+        product.setQuantity(new Quantity());
         product.setPrice(dto.getPrice());
         product.setWeight(dto.getWeight());
         product.setIsAvailable(dto.getIsAvailable());
@@ -49,7 +51,8 @@ public class ProductMapper {
         product.setId(dto.getId());
         product.setType(dto.getType());
         product.setDescription(dto.getDescription());
-        product.setQuantity(dto.getQuantity());
+        //TODO: change
+        product.getQuantity().setValue(dto.getQuantity().intValue());
         product.setPrice(dto.getPrice());
         product.setWeight(dto.getWeight());
         product.setIsAvailable(dto.getIsAvailable());
@@ -76,7 +79,7 @@ public class ProductMapper {
         dto.setId(product.getId());
         dto.setType(product.getType());
         dto.setDescription(product.getDescription());
-        dto.setQuantity(product.getQuantity());
+        dto.setQuantity(Double.valueOf(product.getQuantity().getValue()));
         dto.setPrice(product.getPrice());
         dto.setWeight(product.getWeight());
         dto.setIsAvailable(product.getIsAvailable());
