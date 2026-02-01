@@ -28,8 +28,10 @@ public class UserController {
     @GetMapping("/whoami")
     public ResponseEntity<?> user(Authentication authentication, HttpServletRequest request) {
         String username = authentication.getName();
-        User user = userService.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException("User not found with username: " + username));
-
+        User user = userService.findByUsername(username);
+        if (user == null) {
+            throw new UsernameNotFoundException("User not found with username: " + username);
+        }
         UserResponse dto = userMapper.toDto(user);
 
         String baseUrl = request.getScheme() + "://" +

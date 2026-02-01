@@ -1,6 +1,8 @@
 package com.example.smarteurosupply.service;
 
 import com.example.smarteurosupply.dto.warehouse.WarehouseFilter;
+import com.example.smarteurosupply.dto.warehouse.WarehouseResponse;
+import com.example.smarteurosupply.mapper.WarehouseMapper;
 import com.example.smarteurosupply.model.warehouse.Warehouse;
 import com.example.smarteurosupply.repository.*;
 import com.example.smarteurosupply.util.ImageUtils;
@@ -8,6 +10,10 @@ import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -32,22 +38,26 @@ public class WarehouseService {
     private String warehouseDir;
 
     private final WarehouseRepository warehouseRepository;
+    private final WarehouseMapper warehouseMapper;
 
     @PostConstruct
     public void init() throws IOException {
         Files.createDirectories(Paths.get(warehouseDir));
     }
+
     public Warehouse createWarehouse(Warehouse warehouse) {
         validateNameAvailable(warehouse.getName());
         warehouse = warehouseRepository.save(warehouse);
         return warehouse;
     }
 
+    @CachePut(value = "warehouse-images", key = "#warehouseId")
     public List<String> saveImages(List<MultipartFile> images, int warehouseId, String url) throws IOException {
         Path dir = Paths.get(warehouseDir, String.valueOf(warehouseId));
         return ImageUtils.saveImages(images, dir, url);
     }
 
+    @Cacheable(value = "warehouse-images", key = "#warehouseId")
     public List<String> getImages(int warehouseId, String url) throws IOException {
         Path dir = Paths.get(warehouseDir, String.valueOf(warehouseId));
         return ImageUtils.getImages(dir, url);
@@ -60,15 +70,24 @@ public class WarehouseService {
         }
     }
 
+    @CacheEvict(value = "warehouse", key = "#warehouse.id")
     public Warehouse updateWarehouse(Warehouse warehouse) {
-        Warehouse oldWarehouse = warehouseRepository.findById(warehouse.getId()).orElseThrow(() -> new IllegalArgumentException("Warehouse not found"));
+        Warehouse oldWarehouse = warehouseRepository.findById(warehouse.getId())
+                .orElseThrow(() -> new IllegalArgumentException("Warehouse not found"));
         warehouse.setSectors(oldWarehouse.getSectors());
         warehouse = warehouseRepository.save(warehouse);
         return warehouse;
     }
 
-    public void deleteWarehouse(int warehouseId) {
+    @Caching(evict = {
+            @CacheEvict(value = "warehouse", key = "#warehouseId"),
+            @CacheEvict(value = "warehouse-images", key = "#warehouseId"),
+            @CacheEvict(value = "sector-temperature", allEntries = true)
+    })
+    public void deleteWarehouse(int warehouseId) throws IOException {
         warehouseRepository.deleteById(warehouseId);
+        Path dir = Paths.get(warehouseDir, String.valueOf(warehouseId));
+        ImageUtils.deleteDirectory(dir);
     }
 
     public Page<Warehouse> getAll(WarehouseFilter filter, Pageable pageable) {
@@ -98,10 +117,14 @@ public class WarehouseService {
         return Sort.by(direction, sortField);
     }
 
-    public Warehouse findById(Integer id) {
-        return warehouseRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Warehouse not found"));
+    @Cacheable(value = "warehouse", key = "#id")
+    public WarehouseResponse findById(Integer id) {
+        Warehouse warehouse = warehouseRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Warehouse not found"));
+        return warehouseMapper.toDto(warehouse);
     }
 
+    @CachePut(value = "warehouse-images", key = "#warehouseId")
     public List<String> updateImages(
             int warehouseId,
             List<MultipartFile> newImages,

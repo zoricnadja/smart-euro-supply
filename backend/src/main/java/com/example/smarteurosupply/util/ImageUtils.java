@@ -111,6 +111,11 @@ public final class ImageUtils {
         }
     }
 
+    public static void deleteDirectory(Path directory) throws IOException {
+        clearDirectory(directory);
+        Files.deleteIfExists(directory);
+    }
+
     private static void validateFile(MultipartFile file) {
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("Image file is empty");

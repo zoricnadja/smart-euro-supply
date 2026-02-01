@@ -60,13 +60,13 @@ export class EditSectorDialogComponent implements OnInit {
     };
     console.log(sector)
     this.warehouseService.updateSector(sector, this.data.warehouseId).subscribe({
-        next: (sector) => {
-          this.dialogRef.close(sector);
+        next: (warehouse) => {
+          this.dialogRef.close(warehouse);
         },
         error: (error) => {
-          console.error('Error creating sector:', error);
+          console.error('Error updating sector:', error);
           this.snackBar.open("Error occured. Please try again later.")._dismissAfter(1000)
-          this.dialogRef,close();
+          this.dialogRef.close();
         }
       });
   }

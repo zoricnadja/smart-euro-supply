@@ -59,7 +59,7 @@ public class WarehouseController {
 
     @GetMapping(value = "/{id}")
     public ResponseEntity<WarehouseResponse> getWarehouseById(@PathVariable Integer id, HttpServletRequest request) throws IOException {
-        WarehouseResponse response = warehouseMapper.toDto(warehouseService.findById(id));
+        WarehouseResponse response = warehouseService.findById(id);
         String url = request.getScheme() + "://" +
                 request.getServerName() + "/api/v1/files/warehouses/" + id + "/";
         response.setImageUrls(warehouseService.getImages(id, url));
@@ -100,10 +100,9 @@ public class WarehouseController {
             @RequestPart(value = "imagesToDelete", required = false) List<String> imagesToDelete,
             HttpServletRequest request
             ) throws IOException {
-        Warehouse warehouse = warehouseService.findById(warehouseId);
-        WarehouseResponse warehouseResponse = warehouseMapper.toDto(warehouse);
+        WarehouseResponse warehouseResponse =  warehouseService.findById(warehouseId);
         String url = request.getScheme() + "://" +
-                request.getServerName() + "/api/v1/files/warehouses/" + warehouse.getId() + "/";
+                request.getServerName() + "/api/v1/files/warehouses/" + warehouseResponse.getId() + "/";
 
         warehouseResponse.setImageUrls(warehouseService.updateImages(warehouseResponse.getId(), newImages, imagesToDelete, url));
         return ResponseEntity.ok(warehouseResponse);
@@ -111,7 +110,7 @@ public class WarehouseController {
 
     @DeleteMapping(value = "/{warehouseId}")
     @PreAuthorize("hasAnyAuthority('SUPER_MANAGER', 'MANAGER')")
-    public ResponseEntity<Void> deleteWarehouse(@PathVariable int warehouseId) {
+    public ResponseEntity<Void> deleteWarehouse(@PathVariable int warehouseId) throws IOException {
         warehouseService.deleteWarehouse(warehouseId);
         return ResponseEntity.noContent().build();
     }
@@ -128,29 +127,28 @@ public class WarehouseController {
 
     @PutMapping(value = "/{warehouseId}/sectors", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyAuthority('SUPER_MANAGER', 'MANAGER')")
-    public ResponseEntity<SectorResponse> updateSector(
+    public ResponseEntity<WarehouseResponse> updateSector(
             @Valid @RequestBody UpdateSectorRequest updateSectorDTO,
             @PathVariable int warehouseId) {
         Sector sector = sectorMapper.toSector(updateSectorDTO);
-        sector = sectorService.update(sector, warehouseId);
-        return ResponseEntity.ok(sectorMapper.toDto(sector));
+        Warehouse warehouse= sectorService.update(sector, warehouseId);
+        return ResponseEntity.ok(warehouseMapper.toDto(warehouse));
     }
 
-    @DeleteMapping(value = "/{warehouseId}/sectors/{sectorId}")
     @PreAuthorize("hasAnyAuthority('SUPER_MANAGER', 'MANAGER')")
+    @DeleteMapping(value = "/{warehouseId}/sectors/{sectorId}")
     public ResponseEntity<WarehouseResponse> deleteSector(@PathVariable int sectorId, @PathVariable int warehouseId) {
         Warehouse warehouse = sectorService.delete(sectorId, warehouseId);
         return ResponseEntity.ok(warehouseMapper.toDto(warehouse));
     }
 
     @PreAuthorize("hasAnyAuthority('MANAGER','SUPER_MANAGER')")
-    @GetMapping("{warehouse_id}/sectors/{sector_id}/temperature-stats")
+    @GetMapping("temperature-stats/{sector_id}")
     public ResponseEntity<List<TemperaturePointDTO>> getTemperatureStats(
             @PathVariable String sector_id,
-            @PathVariable String warehouse_id,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to) {
 
-        return ResponseEntity.ok(sectorService.getSectorTemperature(sector_id, warehouse_id, from, to));
+        return ResponseEntity.ok(sectorService.getSectorTemperature(sector_id, from, to));
     }
 }
