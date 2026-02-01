@@ -17,6 +17,7 @@ services:
       INFLUX_BUCKET: vehicles
       SPRING_REDIS_HOST: redis
       SPRING_REDIS_PORT: 6379
+      TZ: Europe/Belgrade
     volumes:
       - ./backend:/app
       - ./uploads:/app/uploads
@@ -47,6 +48,7 @@ services:
     environment:
       - NODE_ENV=development
       - CHOKIDAR_USEPOLLING=true
+      - TZ=Europe/Belgrade
     depends_on:
       backend:
         condition: service_healthy
@@ -64,6 +66,7 @@ services:
       - POSTGRES_DB=${POSTGRES_DB}
       - POSTGRES_USER=${POSTGRES_USER}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - TZ=Europe/Belgrade
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
@@ -80,6 +83,7 @@ services:
     environment:
       - PGADMIN_DEFAULT_EMAIL=${PGADMIN_DEFAULT_EMAIL}
       - PGADMIN_DEFAULT_PASSWORD=${PGADMIN_DEFAULT_PASSWORD}
+      - TZ=Europe/Belgrade
     networks:
       - app-network
 
@@ -111,6 +115,7 @@ services:
       - RABBITMQ_DEFAULT_USER=${RABBITMQ_USER}
       - RABBITMQ_DEFAULT_PASS=${RABBITMQ_PASS}
       - RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS=-rabbitmq_management load_definitions "/etc/rabbitmq/definitions.json"
+      - TZ=Europe/Belgrade
     volumes:
     - ./rabbitmq/definitions.json:/etc/rabbitmq/definitions.json:ro
     networks:
@@ -136,6 +141,7 @@ services:
       - DOCKER_INFLUXDB_INIT_ORG=${INFLUX_ORG}
       - DOCKER_INFLUXDB_INIT_BUCKET=${INFLUX_BUCKET}
       - DOCKER_INFLUXDB_INIT_ADMIN_TOKEN=${INFLUX_TOKEN}
+      - TZ=Europe/Belgrade
     networks:
       - app-network
 
@@ -152,6 +158,7 @@ services:
       - INFLUX_TOKEN=${INFLUX_TOKEN}
       - INFLUX_ORG=${INFLUX_ORG}
       - INFLUX_BUCKET=vehicles
+      - TZ=Europe/Belgrade
     depends_on:
       postgres: { condition: service_healthy }
       rabbitmq: { condition: service_healthy }
@@ -172,6 +179,7 @@ services:
       - INFLUX_ORG=${INFLUX_ORG}
       - INFLUX_BUCKET=warehouses
       - REDIS_ADDR=${REDIS_ADDR}
+      - TZ=Europe/Belgrade
     depends_on:
       postgres: { condition: service_healthy }
       rabbitmq: { condition: service_healthy }
@@ -204,6 +212,26 @@ services:
       - INFLUX_TOKEN=${INFLUX_TOKEN}
       - INFLUX_ORG=${INFLUX_ORG}
       - INFLUX_BUCKET=factory_healthcheck
+      - TZ=Europe/Belgrade
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+    networks:
+      - app-network
+
+  healthcheck-vehicle:
+    build: ./persisters/healthcheck/vehicle
+    container_name: healthcheck-vehicle
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+      - RABBITMQ_USER=${RABBITMQ_USER}
+      - RABBITMQ_PASS=${RABBITMQ_PASS}
+      - INFLUX_TOKEN=${INFLUX_TOKEN}
+      - INFLUX_ORG=${INFLUX_ORG}
+      - INFLUX_BUCKET=vehicle_healthcheck
+      - TZ=Europe/Belgrade
     depends_on:
       postgres: { condition: service_healthy }
       rabbitmq: { condition: service_healthy }
