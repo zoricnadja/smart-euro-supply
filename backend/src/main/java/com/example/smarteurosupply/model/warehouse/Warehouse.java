@@ -36,5 +36,6 @@ public class Warehouse extends BaseEntity implements Serializable {
     @OneToMany(cascade = {CascadeType.PERSIST,  CascadeType.REMOVE})
     @JoinColumn(name = "warehouse_id")
     private List<Sector> sectors = new ArrayList<>();
-
+    @Version
+    private Integer version;
 }

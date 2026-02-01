@@ -16,6 +16,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -39,6 +40,7 @@ public class SectorService {
     private final TemperatureRepository temperatureRepository;
 
     @CacheEvict(value = "warehouse", key = "#warehouseId")
+    @Transactional
     public Warehouse add(Sector sector, int warehouseId) {
         Warehouse warehouse = warehouseRepository.findById(warehouseId).orElseThrow(() -> new IllegalArgumentException("Warehouse with id: " + warehouseId + " does not exist"));
         Temperature temperature = new Temperature();
@@ -50,6 +52,7 @@ public class SectorService {
     }
 
     @CacheEvict(value = "warehouse", key = "#warehouseId")
+    @Transactional
     public Warehouse update(Sector sector, int warehouseId) {
         Warehouse warehouse = warehouseRepository.findById(warehouseId).orElseThrow(() -> new IllegalArgumentException("Warehouse not found"));
         Sector oldSector = sectorRepository.findById(sector.getId()).orElseThrow(() -> new IllegalArgumentException("Sector not found"));
@@ -63,6 +66,7 @@ public class SectorService {
     }
 
     @CacheEvict(value = "warehouse", key = "#warehouseId")
+    @Transactional
     public Warehouse delete(int sectorId, int warehouseId) {
         Warehouse warehouse = warehouseRepository.findById(warehouseId).orElseThrow(() -> new IllegalArgumentException("Warehouse not found"));
         Sector sector = sectorRepository.findById(sectorId).orElseThrow(() -> new IllegalArgumentException("Sector not found"));

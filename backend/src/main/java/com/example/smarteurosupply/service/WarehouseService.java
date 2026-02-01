@@ -1,5 +1,6 @@
 package com.example.smarteurosupply.service;
 
+import com.example.smarteurosupply.dto.warehouse.CreateWarehouseRequest;
 import com.example.smarteurosupply.dto.warehouse.WarehouseFilter;
 import com.example.smarteurosupply.dto.warehouse.WarehouseResponse;
 import com.example.smarteurosupply.mapper.WarehouseMapper;
@@ -7,6 +8,7 @@ import com.example.smarteurosupply.model.warehouse.Warehouse;
 import com.example.smarteurosupply.repository.*;
 import com.example.smarteurosupply.util.ImageUtils;
 import jakarta.annotation.PostConstruct;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -20,6 +22,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -27,7 +30,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -37,6 +39,8 @@ public class WarehouseService {
     @Value("${spring.app.warehouse-dir}")
     private String warehouseDir;
 
+    private final TemperatureRepository temperatureRepository;
+    private final SectorRepository sectorRepository;
     private final WarehouseRepository warehouseRepository;
     private final WarehouseMapper warehouseMapper;
 
@@ -45,10 +49,15 @@ public class WarehouseService {
         Files.createDirectories(Paths.get(warehouseDir));
     }
 
-    public Warehouse createWarehouse(Warehouse warehouse) {
-        validateNameAvailable(warehouse.getName());
+    @Transactional
+    public WarehouseResponse createWarehouse(CreateWarehouseRequest request, List<MultipartFile> images, String url) throws IOException {
+        Warehouse warehouse = warehouseMapper.toWarehouse(request);
         warehouse = warehouseRepository.save(warehouse);
-        return warehouse;
+        WarehouseResponse warehouseResponse = warehouseMapper.toDto(warehouse);
+        url = url + warehouse.getId() + "/";
+        warehouseResponse.setImageUrls(this.saveImages(images, warehouseResponse.getId(), url));
+
+        return warehouseResponse;
     }
 
     @CachePut(value = "warehouse-images", key = "#warehouseId")
@@ -63,13 +72,7 @@ public class WarehouseService {
         return ImageUtils.getImages(dir, url);
     }
 
-    private void validateNameAvailable(String name) {
-        Optional<Warehouse> existingWarehouse = warehouseRepository.findByName(name);
-        if (existingWarehouse.isPresent()) {
-            throw new IllegalArgumentException("Name already exists");
-        }
-    }
-
+    @Transactional
     @CacheEvict(value = "warehouse", key = "#warehouse.id")
     public Warehouse updateWarehouse(Warehouse warehouse) {
         Warehouse oldWarehouse = warehouseRepository.findById(warehouse.getId())
@@ -79,17 +82,26 @@ public class WarehouseService {
         return warehouse;
     }
 
+    @Transactional
     @Caching(evict = {
             @CacheEvict(value = "warehouse", key = "#warehouseId"),
             @CacheEvict(value = "warehouse-images", key = "#warehouseId"),
             @CacheEvict(value = "sector-temperature", allEntries = true)
     })
     public void deleteWarehouse(int warehouseId) throws IOException {
+        Warehouse warehouse = warehouseRepository.findById(warehouseId).orElseThrow(() -> new IllegalArgumentException("Warehouse not found"));
+        warehouse.getSectors().forEach(sector ->
+                {
+                    temperatureRepository.delete(sector.getLastMeasuredTemperature());
+                    sectorRepository.deleteById(sector.getId());
+                }
+        );
         warehouseRepository.deleteById(warehouseId);
         Path dir = Paths.get(warehouseDir, String.valueOf(warehouseId));
         ImageUtils.deleteDirectory(dir);
     }
 
+    @Transactional(readOnly = true)
     public Page<Warehouse> getAll(WarehouseFilter filter, Pageable pageable) {
         Specification<Warehouse> spec = WarehouseSpecification.filterBy(filter);
 
@@ -118,26 +130,39 @@ public class WarehouseService {
     }
 
     @Cacheable(value = "warehouse", key = "#id")
+    @Transactional(readOnly = true)
     public WarehouseResponse findById(Integer id) {
         Warehouse warehouse = warehouseRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Warehouse not found"));
         return warehouseMapper.toDto(warehouse);
     }
 
-    @CachePut(value = "warehouse-images", key = "#warehouseId")
-    public List<String> updateImages(
+    @Caching(
+            put = @CachePut(value = "warehouse-images", key = "#warehouseId"),
+            evict = @CacheEvict(value = "warehouse", key = "#warehouseId")
+    )
+    @Transactional
+    public WarehouseResponse updateImages(
             int warehouseId,
             List<MultipartFile> newImages,
             List<String> imagesToDelete,
             String baseUrl
     ) throws IOException {
+        Warehouse warehouse = warehouseRepository.findByIdWithLock(warehouseId)
+                .orElseThrow(() -> new EntityNotFoundException("Warehouse not found"));
+
         Path directory = Paths.get(warehouseDir, String.valueOf(warehouseId));
 
-        return ImageUtils.updateImages(
+        List<String> updatedImageUrls = ImageUtils.updateImages(
                 directory,
                 newImages,
                 imagesToDelete,
                 baseUrl
         );
+
+        WarehouseResponse response = warehouseMapper.toDto(warehouse);
+        response.setImageUrls(updatedImageUrls);
+
+        return response;
     }
 }

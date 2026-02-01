@@ -54,6 +54,9 @@ public class User extends BaseEntity implements UserDetails, Serializable {
 
     private Timestamp lastPasswordResetDate;
 
+    @Version
+    private Integer version;
+
     @Override
     @JsonIgnore
     public Collection<? extends GrantedAuthority> getAuthorities() {

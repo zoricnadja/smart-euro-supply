@@ -72,15 +72,9 @@ public class WarehouseController {
             HttpServletRequest request,
             @Valid @RequestPart("data") CreateWarehouseRequest createWarehouseDTO,
             @RequestPart(value = "images", required = false) List<MultipartFile> images) throws IOException {
-
-        Warehouse warehouse = warehouseMapper.toWarehouse(createWarehouseDTO);
-
-        warehouse = warehouseService.createWarehouse(warehouse);
-        WarehouseResponse warehouseResponse = warehouseMapper.toDto(warehouse);
         String url = request.getScheme() + "://" +
-                request.getServerName() + "/api/v1/files/warehouses/" + warehouse.getId() + "/";
-
-        warehouseResponse.setImageUrls(warehouseService.saveImages(images, warehouseResponse.getId(), url));
+                request.getServerName() + "/api/v1/files/warehouses/";
+        WarehouseResponse warehouseResponse = warehouseService.createWarehouse(createWarehouseDTO, images, url);
         return new ResponseEntity<>(warehouseResponse, HttpStatus.CREATED);
     }
 
@@ -100,12 +94,10 @@ public class WarehouseController {
             @RequestPart(value = "imagesToDelete", required = false) List<String> imagesToDelete,
             HttpServletRequest request
             ) throws IOException {
-        WarehouseResponse warehouseResponse =  warehouseService.findById(warehouseId);
         String url = request.getScheme() + "://" +
-                request.getServerName() + "/api/v1/files/warehouses/" + warehouseResponse.getId() + "/";
+                request.getServerName() + "/api/v1/files/warehouses/" + warehouseId + "/";
 
-        warehouseResponse.setImageUrls(warehouseService.updateImages(warehouseResponse.getId(), newImages, imagesToDelete, url));
-        return ResponseEntity.ok(warehouseResponse);
+        return ResponseEntity.ok(warehouseService.updateImages(warehouseId, newImages, imagesToDelete, url));
     }
 
     @DeleteMapping(value = "/{warehouseId}")
