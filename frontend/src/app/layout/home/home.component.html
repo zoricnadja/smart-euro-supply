@@ -17,11 +17,11 @@
     </div>
 
     <nav>
-      <button mat-raised-button color="primary"  class="submit-btn" routerLink="/products">Go to Products</button>
-      @if (currentUser.role === 'MANAGER'){
+      @if (currentUser.role === 'MANAGER' || currentUser.role === 'SUPER_MANAGER'){
+        <button mat-raised-button color="primary"  class="submit-btn" routerLink="/products">Go to Products</button>
         <button mat-raised-button color="primary"  class="submit-btn" routerLink="/warehouses">Go to Warehouses</button>
+        <button mat-raised-button color="primary"  class="submit-btn" routerLink="/factories">Go to Factories</button>
       }
-      <button mat-raised-button color="primary"  class="submit-btn" routerLink="/factories">Go to Factories</button>
     </nav>
   </div>
 </section>

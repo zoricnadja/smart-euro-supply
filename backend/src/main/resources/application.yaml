@@ -19,6 +19,7 @@ spring:
     company-dir: "/app/uploads/company_images"
     company-proof-dir: "/app/uploads/company_proof_documents"
     factory-dir: "/app/uploads/factory_images"
+    product-dir: "/app/uploads/product_images"
   jwt:
     app-name: smart-euro-supply
     secret: ${JWT_SECRET}
@@ -65,6 +66,7 @@ spring:
     org: ${INFLUX_ORG}
     vehicles-bucket: "vehicles"
     warehouses-bucket: "warehouses"
+    factories-healthcheck-bucket: "factory_healthcheck"
   spring:
     devtools:
       restart:
