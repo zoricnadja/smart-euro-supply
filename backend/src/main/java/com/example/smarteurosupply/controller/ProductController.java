@@ -2,7 +2,7 @@ package com.example.smarteurosupply.controller;
 
 import com.example.smarteurosupply.dto.product.*;
 import com.example.smarteurosupply.mapper.ProductMapper;
-import com.example.smarteurosupply.model.Product;
+import com.example.smarteurosupply.model.product.Product;
 import com.example.smarteurosupply.service.ProductService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;

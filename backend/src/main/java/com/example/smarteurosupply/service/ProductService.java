@@ -1,9 +1,9 @@
 package com.example.smarteurosupply.service;
 
 import com.example.smarteurosupply.dto.product.ProductFilter;
-import com.example.smarteurosupply.model.Product;
-import com.example.smarteurosupply.repository.ProductRepository;
-import com.example.smarteurosupply.repository.ProductSpecification;
+import com.example.smarteurosupply.model.product.Product;
+import com.example.smarteurosupply.repository.product.ProductRepository;
+import com.example.smarteurosupply.repository.product.ProductSpecification;
 import com.example.smarteurosupply.util.ImageUtils;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
@@ -120,4 +120,5 @@ public class ProductService {
             throw new RuntimeException("Failed to delete product image", e);
         }
     }
+
 }
