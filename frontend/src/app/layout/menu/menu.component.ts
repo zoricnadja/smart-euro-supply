@@ -22,6 +22,7 @@ export class MenuComponent {
     { path: '/vehicles', label: 'VEHICLES', roles: ['MANAGER', 'SUPER_MANAGER'] },
     { path: '/factories', label: 'FACTORIES', roles: ['MANAGER', 'SUPER_MANAGER'] },
     { path: '/products', label: 'PRODUCTS', roles: ['MANAGER', 'SUPER_MANAGER'] },
+    { path: '/managers', label: 'MANAGERS', roles: ['SUPER_MANAGER'] },
   ];
   constructor(private userService: UserService){  }
 
