@@ -1,8 +1,7 @@
 import { Injectable } from '@angular/core';
-import {HttpClient, HttpErrorResponse, HttpHeaders} from '@angular/common/http';
+import {HttpClient, HttpErrorResponse} from '@angular/common/http';
 import {catchError, Observable, throwError} from 'rxjs';
 import { map } from 'rxjs/operators';
-import { Router } from '@angular/router';
 import { environment } from '../../environment/environment';
 import { User } from '../models/user.model';
 
@@ -13,7 +12,7 @@ export class UserService {
   private baseUrl = environment.apiUrl;
   user: User | null = null;
 
-  constructor(private httpClient: HttpClient, private router: Router) { }
+  constructor(private httpClient: HttpClient) { }
 
   get currentUser(): User | null {
     const storedUser = localStorage.getItem("currentUser");
@@ -36,10 +35,6 @@ export class UserService {
       }));
   }
 
-  getUserById(id: number): Observable<User> {
-    return this.httpClient.get<User>(this.baseUrl + "/users/" + id)
-  }
-
   registerManager(formData: FormData): Observable<User> {
     return this.httpClient.post<User>(this.baseUrl + "/users/managers", formData, { observe: 'response' }).pipe(
       map(response => response.body!),
@@ -52,5 +47,13 @@ export class UserService {
 
   changePassword(currentPassword: string, newPassword:string): Observable<void> {
     return this.httpClient.post<void>(this.baseUrl + "/auth/change-password", { currentPassword, newPassword });
+  }
+
+  getAllManagers(): Observable<User[]> {
+    return this.httpClient.get<User[]>(`${this.baseUrl}/users/managers`);
+  }
+
+  toggleSuspend(managerId: number): Observable<void> {
+    return this.httpClient.put<void>(`${this.baseUrl}/users/managers/${managerId}/toggle-suspend`, {});
   }
 }
