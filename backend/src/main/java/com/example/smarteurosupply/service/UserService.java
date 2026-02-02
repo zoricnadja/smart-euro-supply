@@ -87,7 +87,7 @@ public class UserService {
         }
     }
 
-    @CacheEvict(value = "users", key = "#user.username", beforeInvocation = true)
+//    @CacheEvict(value = "users", key = "#user.username")
     @Transactional
     public User update(User user, String newPassword) {
         try {
