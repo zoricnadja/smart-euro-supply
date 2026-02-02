@@ -130,6 +130,35 @@ public class UserService {
         return user;
     }
 
+    @Transactional
+    public User createManager(User user, MultipartFile image) throws IOException {
+        validateEmailAvailable(user.getEmail());
+        validateUsernameAvailable(user.getUsername());
+
+        user.setRole(UserRole.MANAGER);
+        user.setStatus(UserStatus.PASSWORD_CHANGE_REQUIRED);
+        user = this.insert(user);
+
+        ImageUtils.saveImage(image, profileDir, user.getUsername());
+        return user;
+    }
+
+    @Transactional
+    public void changePassword(Long userId, String oldPassword, String newPassword) {
+        // Fetch to avoid stale version issues
+        User user = this.findById(userId).get();
+
+        if (!passwordEncoder.matches(oldPassword, user.getPassword())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Old password is incorrect");
+        }
+
+        if (user.isPasswordChangeRequired()) {
+            user.setStatus(UserStatus.ACTIVE);
+        }
+
+        this.update(user, newPassword);
+    }
+
     public String getImageFilename(String username) throws IOException {
         return ImageUtils.getImageFilename(profileDir, username);
     }
