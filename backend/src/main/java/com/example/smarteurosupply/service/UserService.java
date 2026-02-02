@@ -159,6 +159,24 @@ public class UserService {
         this.update(user, newPassword);
     }
 
+    @Transactional
+    public void toggleSuspendManager(Long userId) {
+        User user = this.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+
+        if (!user.getRole().equals(UserRole.MANAGER)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Only managers can be suspended or reactivated");
+        }
+
+        if (user.isSuspended()) {
+            user.setStatus(UserStatus.ACTIVE);
+        } else {
+            user.setStatus(UserStatus.SUSPENDED);
+        }
+
+        this.update(user, null);
+    }
+
     public String getImageFilename(String username) throws IOException {
         return ImageUtils.getImageFilename(profileDir, username);
     }
