@@ -12,6 +12,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -100,6 +102,7 @@ public class VehicleService {
     }
 
     @Transactional
+    @CacheEvict(value = "vehicles", key = "#vehicleId")
     public GetVehicleDTO updateImages(int vehicleId, List<MultipartFile> newImages, List<String> imagesToDelete, String baseUrl) throws IOException {
         Vehicle vehicle = vehicleRepository.findByIdWithLock(vehicleId)
                 .orElseThrow(() -> new EntityNotFoundException("Vehicle not found"));
@@ -206,6 +209,13 @@ public class VehicleService {
         vehicleRepository.deleteById(vehicleId);
     }
 
+    @Transactional(readOnly = true)
+    public GetVehicleLocationDTO getVehicleLocation(Integer locationId) {
+        VehicleLocation location = vehicleLocationRepository.findById(locationId)
+                .orElseThrow(() -> new IllegalArgumentException("Vehicle location not found"));
+        return modelMapper.map(location, GetVehicleLocationDTO.class);
+    }
+
 
     public List<DistancePointDTO> getVehicleDistance(String vehicleId, LocalDateTime from, LocalDateTime to) {
         long daysBetween = ChronoUnit.DAYS.between(from, to);
@@ -270,9 +280,11 @@ public class VehicleService {
             }
         }
 
+        if (vehicle.getStatus() != null) {
+            dto.setStatusId(vehicle.getStatus().getId());
+        }
         if (vehicle.getLocation() != null) {
-            dto.setLongitude(vehicle.getLocation().getLongitude());
-            dto.setLatitude(vehicle.getLocation().getLatitude());
+            dto.setLocationId(vehicle.getLocation().getId());
         }
 
         return dto;

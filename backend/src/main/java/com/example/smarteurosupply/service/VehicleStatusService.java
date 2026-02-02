@@ -32,15 +32,12 @@ public class VehicleStatusService {
     }
 
     @Transactional(readOnly = true)
-    public GetVehicleStatusDTO getVehicleStatus(Integer vehicleId) {
-        Vehicle vehicle = vehicleRepository.findById(vehicleId)
-                .orElseThrow(() -> new RuntimeException("Vehicle not found for id: " + vehicleId));
+    public GetVehicleStatusDTO getVehicleStatus(Integer id) {
 
-        VehicleStatus status = vehicleStatusRepository.findById(vehicle.getStatus().getId())
-                .orElseThrow(() -> new RuntimeException("VehicleStatus not found for id: " + vehicle.getStatus().getId()));
+        VehicleStatus status = vehicleStatusRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("VehicleStatus not found for id: " + id));
 
         GetVehicleStatusDTO dto = new GetVehicleStatusDTO();
-        dto.setVehicleId(vehicleId);
         dto.setVehicleStatusId(status.getId());
         dto.setIsUp(status.getIsUp());
 
