@@ -138,6 +138,7 @@ public class VehicleService {
         return updatedVehicleDTO;
     }
 
+    @Cacheable(value = "vehicle-models", key = "#brandId")
     public List<GetVehicleModelDTO> getVehicleModelsByBrandId(int brandId) {
         List<VehicleModel> vehicleModels = vehicleModelRepository.findByBrandId(brandId);
         return vehicleModels.stream()
@@ -145,6 +146,7 @@ public class VehicleService {
                 .collect(Collectors.toList());
     }
 
+    @Cacheable(value = "vehicle-brands", key = "'all'")
     public List<GetVehicleBrandDTO> getAllVehicleBrands() {
          List<VehicleBrand> vehicleBrands = vehicleBrandRepository.findAll();
          return vehicleBrands.stream()
