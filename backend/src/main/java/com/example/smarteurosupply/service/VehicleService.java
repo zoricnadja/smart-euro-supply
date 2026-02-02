@@ -149,7 +149,7 @@ public class VehicleService {
     }
 
     @Transactional(readOnly = true)
-    public Page<Vehicle> getAll(VehicleFilter filter, Pageable pageable) {
+    public Page<GetVehicleDTO> getAllDtos(VehicleFilter filter, Pageable pageable) {
         var spec = VehicleSpecification.filterBy(filter);
 
         Sort sort = createSort(filter.getSortBy(), filter.getSortDirection());
@@ -159,12 +159,7 @@ public class VehicleService {
                 sort
         );
 
-        return vehicleRepository.findAll(spec, pageRequest);
-    }
-
-    @Transactional(readOnly = true)
-    public Page<GetVehicleDTO> getAllDtos(VehicleFilter filter, Pageable pageable) {
-        return getAll(filter, pageable).map(this::mapToGetVehicleDTO);
+        return vehicleRepository.findAll(spec, pageRequest).map(this::mapToGetVehicleDTO);
     }
 
     private Sort createSort(String sortBy, String sortDirection) {
