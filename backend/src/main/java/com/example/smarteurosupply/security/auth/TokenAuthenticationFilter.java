@@ -1,6 +1,8 @@
 package com.example.smarteurosupply.security.auth;
 
 import java.io.IOException;
+import java.util.List;
+
 import com.example.smarteurosupply.util.TokenUtils;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -63,7 +65,9 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getRequestURI();
-        return path.startsWith("/api/v1/auth/") ||
+        return path.equals("/api/v1/auth/register") ||
+                path.equals("/api/v1/auth/login") ||
+                path.startsWith("/api/v1/auth/activate") ||
                 path.startsWith("/actuator/") ||
                 path.startsWith("/images/");
     }
