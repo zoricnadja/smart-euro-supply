@@ -176,13 +176,9 @@ public class VehicleService {
         return Sort.by(direction, sortField);
     }
 
-    public Vehicle findById(Integer id) {
-        return vehicleRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Vehicle not found"));
-    }
-
     @Transactional(readOnly = true)
     public GetVehicleDTO getByIdDto(Integer id, String url) throws IOException {
-        Vehicle vehicle = findById(id);
+        Vehicle vehicle = vehicleRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Vehicle not found"));
         GetVehicleDTO dto = mapToGetVehicleDTO(vehicle);
         dto.setImageUrls(getImages(id, url));
         return dto;
