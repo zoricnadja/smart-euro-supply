@@ -115,6 +115,7 @@ public class VehicleService {
     }
 
     @Transactional
+    @CacheEvict(value = "vehicles", key = "#vehicleId")
     public UpdatedVehicleDTO updateVehicle(int vehicleId, UpdateVehicleDTO updateVehicleDTO) {
         Vehicle vehicle = vehicleRepository.findById(vehicleId)
                 .orElseThrow(() -> new IllegalArgumentException("Vehicle not found"));
@@ -180,6 +181,7 @@ public class VehicleService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(value = "vehicles", key = "#id")
     public GetVehicleDTO getByIdDto(Integer id, String url) throws IOException {
         Vehicle vehicle = vehicleRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Vehicle not found"));
         GetVehicleDTO dto = mapToGetVehicleDTO(vehicle);
@@ -188,6 +190,7 @@ public class VehicleService {
     }
 
     @Transactional
+    @CacheEvict(value = "vehicles", key = "#vehicleId")
     public void deleteVehicle(int vehicleId) {
         Vehicle vehicle = vehicleRepository.findById(vehicleId).orElseThrow(() -> new IllegalArgumentException("Vehicle not found"));
 
