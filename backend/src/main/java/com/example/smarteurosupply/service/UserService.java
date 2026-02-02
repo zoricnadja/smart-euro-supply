@@ -71,6 +71,10 @@ public class UserService {
         return userRepository.findAllByRole(UserRole.MANAGER);
     }
 
+    public List<User> findAllSuperManagers() {
+        return userRepository.findAllByRole(UserRole.SUPER_MANAGER);
+    }
+
     public List<User> findAllBuyers(){
         return userRepository.findAllByRole(UserRole.BUYER);
     }
@@ -141,6 +145,16 @@ public class UserService {
 
         ImageUtils.saveImage(image, profileDir, user.getUsername());
         return user;
+    }
+
+    @Transactional
+    public User createSuperManager(User user) {
+        validateEmailAvailable(user.getEmail());
+        validateUsernameAvailable(user.getUsername());
+
+        user.setRole(UserRole.SUPER_MANAGER);
+        user.setStatus(UserStatus.PASSWORD_CHANGE_REQUIRED);
+        return this.insert(user);
     }
 
     @Transactional
