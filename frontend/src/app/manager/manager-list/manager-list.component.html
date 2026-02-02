@@ -1,0 +1,86 @@
+<div class="page baseline-content">
+  <div class="width-90 card">
+    <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; width: 100%">
+      <h2 style="margin: 0 auto; position: absolute; left: 50%; transform: translateX(-50%)">Managers</h2>
+      <div class="item-actions">
+        <button
+          mat-raised-button
+          aria-label="add manager"
+          style="background: #7ec1ee !important; margin-right: 4rem"
+          class="submit-btn"
+          type="button"
+          routerLink="/managers/new"
+        >
+          +
+        </button>
+      </div>
+    </div>
+
+    <div class="filters-section">
+      <div class="filters-row">
+        <mat-form-field class="filter-field search-field" appearance="outline">
+          <mat-label>Search</mat-label>
+          <input
+            matInput
+            [value]="searchTerm()"
+            (input)="onSearchChange($any($event.target).value)"
+            placeholder="Search by username"
+          />
+          <mat-icon matPrefix>search</mat-icon>
+          @if (searchTerm()) {
+            <button mat-icon-button matSuffix type="button" (click)="clearSearch()">
+              <mat-icon>close</mat-icon>
+            </button>
+          }
+        </mat-form-field>
+
+        <button mat-icon-button type="button" (click)="loadManagers()" aria-label="Reload">
+          <mat-icon>refresh</mat-icon>
+        </button>
+      </div>
+
+      <div class="results-info">
+        Showing {{ filteredManagers().length }} of {{ managers().length }} managers
+        @if (searchTerm()) {
+          <span class="filtered-text">(filtered)</span>
+        }
+      </div>
+    </div>
+
+    @if (loading()) {
+      <div class="empty-state">
+        <mat-spinner diameter="44"></mat-spinner>
+      </div>
+    } @else {
+      @if (filteredManagers().length === 0) {
+        <div class="empty-state">
+          <mat-icon>supervisor_account</mat-icon>
+          <p>No managers found</p>
+          @if (searchTerm()) {
+            <button mat-raised-button color="primary" (click)="clearSearch()">Clear Filters</button>
+          }
+        </div>
+      } @else {
+        <div class="list">
+          @for (manager of filteredManagers(); track manager.id) {
+            <div class="item">
+              <div class="item-content">
+                <h3>{{ manager.username }}</h3>
+                <p>
+                  {{ manager.email }}
+                  <span class="status-pill" [class.suspended]="isSuspended(manager)">{{ isSuspended(manager) ? 'SUSPENDED' : 'ACTIVE' }}</span>
+                </p>
+              </div>
+
+              <div class="item-actions">
+                <button mat-stroked-button color="warn" type="button" (click)="toggleSuspend(manager)" [disabled]="manager.role === 'SUPER_MANAGER'">
+                  {{ isSuspended(manager) ? 'Reactivate' : 'Suspend' }}
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    }
+  </div>
+</div>
