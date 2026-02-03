@@ -16,12 +16,14 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
+@Table(name = "orders")
 public class Order {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
+    @JoinColumn(name = "order_id", nullable = false)
     private List<OrderItem> orderItems;
 
     @ManyToOne
@@ -33,4 +35,6 @@ public class Order {
     private User user;
 
     private LocalDateTime date;
+
+    private Double total;
 }
