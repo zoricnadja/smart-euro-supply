@@ -60,7 +60,7 @@ public class ProductController {
         ProductResponse response = productService.findById(id);
 
         String url = request.getScheme() + "://" + request.getServerName() + "/api/v1/files/products/" + id + "/";
-        response.setImageUrl(productService.getImageUrl(id, url));
+        response.setImageUrl(productService.getImage(id, url));
 
         return ResponseEntity.ok(response);
     }
@@ -97,22 +97,16 @@ public class ProductController {
     @PreAuthorize("hasAnyAuthority('SUPER_MANAGER', 'MANAGER')")
     public ResponseEntity<ProductResponse> updateImage(
             @PathVariable Integer productId,
-            @RequestPart("image") MultipartFile image,
+            @RequestPart("newImage") List<MultipartFile> newImages,
+            @RequestPart("imageToDelete") List<String> imagesToDelete,
             HttpServletRequest request
     ) throws IOException {
         ProductResponse response = productService.findById(productId);
 
         String url = request.getScheme() + "://" + request.getServerName() + "/api/v1/files/products/" + productId + "/";
-        response.setImageUrl(productService.saveImage(image, productId, url));
+        response.setImageUrl(productService.updateImage(productId, newImages, imagesToDelete, url));
 
         return ResponseEntity.ok(response);
-    }
-
-    @DeleteMapping(value = "/{productId}/image")
-    @PreAuthorize("hasAnyAuthority('SUPER_MANAGER', 'MANAGER')")
-    public ResponseEntity<Void> deleteImage(@PathVariable Integer productId) {
-        productService.deleteImage(productId);
-        return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/{productId}")

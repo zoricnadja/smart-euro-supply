@@ -47,6 +47,7 @@ public class RedisCacheConfig {
                 configs.put("products", defaultConfig.entryTtl(Duration.ofMinutes(20)));
                 configs.put("factories", defaultConfig.entryTtl(Duration.ofMinutes(20)));
                 configs.put("factory-images", defaultConfig.entryTtl(Duration.ofMinutes(30)));
+                configs.put("product-images", defaultConfig.entryTtl(Duration.ofMinutes(30)));
 
                 return RedisCacheManager.builder(factory)
                         .cacheDefaults(defaultConfig)

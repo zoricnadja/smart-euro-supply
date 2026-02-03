@@ -116,13 +116,13 @@ public class FactoryService {
         return ImageUtils.saveImages(images, dir, url);
     }
 
-    @Cacheable(value = "factoryImages", key = "#factoryId")
+    @Cacheable(value = "factory-images", key = "#factoryId")
     public List<String> getImages(int factoryId, String url) throws IOException {
         Path dir = Paths.get(factoryDir, String.valueOf(factoryId));
         return ImageUtils.getImages(dir, url);
     }
 
-    @CacheEvict(value = "factoryImages", key = "#factoryId")
+    @CacheEvict(value = "factory-images", key = "#factoryId")
     public List<String> updateImages(
             int factoryId,
             List<MultipartFile> newImages,

@@ -24,6 +24,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -106,29 +107,22 @@ public class ProductService {
         return Sort.by(direction, sortField);
     }
 
-    public String saveImage(MultipartFile image, int productId, String baseUrl) throws IOException {
+    public String saveImage(MultipartFile image, int productId, String url) throws IOException {
         Path dir = Paths.get(productDir, String.valueOf(productId));
-        Files.createDirectories(dir);
-
-        ImageUtils.saveImage(image, dir.toString(), "image");
-
-        String filename = ImageUtils.getImageFilename(dir.toString(), "image");
-        return filename == null ? null : baseUrl + filename;
+        return ImageUtils.saveImages(List.of(image), dir, url).getFirst();
     }
 
-    public String getImageUrl(int productId, String baseUrl) throws IOException {
-        Path dir = Paths.get(productDir, String.valueOf(productId));
-        String filename = ImageUtils.getImageFilename(dir.toString(), "image");
-        return filename == null ? null : baseUrl + filename;
+    @CacheEvict(value = {"product-images", "products"}, key = "#productId")
+    public String updateImage(int productId, List<MultipartFile> newImage, List<String> imageToDelete, String baseUrl) throws IOException {
+        Path directory = Paths.get(productDir, String.valueOf(productId));
+
+        return ImageUtils.updateImages(directory, newImage, imageToDelete, baseUrl).getFirst();
     }
 
-    public void deleteImage(int productId) {
+    @Cacheable(value = "product-images", key = "#productId")
+    public String getImage(int productId, String url) throws IOException {
         Path dir = Paths.get(productDir, String.valueOf(productId));
-        try {
-            ImageUtils.clearDirectory(dir);
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to delete product image", e);
-        }
+        return ImageUtils.getImages(dir, url).getFirst();
     }
 
 }
