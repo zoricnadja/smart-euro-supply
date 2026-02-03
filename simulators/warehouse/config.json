@@ -1,16 +1,38 @@
 {
-    "sectors": [
-      {
-        "sector_id": 1,
-        "status_id": 1,
-        "temperature_id": 1,
-        "start_temperature": 8.8566
-      },
-      {
-        "sector_id": 2,
-        "status_id": 2,
-        "temperature_id": 2,
-        "start_temperature": 10.5200
-      }
-    ]
+  "warehouses" : [
+    {
+      "warehouse_id" : 1,
+      "sectors": [
+        {
+          "sector_id": 1,
+          "status_id": 1,
+          "temperature_id": 1,
+          "start_temperature": 8.8566
+        },
+        {
+          "sector_id": 2,
+          "status_id": 2,
+          "temperature_id": 2,
+          "start_temperature": 10.5200
+        }
+      ]
+    },
+    {
+      "warehouse_id": 2,
+      "sectors": [
+        {
+          "sector_id": 3,
+          "status_id": 3,
+          "temperature_id": 3,
+          "start_temperature": 8.8566
+        },
+        {
+          "sector_id": 4,
+          "status_id": 4,
+          "temperature_id": 4,
+          "start_temperature": 10.5200
+        }
+      ]
+    }
+  ]
   }

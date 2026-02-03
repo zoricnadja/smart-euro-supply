@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"flag"
 	"fmt"
 	"log"
 	"math"
@@ -19,15 +20,21 @@ type SectorConfig struct {
 	StatusID         int     `json:"status_id"`
 }
 
+type WarehouseConfig struct {
+	WarehouseID int            `json:"warehouse_id"`
+	Sectors     []SectorConfig `json:"sectors"`
+}
+
+type GlobalConfig struct {
+	Warehouses []WarehouseConfig `json:"warehouses"`
+}
+
 type SectorMessage struct {
+	WarehouseID   int     `json:"warehouse_id"`
 	SectorID      int     `json:"sector_id"`
 	TemperatureID int     `json:"temperature_id"`
 	Temperature   float64 `json:"temperature"`
 	Timestamp     string  `json:"timestamp"`
-}
-
-type GlobalConfig struct {
-	Sectors []SectorConfig `json:"sectors"`
 }
 
 type HealthCheckMessage struct {
@@ -36,6 +43,9 @@ type HealthCheckMessage struct {
 }
 
 func main() {
+	wID := flag.Int("warehouse", 1, "simulated warehouse id")
+	flag.Parse()
+
 	data, err := os.ReadFile("config.json")
 	if err != nil {
 		log.Fatalf("Read error: %v", err)
@@ -43,6 +53,18 @@ func main() {
 	var gConfig GlobalConfig
 	if err := json.Unmarshal(data, &gConfig); err != nil {
 		log.Fatalf("Error parsing JSON: %v", err)
+	}
+
+	var currentWarehouse *WarehouseConfig
+	for _, w := range gConfig.Warehouses {
+		if w.WarehouseID == *wID {
+			currentWarehouse = &w
+			break
+		}
+	}
+
+	if currentWarehouse == nil {
+		log.Fatalf("Warehouse with id %d is  not found in config!", *wID)
 	}
 
 	conn, ch := setupRabbit()
@@ -59,23 +81,19 @@ func main() {
 		}
 	}(ch)
 
-	log.Printf("Simulator started. Number of sectors: %d", len(gConfig.Sectors))
+	log.Printf("Instance started: Warehouse %d with %d sectors", currentWarehouse.WarehouseID, len(currentWarehouse.Sectors))
 
-	for _, sector := range gConfig.Sectors {
-		go simulateSector(ch, sector)
+	for _, sector := range currentWarehouse.Sectors {
+		go simulateSector(ch, currentWarehouse.WarehouseID, sector)
 	}
 
 	select {}
 }
 
-func simulateSector(ch *amqp.Channel, sData SectorConfig) {
-
-	initialDelay := time.Duration(rand.Intn(60)) * time.Second
-	time.Sleep(initialDelay)
+func simulateSector(ch *amqp.Channel, wID int, sData SectorConfig) {
+	time.Sleep(time.Duration(rand.Intn(30)) * time.Second)
 
 	currentTemp := sData.StartTemperature
-	currentTempID := sData.TemperatureID
-
 	dataTicker := time.NewTicker(10 * time.Minute)
 	healthTicker := time.NewTicker(1 * time.Minute)
 
@@ -86,21 +104,21 @@ func simulateSector(ch *amqp.Channel, sData SectorConfig) {
 
 	go func() {
 		for range healthTicker.C {
-			sendHealthCheck(ch, sData.StatusID)
+			sendHealthCheck(ch, wID, sData.StatusID)
 		}
 	}()
 
 	for range dataTicker.C {
-		timeOfDay := math.Mod(float64(time.Now().Unix()), 86400) / 86400  // 0-1 over 24 hours
-		seasonalTemp := 15 + 10*math.Sin(2*math.Pi*timeOfDay)             // ±10°C variation
-		randomDrift := (rand.Float64() - 0.5) * 2                         // ±1°C random drift
-		temperatureChange := (seasonalTemp-currentTemp)*0.1 + randomDrift // Gradual convergence
+		timeOfDay := math.Mod(float64(time.Now().Unix()), 86400) / 86400
+		seasonalTemp := 15 + 10*math.Sin(2*math.Pi*timeOfDay)
+		randomDrift := (rand.Float64() - 0.5) * 2
+		temperatureChange := (seasonalTemp-currentTemp)*0.1 + randomDrift
 
 		currentTemp += temperatureChange
 
 		msg := SectorMessage{
 			SectorID:      sData.SectorID,
-			TemperatureID: currentTempID,
+			TemperatureID: sData.TemperatureID,
 			Temperature:   currentTemp,
 			Timestamp:     time.Now().Format(time.RFC3339),
 		}
@@ -122,13 +140,13 @@ func sendSectorData(ch *amqp.Channel, msg SectorMessage) {
 		},
 	)
 	if err != nil {
-		log.Printf("Failed to send: %v", err)
+		log.Printf("[W:%d] Failed to send data: %v", msg.WarehouseID, err)
 	} else {
-		log.Printf("[DATA] Sector %d -> %.2f°C", msg.SectorID, msg.Temperature)
+		log.Printf("[DATA][W:%d] Sector %d -> %.2f°C", msg.WarehouseID, msg.SectorID, msg.Temperature)
 	}
 }
 
-func sendHealthCheck(ch *amqp.Channel, statusID int) {
+func sendHealthCheck(ch *amqp.Channel, wID int, statusID int) {
 	msg := HealthCheckMessage{
 		StatusID:  statusID,
 		Timestamp: time.Now().Format(time.RFC3339),
@@ -145,15 +163,12 @@ func sendHealthCheck(ch *amqp.Channel, statusID int) {
 		},
 	)
 	if err != nil {
-		log.Printf("Failed to send healthcheck: %v", err)
-	} else {
-		log.Printf("Healthcheck sent for sector with status %d", statusID)
+		log.Printf("[W:%d] Failed healthcheck: %v", wID, err)
 	}
 }
 
 func setupRabbit() (*amqp.Connection, *amqp.Channel) {
-	user := os.Getenv("RABBITMQ_USER")
-	pass := os.Getenv("RABBITMQ_PASS")
+	user, pass := os.Getenv("RABBITMQ_USER"), os.Getenv("RABBITMQ_PASS")
 	if user == "" {
 		user = "guest"
 	}
@@ -162,7 +177,6 @@ func setupRabbit() (*amqp.Connection, *amqp.Channel) {
 	}
 
 	rmqURL := fmt.Sprintf("amqp://%s:%s@localhost:5672/", user, pass)
-
 	conn, err := amqp.Dial(rmqURL)
 	if err != nil {
 		log.Fatalf("Conn error: %v", err)
