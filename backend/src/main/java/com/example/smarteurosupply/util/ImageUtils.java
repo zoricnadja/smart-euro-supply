@@ -17,7 +17,7 @@ public final class ImageUtils {
     private static final Set<String> ALLOWED_EXTENSIONS =
             Set.of("jpg", "jpeg", "png", "webp", "gif");
 
-    public static void saveImage(MultipartFile file, String dir, String filename) throws IOException {
+    public static Path saveImage(MultipartFile file, String dir, String filename) throws IOException {
         if (file.isEmpty()) throw new IllegalArgumentException("File is empty");
         String extension = StringUtils.getFilenameExtension(file.getOriginalFilename());
         if (extension == null) {
@@ -31,6 +31,7 @@ public final class ImageUtils {
         }
         Path targetPath = directory.resolve(filename + "." + extension);
         Files.copy(file.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
+        return targetPath;
     }
 
     public static String getImageFilename(String dir, String filename) throws IOException {

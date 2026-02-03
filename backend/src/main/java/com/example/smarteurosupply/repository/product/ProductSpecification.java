@@ -1,7 +1,7 @@
-package com.example.smarteurosupply.repository;
+package com.example.smarteurosupply.repository.product;
 
 import com.example.smarteurosupply.dto.product.ProductFilter;
-import com.example.smarteurosupply.model.Product;
+import com.example.smarteurosupply.model.product.Product;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
 

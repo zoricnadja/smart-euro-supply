@@ -1,0 +1,215 @@
+<div class="page baseline-content" *ngIf="!showCheckout()">
+  <div class="order-container">
+    <!-- Products List -->
+    <div class="products-section">
+      <div class="width-90 card">
+        <div class="modal-header">
+          <h2>Products</h2>
+        </div>
+        <div class="filters-section">
+            <div class="filters-row">
+                <mat-form-field class="filter-field search-field" appearance="outline">
+                <mat-label>Search</mat-label>
+                <input
+                    matInput
+                    [value]="searchTerm()"
+                    (input)="onSearchChange($any($event.target).value)"
+                    placeholder="Search by type, description, or category"
+                />
+                <mat-icon matPrefix>search</mat-icon>
+                @if (searchTerm()) {
+                    <button mat-icon-button matSuffix type="button" (click)="clearSearch()">
+                    <mat-icon>close</mat-icon>
+                    </button>
+                }
+                </mat-form-field>
+
+                <mat-form-field class="filter-field sort-field" appearance="outline">
+                <mat-label>Sort By</mat-label>
+                <mat-select [value]="filters.sortBy" (selectionChange)="onSortChange($event.value)">
+                    <mat-option value="type">Type</mat-option>
+                    <mat-option value="category.type">Category</mat-option>
+                    <mat-option value="price">Price</mat-option>
+                    <mat-option value="quantity">Quantity</mat-option>
+                    <mat-option value="weight">Weight</mat-option>
+                </mat-select>
+                </mat-form-field>
+
+                <button
+                mat-icon-button
+                (click)="toggleSortDirection()"
+                [matTooltip]="filters.sortDirection === 'asc' ? 'Ascending' : 'Descending'"
+                class="sort-direction-btn"
+                >
+                <mat-icon>{{ filters.sortDirection === 'asc' ? 'arrow_upward' : 'arrow_downward' }}</mat-icon>
+                </button>
+
+                <button
+                mat-stroked-button
+                (click)="clearFilters()"
+                class="clear-filters-btn"
+                [disabled]="!searchTerm()"
+                >
+                <mat-icon>clear</mat-icon>
+                Clear Filters
+                </button>
+            </div>
+
+            <div class="results-info">
+                Showing {{ products().length }} of {{ totalItems }} products
+                @if (filters.search) {
+                <span class="filtered-text">(filtered)</span>
+                }
+            </div>
+        </div>
+
+        @if (products().length === 0) {
+        <div class="empty-state">
+            <mat-icon>inventory_2</mat-icon>
+            <p>No products found</p>
+            @if (searchTerm()) {
+            <button mat-raised-button color="primary" (click)="clearFilters()">Clear Filters</button>
+            }
+        </div>
+        } @else {
+        <div class="list">
+            @for (p of products(); track p.id) {
+            <div class="item">
+                <div class="item-content">
+                <h3>{{ p.type }}</h3>
+                <p>
+                    {{ p.category.type }}  Qty: {{ p.quantity }}  Price: {{ p.price }}  Weight: {{ p.weight }}
+                </p>
+                </div>
+                <div class="item-actions">
+                <button mat-icon-button type="button" aria-label="View product details" (click)="goToDetails(p.id!)" matTooltip="View Details">
+                    <mat-icon>info</mat-icon>
+                </button>
+                <button mat-icon-button type="button" (click)="addToBasket(p)">
+                    <mat-icon style="color: #ffa500;">shopping_cart</mat-icon></button>
+                </div>
+            </div>
+            }
+        </div>
+        }
+
+        <div class="pagination" *ngIf="totalPages > 1">
+          <button mat-button (click)="prevPage()" [disabled]="currentPage === 0">
+            <mat-icon>chevron_left</mat-icon>
+          </button>
+          <span class="page-info">Page {{ currentPage + 1 }} of {{ totalPages || 1 }}</span>
+          <button mat-button (click)="nextPage()" [disabled]="currentPage + 1 >= totalPages">
+            <mat-icon>chevron_right</mat-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Basket Sidebar -->
+    <div class="basket-section">
+      <div class="basket-card">
+        <h3>
+          <mat-icon>shopping_basket</mat-icon>
+          Basket
+          <span class="badge" *ngIf="getBasketItemCount() > 0">{{ getBasketItemCount() }}</span>
+        </h3>
+
+        <div class="basket-items" *ngIf="basket().length > 0; else emptyBasket">
+          <div class="basket-item" *ngFor="let item of basket()">
+            <div class="item-info">
+              <h5>{{ item.product.type }}</h5>
+              <p class="price">{{ item.product.price | currency }}</p>
+            </div>
+            <div class="item-qty">
+              <button mat-icon-button (click)="updateQuantity(item.product.id!, item.quantity - 1)">
+                <mat-icon>remove</mat-icon>
+              </button>
+              <input type="number" [value]="item.quantity" (change)="updateQuantity(item.product.id!, +$any($event.target).value)" min="1" />
+              <button mat-icon-button (click)="updateQuantity(item.product.id!, item.quantity + 1)">
+                <mat-icon>add</mat-icon>
+              </button>
+            </div>
+            <div class="item-total">
+              <p>{{ (item.product.price * item.quantity) | currency }}</p>
+              <button mat-icon-button color="warn" (click)="removeFromBasket(item.product.id!)">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </div>
+
+          <div class="basket-summary">
+            <div class="total-row">
+              <strong>Total:</strong>
+              <strong>{{ getBasketTotal() | currency }}</strong>
+            </div>
+            <button mat-raised-button color="accent" (click)="proceedToCheckout()" class="checkout-btn" [disabled]="basket().length === 0">
+              <mat-icon>check_circle</mat-icon>
+              Proceed to Checkout
+            </button>
+          </div>
+        </div>
+
+        <ng-template #emptyBasket>
+          <div class="empty-basket">
+            <mat-icon>shopping_cart</mat-icon>
+            <p>Basket is empty</p>
+          </div>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Checkout View -->
+<div class="page baseline-content" *ngIf="showCheckout()">
+  <div class="checkout-container">
+    <div class="width-90 card">
+      <div class="modal-header">
+        <button mat-icon-button (click)="backToProducts()" class="back-btn">
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+        <h2>Checkout</h2>
+      </div>
+
+      <div class="checkout-content">
+        <!-- Order Summary -->
+        <div class="order-summary">
+          <h3>Order Summary</h3>
+          <div class="summary-items">
+            <div class="summary-item" *ngFor="let item of basket()">
+              <span>{{ item.product.type }} x {{ item.quantity }}</span>
+              <span>{{ (item.product.price * item.quantity) | currency }}</span>
+            </div>
+          </div>
+          <div class="summary-total">
+            <strong>Total: {{ getBasketTotal() | currency }}</strong>
+          </div>
+        </div>
+
+        <!-- Company Selection -->
+        <form [formGroup]="checkoutForm" class="company-selection">
+          <h3>Select Delivery Company</h3>
+          <mat-form-field class="full-width" appearance="outline">
+            <mat-label>Company</mat-label>
+            <mat-select formControlName="companyId" [disabled]="submitting">
+              <mat-option *ngFor="let c of companies" [value]="c.id">{{ c.name }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <div class="checkout-actions">
+            <button
+              mat-raised-button
+              color="primary"
+              (click)="submitOrder()"
+              [disabled]="checkoutForm.invalid || submitting"
+              class="submit-btn"
+            >
+              <mat-icon *ngIf="!submitting">check_circle</mat-icon>
+              {{ submitting ? 'Placing Order...' : 'Place Order' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

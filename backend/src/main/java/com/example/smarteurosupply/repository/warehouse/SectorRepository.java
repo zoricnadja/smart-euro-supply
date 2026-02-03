@@ -1,4 +1,4 @@
-package com.example.smarteurosupply.repository;
+package com.example.smarteurosupply.repository.warehouse;
 
 import com.example.smarteurosupply.model.warehouse.Sector;
 import org.springframework.data.jpa.repository.JpaRepository;

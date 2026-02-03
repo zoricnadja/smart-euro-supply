@@ -3,7 +3,7 @@ package com.example.smarteurosupply.controller;
 import com.example.smarteurosupply.dto.category.CategoryResponse;
 import com.example.smarteurosupply.dto.category.CreateCategoryRequest;
 import com.example.smarteurosupply.mapper.CategoryMapper;
-import com.example.smarteurosupply.model.Category;
+import com.example.smarteurosupply.model.product.Category;
 import com.example.smarteurosupply.service.CategoryService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

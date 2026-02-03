@@ -1,7 +1,6 @@
 package com.example.smarteurosupply.service;
 
 import com.example.smarteurosupply.dto.vehicle.GetVehicleStatusDTO;
-import com.example.smarteurosupply.model.Vehicle;
 import com.example.smarteurosupply.model.VehicleStatus;
 import com.example.smarteurosupply.repository.VehicleRepository;
 import com.example.smarteurosupply.repository.VehicleStatusRepository;

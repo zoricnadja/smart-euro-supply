@@ -8,7 +8,7 @@
         {{ product()?.type || 'Product Details' }}
       </h2>
 
-      <div class="item-actions">
+      <div class="item-actions" *ngIf="isManagerOrSuperManager">
         <button
           mat-icon-button
           color="warn"
@@ -26,7 +26,7 @@
       <div class="detail-section">
         <div class="section-header-row">
           <h2 class="section-heading">Image</h2>
-          <div class="item-actions">
+          <div class="item-actions"  *ngIf="isManagerOrSuperManager">
             <button
               mat-icon-button
               color="primary"
@@ -54,7 +54,7 @@
       <div class="detail-section">
         <div class="section-header-row">
           <h2 class="section-heading">Basic Information</h2>
-          <div class="item-actions">
+          <div class="item-actions"  *ngIf="isManagerOrSuperManager">
             <button
               mat-icon-button
               color="primary"

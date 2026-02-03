@@ -2,7 +2,7 @@ package com.example.smarteurosupply.mapper;
 
 import com.example.smarteurosupply.dto.CategoryDTO;
 import com.example.smarteurosupply.dto.category.CategoryResponse;
-import com.example.smarteurosupply.model.Category;
+import com.example.smarteurosupply.model.product.Category;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
