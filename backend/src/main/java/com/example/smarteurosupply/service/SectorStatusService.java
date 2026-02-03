@@ -2,7 +2,7 @@ package com.example.smarteurosupply.service;
 
 import com.example.smarteurosupply.dto.warehouse.GetSectorStatusDTO;
 import com.example.smarteurosupply.model.warehouse.SectorStatus;
-import com.example.smarteurosupply.repository.SectorStatusRepository;
+import com.example.smarteurosupply.repository.warehouse.SectorStatusRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
