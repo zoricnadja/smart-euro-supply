@@ -11,16 +11,19 @@ import com.example.smarteurosupply.model.product.Product;
 import com.example.smarteurosupply.model.product.Quantity;
 import com.example.smarteurosupply.repository.product.CategoryRepository;
 import com.example.smarteurosupply.repository.FactoryRepository;
+import com.example.smarteurosupply.repository.product.QuantityRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
 public class ProductMapper {
 
+    private final QuantityRepository quantityRepository;
     private final CategoryRepository categoryRepository;
     private final FactoryRepository factoryRepository;
 
@@ -28,17 +31,19 @@ public class ProductMapper {
         Category category = categoryRepository.findById(dto.getCategoryId())
                 .orElseThrow(() -> new IllegalArgumentException("Category not found with id " + dto.getCategoryId()));
 
-        List<Factory> factories = dto.getFactoryIds().stream()
+        Set<Factory> factories = dto.getFactoryIds().stream()
                 .map(id -> factoryRepository.findById(id)
                         .orElseThrow(() -> new IllegalArgumentException("Factory not found with id " + id)))
-                .toList();
+                .collect(Collectors.toSet());
 
         Product product = new Product();
         product.setType(dto.getType());
         product.setDescription(dto.getDescription());
+
         Quantity quantity = new Quantity();
         quantity.setValue(dto.getQuantity());
         product.setQuantity(quantity);
+
         product.setPrice(dto.getPrice());
         product.setWeight(dto.getWeight());
         product.setIsAvailable(dto.getIsAvailable());
@@ -48,12 +53,16 @@ public class ProductMapper {
     }
 
     public Product toProduct(UpdateProductRequest dto) {
+        Quantity quantity = quantityRepository.findByProductId(dto.getId()).orElseThrow(() -> new IllegalArgumentException("Quantity not found with id " + dto.getId()));
+        quantity.setValue(dto.getQuantity());
+
         Product product = new Product();
         product.setId(dto.getId());
         product.setType(dto.getType());
         product.setDescription(dto.getDescription());
-        //todo fix
-//        product.getQuantity().setValue(dto.getQuantity());
+
+        product.setQuantity(quantity);
+
         product.setPrice(dto.getPrice());
         product.setWeight(dto.getWeight());
         product.setIsAvailable(dto.getIsAvailable());
@@ -65,10 +74,10 @@ public class ProductMapper {
         }
 
         if (dto.getFactoryIds() != null) {
-            List<Factory> factories = dto.getFactoryIds().stream()
+            Set<Factory> factories = dto.getFactoryIds().stream()
                     .map(id -> factoryRepository.findById(id)
                             .orElseThrow(() -> new IllegalArgumentException("Factory not found with id " + id)))
-                    .collect(Collectors.toList());
+                    .collect(Collectors.toSet());
             product.setFactories(factories);
         }
 
