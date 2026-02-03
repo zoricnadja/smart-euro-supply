@@ -28,7 +28,7 @@ public class ProductController {
     private final ProductMapper productMapper;
 
     @GetMapping
-    @PreAuthorize("hasAnyAuthority('SUPER_MANAGER', 'MANAGER')")
+    @PreAuthorize("hasAnyAuthority('SUPER_MANAGER', 'MANAGER', 'BUYER')")
     public Page<ProductResponse> getProducts(
             @RequestParam(required = false) String search,
             @RequestParam(required = false) List<Integer> categoryIds,
