@@ -16,7 +16,6 @@ import com.example.smarteurosupply.util.PdfUtils;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -86,7 +85,9 @@ public class OrderService {
                         createdOrder.getId(), e);
             }
         }
-        assert createdOrder != null;
+        if (createdOrder == null) {
+            throw new IllegalStateException("Order creation failed");
+        }
         return orderMapper.toDto(createdOrder);
     }
 
