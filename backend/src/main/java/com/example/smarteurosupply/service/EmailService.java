@@ -260,7 +260,7 @@ public class EmailService {
     }
 
     @Async("emailTaskExecutor")
-    public void sendOrderCreatedEmailWithInvoice(String to, Order order, byte[] pdfInvoice, String baseUrl) {
+    public void sendOrderCreatedEmailWithInvoice(String to, Order order, byte[] pdfInvoice) {
         try {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
@@ -269,7 +269,7 @@ public class EmailService {
             helper.setTo(to);
             helper.setSubject("Order Confirmation #" + order.getId());
 
-            String content = getOrderCreatedContent(order, baseUrl);
+            String content = getOrderCreatedContent(order);
             helper.setText(content, true);
 
             // Attach PDF invoice
@@ -288,10 +288,7 @@ public class EmailService {
         }
     }
 
-    private String getOrderCreatedContent(Order order, String baseUrl) {
-        baseUrl = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
-        String orderLink = baseUrl + "/orders/" + order.getId();
-
+    private String getOrderCreatedContent(Order order) {
         // Calculate total
         double total = order.getOrderItems().stream()
                 .mapToDouble(item -> item.getPrice() * item.getQuantity())
@@ -372,34 +369,6 @@ public class EmailService {
                             ">
                               Your order has been successfully confirmed. Please find your invoice attached to this email.
                             </p>
-            
-                            <table align="center" cellpadding="0" cellspacing="0" role="presentation">
-                              <tr>
-                                <td align="center" bgcolor="#4894c7" style="
-                                  border-radius:5px;
-                                ">
-                                  <a href="%s" target="_blank" style="
-                                    display:inline-block;
-                                    padding:14px 26px;
-                                    font-size:15px;
-                                    font-weight:600;
-                                    color:#ffffff;
-                                    text-decoration:none;
-                                  ">
-                                    View Order Details
-                                  </a>
-                                </td>
-                              </tr>
-                            </table>
-            
-                            <p style="
-                              margin:24px 0 0;
-                              font-size:13px;
-                              color:#555;
-                              text-align:center;
-                            ">
-                              You can track your order status at any time by clicking the button above.
-                            </p>
                           </td>
                         </tr>
             
@@ -423,6 +392,6 @@ public class EmailService {
             
               </body>
             </html>
-            """, order.getId(), total, orderLink);
+            """, order.getId(), total);
     }
 }
