@@ -2,10 +2,12 @@ package com.example.smarteurosupply.controller;
 
 import com.example.smarteurosupply.dto.product.CreateOrderRequest;
 import com.example.smarteurosupply.dto.product.OrderResponse;
-import com.example.smarteurosupply.mapper.OrderMapper;
-import com.example.smarteurosupply.model.product.Order;
+import com.example.smarteurosupply.model.user.User;
 import com.example.smarteurosupply.service.OrderService;
-import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.Authentication;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +18,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import jakarta.validation.Valid;
 
+import java.util.Objects;
+
 
 @Controller
 @RequestMapping(value = "/api/v1/orders")
@@ -23,16 +27,25 @@ import jakarta.validation.Valid;
 public class OrderController {
 
     private final OrderService orderService;
-    private final OrderMapper orderMapper;
+
     @PostMapping
     @PreAuthorize("hasAuthority('BUYER')")
     public ResponseEntity<OrderResponse> createOrder(
-            @RequestBody @Valid CreateOrderRequest dto,
-            HttpServletRequest request
+            @RequestBody @Valid CreateOrderRequest dto
     ) {
-        Order order = orderMapper.toOrder(dto);
-        String baseUrl = request.getScheme() + "://" + request.getServerName();
-        orderService.create(order, baseUrl);
-        return new ResponseEntity<>(orderMapper.toDto(order), HttpStatus.CREATED);
+        User user = (User) Objects.requireNonNull(SecurityContextHolder.getContext().getAuthentication()).getPrincipal();
+
+        OrderResponse response = orderService.create(dto, user);
+        return new ResponseEntity<>(response, HttpStatus.CREATED);
+    }
+
+    @GetMapping("/my")
+    @PreAuthorize("hasAuthority('BUYER')")
+    @ResponseBody
+    public ResponseEntity<java.util.List<OrderResponse>> myOrders() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        User principal = (auth != null && auth.getPrincipal() instanceof User) ? (User) auth.getPrincipal() : null;
+        java.util.List<OrderResponse> dto = orderService.getOrdersForUserResponses(principal);
+        return new ResponseEntity<>(dto, HttpStatus.OK);
     }
 }
