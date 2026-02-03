@@ -14,6 +14,7 @@ import { WarehouseModuleModule } from './warehouse/warehouse-module';
 import { ProductsModule } from './products/products-module';
 import {VehicleModule} from './vehicle/vehicle-module';
 import {CompanyModule} from './company/company-module';
+import { OrdersModule } from './orders/orders-module';
 
 @NgModule({
   declarations: [
@@ -32,6 +33,7 @@ import {CompanyModule} from './company/company-module';
     VehicleModule,
     AuthModule,
     CompanyModule,
+    OrdersModule,
   ],
   providers: [
     provideBrowserGlobalErrorListeners(),

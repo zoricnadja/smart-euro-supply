@@ -26,6 +26,8 @@ import {DistanceStatsComponent} from './vehicle/distance-stats/distance-stats.co
 import { TemperatureStatsComponent } from './warehouse/temperature-stats/temperature-stats.component';
 import { ManagerListComponent } from './manager/manager-list/manager-list.component';
 import { ChangePasswordComponent } from './auth/change-password/change-password.component';
+import { CreateOrderComponent } from './orders/create-order/create-order.component';
+import { MyOrdersComponent } from './orders/my-orders/my-orders.component';
 
 const routes: Routes = [
   {path: '', component : HomeComponent},
@@ -53,10 +55,14 @@ const routes: Routes = [
     { path: ':id', component: FactoryDetailsComponent },
   ], canActivate: [AuthGuard, StatusGuard, RoleGuard], data: { roles: ['SUPER_MANAGER', 'MANAGER'] } },
   { path: 'products', children: [
-    { path: '', component: ProductListComponent },
-    { path: 'new', component: CreateProductComponent, canActivate: [AuthGuard, StatusGuard, RoleGuard], data: { roles: ['SUPER_MANAGER', 'MANAGER'] } },
-    { path: ':id', component: ProductDetailsComponent },
-  ], canActivate: [AuthGuard, StatusGuard, RoleGuard], data: { roles: ['SUPER_MANAGER', 'MANAGER'] } },
+      { path: '', component: ProductListComponent },
+      { path: 'new', component: CreateProductComponent, canActivate: [AuthGuard, StatusGuard, RoleGuard], data: { roles: ['SUPER_MANAGER', 'MANAGER'] } },
+    ], canActivate: [AuthGuard, RoleGuard], data: { roles: ['SUPER_MANAGER', 'MANAGER'] } },
+  { path: 'products/:id', component: ProductDetailsComponent, canActivate: [AuthGuard, StatusGuard, RoleGuard], data: { roles: ['BUYER', 'MANAGER', 'SUPER_MANAGER'] } },
+  { path: 'orders', children: [
+    { path: '', component: MyOrdersComponent },
+    { path: 'new', component: CreateOrderComponent },
+  ], canActivate: [AuthGuard, RoleGuard], data: { roles: ['BUYER'] } },
   { path: 'forbidden', component: ForbiddenComponent},
   {path:'create-vehicle',component : CreateVehicleComponent},
   { path: 'vehicles', children: [

@@ -11,6 +11,8 @@ import {
   ConfirmDialogData,
 } from '../../shared/confirm-dialog.component/confirm-dialog.component';
 import { ProductBasicInfoDialogComponent } from '../product-basic-info-dialog/product-basic-info-dialog.component';
+import { AuthService } from '../../services/auth.service';
+import { UserService } from '../../services/user.service';
 
 @Component({
   selector: 'app-product-details',
@@ -28,6 +30,7 @@ export class ProductDetailsComponent {
 
   product = signal<Product | null>(null);
   productId = signal<number | null>(null);
+  isManagerOrSuperManager = inject(AuthService).getRole() === 'MANAGER' || inject(AuthService).getRole() === 'SUPER_MANAGER';
 
   constructor() {
     this.route.paramMap.subscribe((params) => {

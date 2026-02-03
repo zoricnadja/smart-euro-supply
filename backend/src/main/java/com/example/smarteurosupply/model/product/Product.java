@@ -1,15 +1,8 @@
-package com.example.smarteurosupply.model;
+package com.example.smarteurosupply.model.product;
 
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToMany;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.Table;
+import com.example.smarteurosupply.model.BaseEntity;
+import com.example.smarteurosupply.model.Factory;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -31,7 +24,10 @@ public class Product extends BaseEntity {
 
     private String type;
     private String description;
-    private Double quantity;
+
+    @OneToOne(cascade = CascadeType.PERSIST)
+    @JoinColumn(name = "quantity_id")
+    private Quantity quantity;
     private Double price;
     private Double weight;
     private Boolean isAvailable;
@@ -42,6 +38,9 @@ public class Product extends BaseEntity {
     @OneToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "product_id")
     private List<Factory> factories = new ArrayList<>();
+
+    @Version
+    private Integer version;
 }
 
 

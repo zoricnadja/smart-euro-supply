@@ -12,12 +12,16 @@ import com.example.smarteurosupply.repository.CityRepository;
 import com.example.smarteurosupply.repository.CompanyRepository;
 import com.example.smarteurosupply.util.DocumentUtils;
 import com.example.smarteurosupply.util.ImageUtils;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -27,6 +31,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 
+import javax.naming.AuthenticationException;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
@@ -95,7 +100,8 @@ public class CompanyService {
     }
 
     @Transactional(readOnly = true)
-    public CompanyResponse getCompanyDto(Integer id, String imagesUrl, String proofUrl) throws IOException {
+    @Cacheable(value = "companies", key = "#id")
+    public CompanyResponse getCompanyDto(Integer id, String imagesUrl, String proofUrl) throws IOException, AuthenticationException {
         Company company = companyRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Company not found"));
         return mapCompanyToResponse(company, imagesUrl, proofUrl);
     }
@@ -145,6 +151,7 @@ public class CompanyService {
         });
     }
 
+    @CacheEvict(value = "companies", key = "#companyReviewRequest.companyId")
     public void submitCompanyReview(CompanyReviewRequest companyReviewRequest, String baseUrl){
         Company company = transactionTemplate.execute(status -> {
             Company comp = companyRepository.findById(companyReviewRequest.getCompanyId())
@@ -165,6 +172,26 @@ public class CompanyService {
                 emailService.sendCompanyApprovedEmail(company.getOwner().getEmail(), baseUrl);
             } else {
                 emailService.sendCompanyDeniedEmail(company.getOwner().getEmail(), companyReviewRequest.getReason(), baseUrl);
+            }
+        }
+    }
+
+    public void authorizeCompany(int companyId) throws AuthenticationException {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || auth.getPrincipal() == null) {
+            throw new AuthenticationException("Authenticated user required");
+        }
+
+        User currentUser = (User) auth.getPrincipal();
+        String roleName = currentUser.getRole() == null ? "" : currentUser.getRole().name();
+
+        if ("BUYER".equals(roleName)) {
+            Company company = companyRepository.findById(companyId)
+                    .orElseThrow(() -> new EntityNotFoundException("Company not found"));
+
+            if (company.getOwner() != null && company.getOwner().getId() != null
+                    && !company.getOwner().getId().equals(currentUser.getId())) {
+                throw new AuthorizationDeniedException("Access denied");
             }
         }
     }

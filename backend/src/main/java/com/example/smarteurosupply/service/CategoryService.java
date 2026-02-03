@@ -1,7 +1,7 @@
 package com.example.smarteurosupply.service;
 
-import com.example.smarteurosupply.model.Category;
-import com.example.smarteurosupply.repository.CategoryRepository;
+import com.example.smarteurosupply.model.product.Category;
+import com.example.smarteurosupply.repository.product.CategoryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
