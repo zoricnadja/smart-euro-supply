@@ -8,7 +8,7 @@ import {
   Vehicle,
   VehicleFilters,
   DistancePoint,
-  VehicleStatus
+  VehicleStatus, VehicleLocation
 } from '../models/vehicle.model';
 import { Page } from '../models/page.model';
 
@@ -72,7 +72,11 @@ export class VehicleService {
   }
 
   getVehicleStatusById(id: number): Observable<VehicleStatus> {
-    return this.http.get<VehicleStatus>(`${environment.apiUrl}/vehicles/${id}/status`);
+    return this.http.get<VehicleStatus>(`${environment.apiUrl}/vehicle-statuses/${id}`);
+  }
+
+  getVehicleLocationById(id: number): Observable<VehicleLocation> {
+    return this.http.get<VehicleLocation>(`${environment.apiUrl}/vehicle-locations/${id}`);
   }
 
   deleteVehicle(id: number): Observable<void> {

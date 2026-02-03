@@ -92,12 +92,6 @@ public class VehicleController {
         return ResponseEntity.ok(vehicleService.getByIdDto(id, url));
     }
 
-    @GetMapping("/{id}/status")
-    @PreAuthorize("hasAnyAuthority('MANAGER','SUPER_MANAGER')")
-    public ResponseEntity<GetVehicleStatusDTO> getVehicleStatusById(@PathVariable Integer id, HttpServletRequest request) throws IOException {
-        return ResponseEntity.ok(vehicleStatusService.getVehicleStatus(id));
-    }
-
     @GetMapping("/models/{brandId}")
     public ResponseEntity<List<GetVehicleModelDTO>> getVehicleModelsByBrandId(@PathVariable int brandId) {
         List<GetVehicleModelDTO> vehicleModels = vehicleService.getVehicleModelsByBrandId(brandId);

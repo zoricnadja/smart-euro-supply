@@ -12,6 +12,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -100,6 +102,7 @@ public class VehicleService {
     }
 
     @Transactional
+    @CacheEvict(value = "vehicles", key = "#vehicleId")
     public GetVehicleDTO updateImages(int vehicleId, List<MultipartFile> newImages, List<String> imagesToDelete, String baseUrl) throws IOException {
         Vehicle vehicle = vehicleRepository.findByIdWithLock(vehicleId)
                 .orElseThrow(() -> new EntityNotFoundException("Vehicle not found"));
@@ -112,6 +115,7 @@ public class VehicleService {
     }
 
     @Transactional
+    @CacheEvict(value = "vehicles", key = "#vehicleId")
     public UpdatedVehicleDTO updateVehicle(int vehicleId, UpdateVehicleDTO updateVehicleDTO) {
         Vehicle vehicle = vehicleRepository.findById(vehicleId)
                 .orElseThrow(() -> new IllegalArgumentException("Vehicle not found"));
@@ -134,6 +138,7 @@ public class VehicleService {
         return updatedVehicleDTO;
     }
 
+    @Cacheable(value = "vehicle-models", key = "#brandId")
     public List<GetVehicleModelDTO> getVehicleModelsByBrandId(int brandId) {
         List<VehicleModel> vehicleModels = vehicleModelRepository.findByBrandId(brandId);
         return vehicleModels.stream()
@@ -141,6 +146,7 @@ public class VehicleService {
                 .collect(Collectors.toList());
     }
 
+    @Cacheable(value = "vehicle-brands", key = "'all'")
     public List<GetVehicleBrandDTO> getAllVehicleBrands() {
          List<VehicleBrand> vehicleBrands = vehicleBrandRepository.findAll();
          return vehicleBrands.stream()
@@ -149,7 +155,7 @@ public class VehicleService {
     }
 
     @Transactional(readOnly = true)
-    public Page<Vehicle> getAll(VehicleFilter filter, Pageable pageable) {
+    public Page<GetVehicleDTO> getAllDtos(VehicleFilter filter, Pageable pageable) {
         var spec = VehicleSpecification.filterBy(filter);
 
         Sort sort = createSort(filter.getSortBy(), filter.getSortDirection());
@@ -159,12 +165,7 @@ public class VehicleService {
                 sort
         );
 
-        return vehicleRepository.findAll(spec, pageRequest);
-    }
-
-    @Transactional(readOnly = true)
-    public Page<GetVehicleDTO> getAllDtos(VehicleFilter filter, Pageable pageable) {
-        return getAll(filter, pageable).map(this::mapToGetVehicleDTO);
+        return vehicleRepository.findAll(spec, pageRequest).map(this::mapToGetVehicleDTO);
     }
 
     private Sort createSort(String sortBy, String sortDirection) {
@@ -181,19 +182,17 @@ public class VehicleService {
         return Sort.by(direction, sortField);
     }
 
-    public Vehicle findById(Integer id) {
-        return vehicleRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Vehicle not found"));
-    }
-
     @Transactional(readOnly = true)
+    @Cacheable(value = "vehicles", key = "#id")
     public GetVehicleDTO getByIdDto(Integer id, String url) throws IOException {
-        Vehicle vehicle = findById(id);
+        Vehicle vehicle = vehicleRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Vehicle not found"));
         GetVehicleDTO dto = mapToGetVehicleDTO(vehicle);
         dto.setImageUrls(getImages(id, url));
         return dto;
     }
 
     @Transactional
+    @CacheEvict(value = "vehicles", key = "#vehicleId")
     public void deleteVehicle(int vehicleId) {
         Vehicle vehicle = vehicleRepository.findById(vehicleId).orElseThrow(() -> new IllegalArgumentException("Vehicle not found"));
 
@@ -213,6 +212,13 @@ public class VehicleService {
         }
 
         vehicleRepository.deleteById(vehicleId);
+    }
+
+    @Transactional(readOnly = true)
+    public GetVehicleLocationDTO getVehicleLocation(Integer locationId) {
+        VehicleLocation location = vehicleLocationRepository.findById(locationId)
+                .orElseThrow(() -> new IllegalArgumentException("Vehicle location not found"));
+        return modelMapper.map(location, GetVehicleLocationDTO.class);
     }
 
 
@@ -279,9 +285,11 @@ public class VehicleService {
             }
         }
 
+        if (vehicle.getStatus() != null) {
+            dto.setStatusId(vehicle.getStatus().getId());
+        }
         if (vehicle.getLocation() != null) {
-            dto.setLongitude(vehicle.getLocation().getLongitude());
-            dto.setLatitude(vehicle.getLocation().getLatitude());
+            dto.setLocationId(vehicle.getLocation().getId());
         }
 
         return dto;

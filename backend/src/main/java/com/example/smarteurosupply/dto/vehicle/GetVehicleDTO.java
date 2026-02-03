@@ -2,10 +2,11 @@ package com.example.smarteurosupply.dto.vehicle;
 
 import lombok.Data;
 
+import java.io.Serializable;
 import java.util.List;
 
 @Data
-public class GetVehicleDTO {
+public class GetVehicleDTO implements Serializable {
     private int id;
     private String licensePlate;
     private float weightLimit;
@@ -16,6 +17,6 @@ public class GetVehicleDTO {
     private int brandId;
     private String brandName;
 
-    private Float longitude;
-    private Float latitude;
+    private Integer statusId;
+    private Integer locationId;
 }

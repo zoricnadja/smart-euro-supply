@@ -42,7 +42,7 @@ public class CompanyController {
     public ResponseEntity<CompanyResponse> getCompanyById(@PathVariable Integer id, HttpServletRequest request) throws IOException, AuthenticationException {
         String imagesUrl = request.getScheme() + "://" + request.getServerName() + "/api/v1/files/companies/" + id + "/";
         String proofUrl = request.getScheme() + "://" + request.getServerName() + "/api/v1/files/companies/" + id + "/proofs/";
-
+        companyService.authorizeCompany(id);
         CompanyResponse response = companyService.getCompanyDto(id, imagesUrl, proofUrl);
         return ResponseEntity.ok(response);
     }

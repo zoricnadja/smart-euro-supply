@@ -17,6 +17,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.authorization.AuthorizationDeniedException;
@@ -98,8 +100,8 @@ public class CompanyService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(value = "companies", key = "#id")
     public CompanyResponse getCompanyDto(Integer id, String imagesUrl, String proofUrl) throws IOException, AuthenticationException {
-        authorizeCompany(id);
         Company company = companyRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Company not found"));
         return mapCompanyToResponse(company, imagesUrl, proofUrl);
     }
@@ -149,6 +151,7 @@ public class CompanyService {
         });
     }
 
+    @CacheEvict(value = "companies", key = "#companyReviewRequest.companyId")
     public void submitCompanyReview(CompanyReviewRequest companyReviewRequest, String baseUrl){
         Company company = transactionTemplate.execute(status -> {
             Company comp = companyRepository.findById(companyReviewRequest.getCompanyId())

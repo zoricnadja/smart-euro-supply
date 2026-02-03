@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef, AfterViewInit, ViewChild, ElementRef } from '@angular/core';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
-import {Vehicle, VehicleStatus} from '../../models/vehicle.model';
+import {Vehicle, VehicleLocation, VehicleStatus} from '../../models/vehicle.model';
 import { VehicleService } from '../../services/vehicle.service';
 import { ImageUploadDialogComponent } from '../../shared/image-upload-dialog/image-upload-dialog.component';
 import { UpdateVehicleDialogComponent } from '../update-vehicle-dialog/update-vehicle-dialog.component';
@@ -28,6 +28,7 @@ export class VehicleDetailsComponent implements OnInit, AfterViewInit {
 
   vehicle: Vehicle | null = null;
   vehicleStatus: VehicleStatus | null = null;
+  vehicleLocation: VehicleLocation | null = null;
   vehicleId = 0;
 
   constructor(
@@ -43,7 +44,6 @@ export class VehicleDetailsComponent implements OnInit, AfterViewInit {
     this.route.params.subscribe(params => {
       this.vehicleId = +params['id'];
       this.loadVehicle(this.vehicleId);
-      this.loadVehicleStatus(this.vehicleId);
     });
   }
 
@@ -82,9 +82,9 @@ export class VehicleDetailsComponent implements OnInit, AfterViewInit {
       this.map.whenReady(() => { try { this.map?.invalidateSize(); } catch(e){} });
     } catch (e) {  }
 
-    if (this.vehicle && this.vehicle.latitude != null && this.vehicle.longitude != null) {
-      this.setMarker(this.vehicle.latitude, this.vehicle.longitude);
-      this.map.setView([this.vehicle.latitude, this.vehicle.longitude], 12);
+    if (this.vehicleLocation && this.vehicleLocation.latitude != null && this.vehicleLocation.longitude != null) {
+      this.setMarker(this.vehicleLocation.latitude, this.vehicleLocation.longitude);
+      this.map.setView([this.vehicleLocation.latitude, this.vehicleLocation.longitude], 12);
       setTimeout(() => { try { this.map?.invalidateSize(); } catch(e){} }, 300);
     }
   }
@@ -94,14 +94,10 @@ export class VehicleDetailsComponent implements OnInit, AfterViewInit {
       next: (v) => {
         this.vehicle = v;
         this.cdr.detectChanges();
-        // initialize map if now available (map container exists only when template rendered)
-        setTimeout(() => this.ensureMapInitialized(), 50);
-        // set marker if map is initialized
-        if (this.map && this.vehicle.latitude != null && this.vehicle.longitude != null) {
-          this.setMarker(this.vehicle.latitude, this.vehicle.longitude);
-          this.map.setView([this.vehicle.latitude, this.vehicle.longitude], 12);
-          setTimeout(() => { try { this.map?.invalidateSize(); } catch(e){} }, 300);
-        }
+        if(v.statusId)
+          this.loadVehicleStatus(v.statusId);
+        if(v.locationId)
+          this.loadVehicleLocation(v.locationId);
       },
       error: (err) => console.error('Error fetching vehicle:', err)
     });
@@ -111,8 +107,26 @@ export class VehicleDetailsComponent implements OnInit, AfterViewInit {
     this.vehicleService.getVehicleStatusById(id).subscribe({
       next: (v) => {
         this.vehicleStatus = v;
+        this.cdr.detectChanges();
       },
       error: (err) => console.error('Error fetching vehicle status:', err)
+    });
+  }
+
+  private loadVehicleLocation(id: number): void {
+    this.vehicleService.getVehicleLocationById(id).subscribe({
+      next: (v) => {
+        this.vehicleLocation = v;
+        this.cdr.detectChanges();
+        setTimeout(() => this.ensureMapInitialized(), 50);
+        // set marker if map is initialized
+        if (this.map && this.vehicleLocation && this.vehicleLocation.latitude != null && this.vehicleLocation.longitude != null) {
+          this.setMarker(this.vehicleLocation.latitude, this.vehicleLocation.longitude);
+          this.map.setView([this.vehicleLocation.latitude, this.vehicleLocation.longitude], 12);
+          setTimeout(() => { try { this.map?.invalidateSize(); } catch(e){} }, 300);
+        }
+      },
+      error: (err) => console.error('Error fetching vehicle location:', err)
     });
   }
 
