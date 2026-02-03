@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class OrderItemDTO {
-    private ProductResponse product;
+public class OrderItemRequest {
+    private int productId;
     private int quantity;
 }

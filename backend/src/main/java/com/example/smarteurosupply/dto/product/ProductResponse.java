@@ -11,7 +11,7 @@ public class ProductResponse {
     private Integer id;
     private String type;
     private String description;
-    private Double quantity;
+    private Integer quantity;
     private Double price;
     private Double weight;
     private Boolean isAvailable;

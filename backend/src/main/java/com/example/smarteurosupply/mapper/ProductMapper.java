@@ -36,8 +36,9 @@ public class ProductMapper {
         Product product = new Product();
         product.setType(dto.getType());
         product.setDescription(dto.getDescription());
-        //TODO: change
-        product.setQuantity(new Quantity());
+        Quantity quantity = new Quantity();
+        quantity.setValue(dto.getQuantity());
+        product.setQuantity(quantity);
         product.setPrice(dto.getPrice());
         product.setWeight(dto.getWeight());
         product.setIsAvailable(dto.getIsAvailable());
@@ -51,8 +52,8 @@ public class ProductMapper {
         product.setId(dto.getId());
         product.setType(dto.getType());
         product.setDescription(dto.getDescription());
-        //TODO: change
-        product.getQuantity().setValue(dto.getQuantity().intValue());
+        //todo fix
+//        product.getQuantity().setValue(dto.getQuantity());
         product.setPrice(dto.getPrice());
         product.setWeight(dto.getWeight());
         product.setIsAvailable(dto.getIsAvailable());
@@ -79,7 +80,7 @@ public class ProductMapper {
         dto.setId(product.getId());
         dto.setType(product.getType());
         dto.setDescription(product.getDescription());
-        dto.setQuantity(Double.valueOf(product.getQuantity().getValue()));
+        dto.setQuantity(product.getQuantity().getValue());
         dto.setPrice(product.getPrice());
         dto.setWeight(product.getWeight());
         dto.setIsAvailable(product.getIsAvailable());

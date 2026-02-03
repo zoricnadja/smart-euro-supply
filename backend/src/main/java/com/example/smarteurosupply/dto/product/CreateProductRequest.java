@@ -25,7 +25,7 @@ public class CreateProductRequest {
 
     @NotNull(message = "Quantity is required")
     @PositiveOrZero(message = "Quantity must be >= 0")
-    private Double quantity;
+    private Integer quantity;
 
     @NotNull(message = "Price is required")
     @PositiveOrZero(message = "Price must be >= 0")
