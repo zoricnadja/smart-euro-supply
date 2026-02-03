@@ -64,7 +64,9 @@
         @if (company.imageUrls && company.imageUrls.length > 0) {
           <div class="image-gallery">
             @for (imgUrl of company.imageUrls; track $index) {
-              <img [src]="imgUrl" alt="Company image" (click)="openProof(imgUrl)" />
+              @if (imgUrl | secureImage | async; as safeUrl) {
+                <img [src]="safeUrl" alt="Company image" (click)="openProof(imgUrl)"/>
+              }
             }
           </div>
         } @else {
@@ -104,7 +106,13 @@
               <div class="proof-card">
                 <div class="proof-info">
                   @if (isImage(url)) {
-                    <img class="proof-thumb" [src]="url" [alt]="getFileName(url)" (click)="openProof(url)" />
+                    @if (url | secureImage | async; as safeUrl) {
+                      <img class="proof-thumb"
+                           [src]="safeUrl"
+                           [alt]="getFileName(url)"
+                           (click)="openProof(url)"
+                           style="cursor: pointer"/>
+                    }
                   } @else if (isPdf(url)) {
                     <div class="pdf-thumb"><mat-icon>picture_as_pdf</mat-icon></div>
                   } @else {

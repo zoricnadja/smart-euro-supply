@@ -23,6 +23,8 @@ public class Vehicle {
     VehicleModel model;
     @OneToOne
     VehicleLocation location;
+    @OneToOne
+    VehicleStatus status;
     @Version
     private Integer version;
 }

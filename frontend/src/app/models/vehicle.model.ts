@@ -40,3 +40,9 @@ export interface DistancePoint {
   time: string;
   distance: number;
 }
+
+export interface VehicleStatus{
+  vehicleId: number;
+  vehicleStatusId: number;
+  isUp: boolean;
+}

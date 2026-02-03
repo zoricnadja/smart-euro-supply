@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import jakarta.servlet.http.HttpServletRequest;
 
+import javax.naming.AuthenticationException;
 import java.io.IOException;
 import java.util.List;
 
@@ -38,7 +39,7 @@ public class CompanyController {
 
     @PreAuthorize("hasAnyAuthority('BUYER','SUPER_MANAGER', 'MANAGER')")
     @GetMapping("/{id}")
-    public ResponseEntity<CompanyResponse> getCompanyById(@PathVariable Integer id, HttpServletRequest request) throws IOException {
+    public ResponseEntity<CompanyResponse> getCompanyById(@PathVariable Integer id, HttpServletRequest request) throws IOException, AuthenticationException {
         String imagesUrl = request.getScheme() + "://" + request.getServerName() + "/api/v1/files/companies/" + id + "/";
         String proofUrl = request.getScheme() + "://" + request.getServerName() + "/api/v1/files/companies/" + id + "/proofs/";
 

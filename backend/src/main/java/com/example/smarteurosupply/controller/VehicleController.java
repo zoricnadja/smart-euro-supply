@@ -2,8 +2,10 @@ package com.example.smarteurosupply.controller;
 
 import com.example.smarteurosupply.dto.vehicle.*;
 import com.example.smarteurosupply.service.VehicleService;
+import com.example.smarteurosupply.service.VehicleStatusService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -20,13 +22,10 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/vehicles")
+@RequiredArgsConstructor
 public class VehicleController {
     private final VehicleService vehicleService;
-
-    @Autowired
-    public VehicleController(VehicleService vehicleService) {
-        this.vehicleService = vehicleService;
-    }
+    private final VehicleStatusService vehicleStatusService;
 
     @PostMapping(consumes = {"multipart/form-data"})
     @PreAuthorize("hasAnyAuthority('MANAGER','SUPER_MANAGER')")
@@ -91,6 +90,12 @@ public class VehicleController {
     public ResponseEntity<GetVehicleDTO> getVehicleById(@PathVariable Integer id, HttpServletRequest request) throws IOException {
         String url = request.getScheme() + "://" + request.getServerName() + "/api/v1/files/vehicles/" + id + "/";
         return ResponseEntity.ok(vehicleService.getByIdDto(id, url));
+    }
+
+    @GetMapping("/{id}/status")
+    @PreAuthorize("hasAnyAuthority('MANAGER','SUPER_MANAGER')")
+    public ResponseEntity<GetVehicleStatusDTO> getVehicleStatusById(@PathVariable Integer id, HttpServletRequest request) throws IOException {
+        return ResponseEntity.ok(vehicleStatusService.getVehicleStatus(id));
     }
 
     @GetMapping("/models/{brandId}")
