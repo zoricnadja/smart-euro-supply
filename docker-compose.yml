@@ -219,6 +219,25 @@ services:
     networks:
       - app-network
 
+  healthcheck-vehicle:
+    build: ./persisters/healthcheck/vehicle
+    container_name: healthcheck-vehicle
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+      - RABBITMQ_USER=${RABBITMQ_USER}
+      - RABBITMQ_PASS=${RABBITMQ_PASS}
+      - INFLUX_TOKEN=${INFLUX_TOKEN}
+      - INFLUX_ORG=${INFLUX_ORG}
+      - INFLUX_BUCKET=vehicle_healthcheck
+      - TZ=Europe/Belgrade
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+    networks:
+      - app-network
+
   redis:
     image: redis:7-alpine
     container_name: redis-smarteurosupply

@@ -556,3 +556,18 @@ button[mat-mini-fab]:hover {
   transform: translateY(-2px);
   box-shadow: 0 4px 8px rgba(72, 148, 199, 0.25) !important;
 }
+
+.status-chip { font-weight:600; height: 28px; padding: 0 8px; font-size: 0.85rem; }
+
+
+.status-chip.chip-online {
+  background-color: #dcfce7 !important;
+  color: #14532d !important;
+  border: 1px solid rgba(20,83,45,0.08) !important;
+}
+
+.status-chip.chip-offline {
+  background-color: #fee2e2 !important;
+  color: #991b1b !important;
+  border: 1px solid rgba(153,27,27,0.12) !important;
+}

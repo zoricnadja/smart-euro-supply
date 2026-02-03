@@ -3,6 +3,7 @@
     <div class="details-header" style="display: flex; justify-content:space-between;align-items: center;width: 100%;">
       <h2 style="margin: 0 auto; position: absolute; left: 50%; transform: translateX(-50%);">{{ vehicle?.licensePlate || 'Vehicle Details' }}</h2>
       <div class="item-actions">
+        <mat-chip class="status-chip" [class.chip-online]="vehicleStatus?.isUp" [class.chip-offline]="!vehicleStatus?.isUp">{{ vehicleStatus?.isUp? 'ONLINE':'OFFLINE' }}</mat-chip>
         <button
           mat-icon-button
           color="primary"
@@ -41,8 +42,10 @@
 
         @if (vehicle.imageUrls && vehicle.imageUrls.length > 0) {
           <div class="image-gallery">
-            @for (imageUrl of vehicle.imageUrls; track $index) {
-              <img [src]="imageUrl" alt="Vehicle image" />
+            @for (imgUrl of vehicle.imageUrls; track $index) {
+              @if (imgUrl | secureImage | async; as safeUrl) {
+                <img [src]="safeUrl" alt="Vehicle image"/>
+              }
             }
           </div>
         } @else {
@@ -99,7 +102,7 @@
           <div #mapContainer class="map-container" style="height:320px; width:100%; border-radius:8px; overflow:hidden;"></div>
 
           <div class="coords">
-            Lat: {{ vehicle.latitude }}, Lng: {{ vehicle.longitude }}
+            Lat: {{ vehicleLocation?.latitude }}, Lng: {{ vehicleLocation?.longitude }}
           </div>
         </div>
       </div>

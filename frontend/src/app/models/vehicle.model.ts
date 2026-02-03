@@ -22,8 +22,8 @@ export interface VehicleBasicInfo {
   modelName: string;
   brandId: number;
   brandName: string;
-  longitude?: number;
-  latitude?: number;
+  statusId?: number;
+  locationId?: number;
 }
 
 export interface VehicleFilters {
@@ -39,4 +39,15 @@ export interface VehicleFilters {
 export interface DistancePoint {
   time: string;
   distance: number;
+}
+
+export interface VehicleStatus{
+  vehicleStatusId: number;
+  isUp: boolean;
+}
+
+export interface VehicleLocation{
+  id: number;
+  longitude: number;
+  latitude: number;
 }

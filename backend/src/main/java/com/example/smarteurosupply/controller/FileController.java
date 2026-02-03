@@ -1,5 +1,6 @@
 package com.example.smarteurosupply.controller;
 
+import com.example.smarteurosupply.service.CompanyService;
 import com.example.smarteurosupply.service.UserService;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -9,6 +10,10 @@ import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
 
+import com.example.smarteurosupply.repository.CompanyRepository;
+
+import javax.naming.AuthenticationException;
+
 @Slf4j
 @RestController
 @RequestMapping("/api/v1/files")
@@ -16,6 +21,8 @@ import java.io.IOException;
 public class FileController {
 
     private final UserService userService;
+    private final CompanyRepository companyRepository;
+    private final CompanyService companyService;
 
     @GetMapping("/profiles/{username}")
     public void getProfileImage(
@@ -42,8 +49,7 @@ public class FileController {
         response.setHeader("Cache-Control", "public, max-age=86400");
     }
 
-    //TODO: Add authentication
-
+    @PreAuthorize("hasAnyAuthority('MANAGER','SUPER_MANAGER')")
     @GetMapping("/vehicles/{vehicleId}/{filename}")
     public void getVehicleImages(
             @PathVariable int vehicleId,
@@ -56,11 +62,15 @@ public class FileController {
         response.setHeader("Cache-Control", "public, max-age=86400");
     }
 
+
+    @PreAuthorize("hasAnyAuthority('MANAGER','SUPER_MANAGER', 'BUYER')")
     @GetMapping("/companies/{companyId}/{filename}")
     public void getCompanyImages(
             @PathVariable int companyId,
             @PathVariable String filename,
-            HttpServletResponse response) {
+            HttpServletResponse response) throws AuthenticationException {
+
+        companyService.authorizeCompany(companyId);
 
         String internalPath = "/internal/files/company_images/" + companyId + "/" + filename;
         response.setHeader("X-Accel-Redirect", internalPath);
@@ -68,11 +78,13 @@ public class FileController {
         response.setHeader("Cache-Control", "public, max-age=86400");
     }
 
+    @PreAuthorize("hasAnyAuthority('MANAGER','SUPER_MANAGER', 'BUYER')")
     @GetMapping("/companies/{companyId}/proofs/{filename}")
     public void getCompanyProofs(
             @PathVariable int companyId,
             @PathVariable String filename,
-            HttpServletResponse response) {
+            HttpServletResponse response) throws AuthenticationException {
+        companyService.authorizeCompany(companyId);
 
         String internalPath = "/internal/files/company_proof_documents/" + companyId + "/" + filename;
         response.setHeader("X-Accel-Redirect", internalPath);
