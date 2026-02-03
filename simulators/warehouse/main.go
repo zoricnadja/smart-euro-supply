@@ -69,6 +69,10 @@ func main() {
 }
 
 func simulateSector(ch *amqp.Channel, sData SectorConfig) {
+
+	initialDelay := time.Duration(rand.Intn(60)) * time.Second
+	time.Sleep(initialDelay)
+
 	currentTemp := sData.StartTemperature
 	currentTempID := sData.TemperatureID
 
