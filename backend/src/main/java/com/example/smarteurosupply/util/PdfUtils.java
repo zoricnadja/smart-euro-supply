@@ -170,9 +170,6 @@ public class PdfUtils {
     }
 
     private void addTotal(Document document, Order order) {
-        double subtotal = order.getOrderItems().stream()
-                .mapToDouble(item -> item.getPrice() * item.getQuantity())
-                .sum();
 
         Table totalTable = new Table(new float[]{3, 1});
         totalTable.setWidth(UnitValue.createPercentValue(100));
@@ -182,7 +179,7 @@ public class PdfUtils {
                 .setBorder(null)
                 .setPadding(5));
         totalTable.addCell(new Cell()
-                .add(new Paragraph(String.format("€%.2f", subtotal)).setTextAlignment(TextAlignment.RIGHT))
+                .add(new Paragraph(String.format("€%.2f", order.getTotal())).setTextAlignment(TextAlignment.RIGHT))
                 .setBorder(null)
                 .setPadding(5));
 
@@ -192,7 +189,7 @@ public class PdfUtils {
                 .setBorder(null)
                 .setPadding(5));
         totalTable.addCell(new Cell()
-                .add(new Paragraph(String.format("€%.2f", subtotal)).setFontSize(14).setBold()
+                .add(new Paragraph(String.format("€%.2f", order.getTotal())).setFontSize(14).setBold()
                         .setFontColor(PRIMARY_COLOR).setTextAlignment(TextAlignment.RIGHT))
                 .setBorder(null)
                 .setPadding(5));
