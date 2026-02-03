@@ -54,10 +54,6 @@ public class UserService {
         return userRepository.findById(id);
     }
 
-    public Optional<User> findByEmail(String email) {
-        return userRepository.findByEmail(email);
-    }
-
     @Cacheable(value = "users", key = "#username", unless = "#result == null")
     public User findByUsername(String username) {
         return userRepository.findByUsername(username).orElse(null);
@@ -65,14 +61,6 @@ public class UserService {
 
     public Optional<Object> findByActivationToken(String token) {
         return userRepository.findByActivationToken(token);
-    }
-
-    public List<User> findAllManagers() {
-        return userRepository.findAllByRole(UserRole.MANAGER);
-    }
-
-    public List<User> findAllBuyers(){
-        return userRepository.findAllByRole(UserRole.BUYER);
     }
 
     @Transactional
