@@ -52,7 +52,7 @@ public class FactoryController {
 
     @GetMapping("/{id}")
     public ResponseEntity<FactoryResponse> getFactoryById(@PathVariable Integer id, HttpServletRequest request) throws IOException {
-        FactoryResponse response = factoryMapper.toDto(factoryService.findById(id));
+        FactoryResponse response = factoryService.findById(id);
         String url = request.getScheme() + "://" + request.getServerName() + "/api/v1/files/factories/" + id + "/";
         response.setImageUrls(factoryService.getImages(id, url));
         return ResponseEntity.ok(response);
@@ -90,8 +90,7 @@ public class FactoryController {
             @RequestPart(value = "imagesToDelete", required = false) List<String> imagesToDelete,
             HttpServletRequest request
     ) throws IOException {
-        Factory factory = factoryService.findById(factoryId);
-        FactoryResponse response = factoryMapper.toDto(factory);
+        FactoryResponse response = factoryService.findById(factoryId);
         String url = request.getScheme() + "://" + request.getServerName() + "/api/v1/files/factories/" + factoryId + "/";
         response.setImageUrls(factoryService.updateImages(factoryId, newImages, imagesToDelete, url));
         return ResponseEntity.ok(response);

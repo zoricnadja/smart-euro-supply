@@ -57,8 +57,7 @@ public class ProductController {
 
     @GetMapping("/{id}")
     public ResponseEntity<ProductResponse> getById(@PathVariable Integer id, HttpServletRequest request) throws IOException {
-        Product product = productService.findById(id);
-        ProductResponse response = productMapper.toDto(product);
+        ProductResponse response = productService.findById(id);
 
         String url = request.getScheme() + "://" + request.getServerName() + "/api/v1/files/products/" + id + "/";
         response.setImageUrl(productService.getImageUrl(id, url));
@@ -101,8 +100,7 @@ public class ProductController {
             @RequestPart("image") MultipartFile image,
             HttpServletRequest request
     ) throws IOException {
-        Product product = productService.findById(productId);
-        ProductResponse response = productMapper.toDto(product);
+        ProductResponse response = productService.findById(productId);
 
         String url = request.getScheme() + "://" + request.getServerName() + "/api/v1/files/products/" + productId + "/";
         response.setImageUrl(productService.saveImage(image, productId, url));
