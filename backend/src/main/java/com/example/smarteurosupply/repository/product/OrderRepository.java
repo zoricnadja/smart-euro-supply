@@ -18,4 +18,11 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
        """)
     Optional<Order> findByIdWithItems(@Param("id") Long id);
 
+     @Query("""
+         select distinct o from Order o
+         left join fetch o.orderItems
+         where o.user.id = :userId
+         """)
+     java.util.List<Order> findAllByUserIdWithItems(@Param("userId") Long userId);
+
 }
