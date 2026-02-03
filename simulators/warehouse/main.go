@@ -30,7 +30,6 @@ type GlobalConfig struct {
 }
 
 type SectorMessage struct {
-	WarehouseID   int     `json:"warehouse_id"`
 	SectorID      int     `json:"sector_id"`
 	TemperatureID int     `json:"temperature_id"`
 	Temperature   float64 `json:"temperature"`
@@ -100,7 +99,7 @@ func simulateSector(ch *amqp.Channel, wID int, sData SectorConfig) {
 	defer dataTicker.Stop()
 	defer healthTicker.Stop()
 
-	log.Printf("[Sektor %d] Simulation active (Start Temp: %.2f°C)", sData.SectorID, currentTemp)
+	log.Printf("[Sector %d] Simulation active (Start Temp: %.2f°C)", sData.SectorID, currentTemp)
 
 	go func() {
 		for range healthTicker.C {
@@ -140,10 +139,11 @@ func sendSectorData(ch *amqp.Channel, msg SectorMessage) {
 		},
 	)
 	if err != nil {
-		log.Printf("[W:%d] Failed to send data: %v", msg.WarehouseID, err)
+		log.Printf("[S:%d] Failed to send data: %v", msg.SectorID, err)
 	} else {
-		log.Printf("[DATA][W:%d] Sector %d -> %.2f°C", msg.WarehouseID, msg.SectorID, msg.Temperature)
+		log.Printf("[DATA][S] Sector %d -> %.2f°C", msg.SectorID, msg.Temperature)
 	}
+	log.Printf("[Sector] sent message %v", msg)
 }
 
 func sendHealthCheck(ch *amqp.Channel, wID int, statusID int) {
@@ -165,25 +165,21 @@ func sendHealthCheck(ch *amqp.Channel, wID int, statusID int) {
 	if err != nil {
 		log.Printf("[W:%d] Failed healthcheck: %v", wID, err)
 	}
+	log.Printf("[Sector] sent message %v", msg)
+
 }
 
 func setupRabbit() (*amqp.Connection, *amqp.Channel) {
-	user, pass := os.Getenv("RABBITMQ_USER"), os.Getenv("RABBITMQ_PASS")
-	if user == "" {
-		user = "guest"
-	}
-	if pass == "" {
-		pass = "guest"
-	}
-
-	rmqURL := fmt.Sprintf("amqp://%s:%s@localhost:5672/", user, pass)
+	rmqURL := fmt.Sprintf("amqp://%s:%s@localhost:5672/",
+		"guest", "guest")
+	log.Printf("RabbitMQ URL: %s", rmqURL)
 	conn, err := amqp.Dial(rmqURL)
 	if err != nil {
-		log.Fatalf("Conn error: %v", err)
+		log.Printf("Conn error: %v", err)
 	}
 	ch, err := conn.Channel()
 	if err != nil {
-		log.Fatalf("Channel error: %v", err)
+		log.Printf("Channel error: %v", err)
 	}
 	return conn, ch
 }

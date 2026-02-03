@@ -2,9 +2,11 @@ package com.example.smarteurosupply.service;
 
 import com.example.smarteurosupply.dto.warehouse.TemperaturePointDTO;
 import com.example.smarteurosupply.model.warehouse.Sector;
+import com.example.smarteurosupply.model.warehouse.SectorStatus;
 import com.example.smarteurosupply.model.warehouse.Temperature;
 import com.example.smarteurosupply.model.warehouse.Warehouse;
 import com.example.smarteurosupply.repository.SectorRepository;
+import com.example.smarteurosupply.repository.SectorStatusRepository;
 import com.example.smarteurosupply.repository.TemperatureRepository;
 import com.example.smarteurosupply.repository.WarehouseRepository;
 import com.influxdb.client.InfluxDBClient;
@@ -31,6 +33,7 @@ import java.util.List;
 @Slf4j
 public class SectorService {
 
+    private final SectorStatusRepository sectorStatusRepository;
     @Value("${spring.influx.warehouses-bucket}")
     private String bucket;
 
@@ -39,6 +42,7 @@ public class SectorService {
     private final WarehouseRepository warehouseRepository;
     private final TemperatureRepository temperatureRepository;
 
+
     @CacheEvict(value = "warehouse", key = "#warehouseId")
     @Transactional
     public Warehouse add(Sector sector, int warehouseId) {
@@ -46,6 +50,9 @@ public class SectorService {
         Temperature temperature = new Temperature();
         temperature =  temperatureRepository.save(temperature);
         sector.setLastMeasuredTemperature(temperature);
+        SectorStatus status = new SectorStatus();
+        sectorStatusRepository.save(status);
+        sector.setStatus(status);
         sector = sectorRepository.save(sector);
         warehouse.getSectors().add(sector);
         return warehouseRepository.save(warehouse);
