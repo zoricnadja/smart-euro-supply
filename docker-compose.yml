@@ -200,18 +200,6 @@ services:
     networks:
       - app-network
 
-  warehouse-simulator:
-    build: ./simulators/warehouse
-    container_name: warehouse-simulator-smarteurosupply
-    environment:
-      - RABBITMQ_USER=${RABBITMQ_USER}
-      - RABBITMQ_PASS=${RABBITMQ_PASS}
-    depends_on:
-      rabbitmq:
-        condition: service_healthy
-    networks:
-      - app-network
-
   healthcheck-factory:
     build: ./persisters/healthcheck/factory
     container_name: healthcheck-factory
