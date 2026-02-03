@@ -261,7 +261,7 @@ services:
       - RABBITMQ_PASS=${RABBITMQ_PASS}
       - INFLUX_TOKEN=${INFLUX_TOKEN}
       - INFLUX_ORG=${INFLUX_ORG}
-      - INFLUX_BUCKET=warehouse_healthcheck
+      - INFLUX_BUCKET=sector_healthcheck
       - TZ=Europe/Belgrade
     depends_on:
       postgres: { condition: service_healthy }
