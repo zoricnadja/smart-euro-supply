@@ -9,7 +9,9 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Getter
 @Setter
@@ -25,9 +27,10 @@ public class Product extends BaseEntity {
     private String type;
     private String description;
 
-    @OneToOne(cascade = CascadeType.PERSIST)
+    @OneToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE})
     @JoinColumn(name = "quantity_id")
     private Quantity quantity;
+
     private Double price;
     private Double weight;
     private Boolean isAvailable;
@@ -35,9 +38,13 @@ public class Product extends BaseEntity {
     @ManyToOne
     private Category category;
 
-    @OneToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-    @JoinColumn(name = "product_id")
-    private List<Factory> factories = new ArrayList<>();
+    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @JoinTable(
+            name = "product_factory",
+            joinColumns = @JoinColumn(name = "product_id"),
+            inverseJoinColumns = @JoinColumn(name = "factory_id")
+    )
+    private Set<Factory> factories = new HashSet<>();
 
     @Version
     private Integer version;

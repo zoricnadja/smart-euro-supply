@@ -23,6 +23,9 @@ public class Factory extends BaseEntity {
 
     private String address;
 
+//    @ManyToMany(mappedBy = "factories")
+//    private Set<Product> products = new HashSet<>();
+
     @ManyToOne
     @JoinColumn(name = "city_id")
     private City city;
