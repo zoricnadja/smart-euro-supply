@@ -13,10 +13,10 @@ import (
 )
 
 type SectorConfig struct {
-	SectorID           int     `json:"sector_id"`
-	TemperatureID      int     `json:"temperature_id"`
-	StartTemperature   float64 `json:"start_temperature"`
-	StatusID           int     `json:"status_id"`
+	SectorID         int     `json:"sector_id"`
+	TemperatureID    int     `json:"temperature_id"`
+	StartTemperature float64 `json:"start_temperature"`
+	StatusID         int     `json:"status_id"`
 }
 
 type SectorMessage struct {
@@ -46,8 +46,18 @@ func main() {
 	}
 
 	conn, ch := setupRabbit()
-	defer conn.Close()
-	defer ch.Close()
+	defer func(conn *amqp.Connection) {
+		err := conn.Close()
+		if err != nil {
+			log.Fatal(err)
+		}
+	}(conn)
+	defer func(ch *amqp.Channel) {
+		err := ch.Close()
+		if err != nil {
+			log.Fatal(err)
+		}
+	}(ch)
 
 	log.Printf("Simulator started. Number of sectors: %d", len(gConfig.Sectors))
 
@@ -61,10 +71,10 @@ func main() {
 func simulateSector(ch *amqp.Channel, sData SectorConfig) {
 	currentTemp := sData.StartTemperature
 	currentTempID := sData.TemperatureID
-	
+
 	dataTicker := time.NewTicker(10 * time.Minute)
 	healthTicker := time.NewTicker(1 * time.Minute)
-	
+
 	defer dataTicker.Stop()
 	defer healthTicker.Stop()
 
@@ -77,18 +87,18 @@ func simulateSector(ch *amqp.Channel, sData SectorConfig) {
 	}()
 
 	for range dataTicker.C {
-		timeOfDay := math.Mod(float64(time.Now().Unix()), 86400) / 86400 // 0-1 over 24 hours
-		seasonalTemp := 15 + 10*math.Sin(2*math.Pi*timeOfDay) // ±10°C variation
-		randomDrift := (rand.Float64() - 0.5) * 2 // ±1°C random drift
-		temperatureChange := (seasonalTemp - currentTemp) * 0.1 + randomDrift // Gradual convergence
+		timeOfDay := math.Mod(float64(time.Now().Unix()), 86400) / 86400  // 0-1 over 24 hours
+		seasonalTemp := 15 + 10*math.Sin(2*math.Pi*timeOfDay)             // ±10°C variation
+		randomDrift := (rand.Float64() - 0.5) * 2                         // ±1°C random drift
+		temperatureChange := (seasonalTemp-currentTemp)*0.1 + randomDrift // Gradual convergence
 
 		currentTemp += temperatureChange
 
 		msg := SectorMessage{
-			SectorID:         sData.SectorID,
-			TemperatureID:    currentTempID,
-			Temperature:      currentTemp,
-			Timestamp:        time.Now().Format(time.RFC3339),
+			SectorID:      sData.SectorID,
+			TemperatureID: currentTempID,
+			Temperature:   currentTemp,
+			Timestamp:     time.Now().Format(time.RFC3339),
 		}
 
 		sendSectorData(ch, msg)
@@ -131,21 +141,24 @@ func sendHealthCheck(ch *amqp.Channel, statusID int) {
 		},
 	)
 	if err != nil {
-			log.Printf("Failed to send healthcheck: %v", err)
-		} else {
-			log.Printf("Healthcheck sent for sector with status %d", statusID)
-		}
+		log.Printf("Failed to send healthcheck: %v", err)
+	} else {
+		log.Printf("Healthcheck sent for sector with status %d", statusID)
 	}
 }
 
 func setupRabbit() (*amqp.Connection, *amqp.Channel) {
 	user := os.Getenv("RABBITMQ_USER")
 	pass := os.Getenv("RABBITMQ_PASS")
-	if user == "" { user = "guest" }
-	if pass == "" { pass = "guest" }
+	if user == "" {
+		user = "guest"
+	}
+	if pass == "" {
+		pass = "guest"
+	}
 
 	rmqURL := fmt.Sprintf("amqp://%s:%s@localhost:5672/", user, pass)
-	
+
 	conn, err := amqp.Dial(rmqURL)
 	if err != nil {
 		log.Fatalf("Conn error: %v", err)
