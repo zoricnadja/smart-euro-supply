@@ -23,6 +23,8 @@ import { CreateProductComponent } from './products/create-product/create-product
 import { ProductDetailsComponent } from './products/product-details/product-details.component';
 import {DistanceStatsComponent} from './vehicle/distance-stats/distance-stats.component';
 import { TemperatureStatsComponent } from './warehouse/temperature-stats/temperature-stats.component';
+import { CreateOrderComponent } from './orders/create-order/create-order.component';
+import { MyOrdersComponent } from './orders/my-orders/my-orders.component';
 
 const routes: Routes = [
   {path: '', component : HomeComponent},
@@ -52,8 +54,12 @@ const routes: Routes = [
   { path: 'products', children: [
       { path: '', component: ProductListComponent },
       { path: 'new', component: CreateProductComponent, canActivate: [AuthGuard, RoleGuard], data: { roles: ['SUPER_MANAGER', 'MANAGER'] } },
-      { path: ':id', component: ProductDetailsComponent },
     ], canActivate: [AuthGuard, RoleGuard], data: { roles: ['SUPER_MANAGER', 'MANAGER'] } },
+  { path: 'products/:id', component: ProductDetailsComponent, canActivate: [AuthGuard, RoleGuard], data: { roles: ['BUYER', 'MANAGER', 'SUPER_MANAGER'] } },
+  { path: 'orders', children: [
+    { path: '', component: MyOrdersComponent },
+    { path: 'new', component: CreateOrderComponent },
+  ], canActivate: [AuthGuard, RoleGuard], data: { roles: ['BUYER'] } },
   { path: 'forbidden', component: ForbiddenComponent},
   {path:'create-vehicle',component : CreateVehicleComponent},
   { path: 'vehicles', children: [

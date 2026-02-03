@@ -1,9 +1,7 @@
 package com.example.smarteurosupply.controller;
 
 
-import com.example.smarteurosupply.dto.vehicle.GetVehicleLocationDTO;
 import com.example.smarteurosupply.dto.vehicle.GetVehicleStatusDTO;
-import com.example.smarteurosupply.service.VehicleService;
 import com.example.smarteurosupply.service.VehicleStatusService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
