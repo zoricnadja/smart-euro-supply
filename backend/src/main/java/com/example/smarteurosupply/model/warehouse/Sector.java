@@ -1,6 +1,7 @@
 package com.example.smarteurosupply.model.warehouse;
 
 import com.example.smarteurosupply.model.BaseEntity;
+import com.example.smarteurosupply.model.VehicleStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -27,4 +28,6 @@ public class Sector extends BaseEntity implements Serializable {
     private Temperature lastMeasuredTemperature;
     @Version
     private Integer version;
+    @OneToOne
+    SectorStatus status;
 }

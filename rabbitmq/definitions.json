@@ -23,7 +23,8 @@
     { "name": "factories", "vhost": "/", "durable": true, "auto_delete": false, "arguments": {} },
     { "name": "warehouses", "vhost": "/", "durable": true, "auto_delete": false, "arguments": {} },
     { "name": "factory_healthcheck", "vhost": "/", "durable": true, "auto_delete": false, "arguments": {} },
-    { "name": "vehicle_healthcheck", "vhost": "/", "durable": true, "auto_delete": false, "arguments": {} }
+    { "name": "vehicle_healthcheck", "vhost": "/", "durable": true, "auto_delete": false, "arguments": {} },
+    { "name": "sector_healthcheck", "vhost": "/", "durable": true, "auto_delete": false, "arguments": {} }
   ],
   "exchanges": [
     {
@@ -58,7 +59,7 @@
       "vhost": "/",
       "destination": "warehouses",
       "destination_type": "queue",
-      "routing_key": "warehouse.data",
+      "routing_key": "sector.data",
       "arguments": {}
     },
     {
@@ -67,6 +68,14 @@
       "destination": "factory_healthcheck",
       "destination_type": "queue",
       "routing_key": "factory.healthcheck",
+      "arguments": {}
+    },
+    {
+      "source": "smarteuro_exchange",
+      "vhost": "/",
+      "destination": "sector_healthcheck",
+      "destination_type": "queue",
+      "routing_key": "sector.healthcheck",
       "arguments": {}
     },
     {
