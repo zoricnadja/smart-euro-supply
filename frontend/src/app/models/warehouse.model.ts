@@ -35,3 +35,8 @@ export interface TemperaturePoint {
     time: string;
     value: number;
 }
+
+export interface SectorStatus{
+  sectorStatusId: number;
+  isUp: boolean;
+}

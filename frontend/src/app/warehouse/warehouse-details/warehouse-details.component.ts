@@ -1,7 +1,7 @@
 import { Component, OnInit, signal, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
-import { Warehouse, Sector } from '../../models/warehouse.model';
+import { Warehouse, Sector, SectorStatus } from '../../models/warehouse.model';
 import { WarehouseService } from '../../services/warehouse.service';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ImageUploadDialogComponent } from '../../shared/image-upload-dialog/image-upload-dialog.component';
@@ -28,7 +28,8 @@ interface ImagePreview {
 export class WarehouseDetailsComponent implements OnInit {
   warehouse: Warehouse | null = null;
   warehouseId: number = 0;
-
+  sectorStatuses: SectorStatus[] = [];
+  
   editingSectorIndex: number | null = null;
   constructor(
     private route: ActivatedRoute,
@@ -37,6 +38,7 @@ export class WarehouseDetailsComponent implements OnInit {
     private cdr: ChangeDetectorRef,
     public dialog: MatDialog,
     private snackBar: MatSnackBar,
+    private sectorService: WarehouseService
   ) {}
 
   ngOnInit(): void {
@@ -50,6 +52,11 @@ export class WarehouseDetailsComponent implements OnInit {
     this.warehouseService.getWarehouseById(id).subscribe({
       next: (data) => {
         this.warehouse = data;
+        if (data.sectors.length > 0) {
+          for (const sector of data.sectors) {
+            this.loadSectorStatus(sector.id!);
+          }
+        }
         this.cdr.detectChanges();
       },
       error: (error) => console.error('Error fetching warehouse:', error)
@@ -142,6 +149,16 @@ uploadImages(newFiles: File[], deletedUrls: string[]): void {
       if (!result) return;
       this.warehouse = result; 
       this.cdr.detectChanges()
+    });
+  }
+
+  private loadSectorStatus(id: number): void {
+    this.sectorService.getSectorStatusById(id).subscribe({
+      next: (v) => {
+        this.sectorStatuses[id] = v;
+        this.cdr.detectChanges();
+      },
+      error: (err) => console.error('Error fetching sector status:', err)
     });
   }
 

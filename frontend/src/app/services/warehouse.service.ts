@@ -3,7 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environment/environment';
 import { Page } from '../models/page.model';
-import { Sector, TemperaturePoint, Warehouse, WarehouseBasicInfo, WarehouseFilters } from '../models/warehouse.model';
+import { Sector, SectorStatus, TemperaturePoint, Warehouse, WarehouseBasicInfo, WarehouseFilters } from '../models/warehouse.model';
 
 
 @Injectable({ providedIn: 'root' })
@@ -60,6 +60,10 @@ export class WarehouseService {
   getWarehouseById(id: number): Observable<Warehouse> {
     return this.http.get<Warehouse>(`${environment.apiUrl}/warehouses/${id}`);
   }
+
+  getSectorStatusById(id: number): Observable<SectorStatus> {
+      return this.http.get<SectorStatus>(`${environment.apiUrl}/sector-statuses/${id}`);
+    }
 
   deleteWarehouse(id: number): Observable<void> {
     return this.http.delete<void>(`${environment.apiUrl}/warehouses/${id}`);
