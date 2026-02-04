@@ -2,8 +2,9 @@ import { Component, Inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 
 export interface ImageDialogData {
-  imageUrls: string[]; 
-  warehouseId: number;
+  imageUrls: string[];
+  warehouseId?: number;
+  maxImages?: number;
 }
 
 interface ImagePreview {
@@ -20,9 +21,9 @@ interface ImagePreview {
 export class ImageUploadDialogComponent implements OnInit {
   existingImages: string[] = [];
   imagesToDelete: string[] = [];
-  
+
   newImages: ImagePreview[] = [];
-  
+
   acceptedImageTypes = 'image/jpeg,image/png,image/gif';
   maxImages = 8;
   isLoading = false;
@@ -30,11 +31,15 @@ export class ImageUploadDialogComponent implements OnInit {
   constructor(
     public dialogRef: MatDialogRef<ImageUploadDialogComponent>,
     @Inject(MAT_DIALOG_DATA) public data: ImageDialogData,
-    private cdr: ChangeDetectorRef  
-  ) {}
+    private cdr: ChangeDetectorRef
+  ) {
+  }
 
   ngOnInit(): void {
     this.existingImages = [...(this.data.imageUrls || [])];
+    if (this.data.maxImages) {
+      this.maxImages = this.data.maxImages;
+    }
   }
 
   getTotalImageCount(): number {
@@ -50,7 +55,7 @@ export class ImageUploadDialogComponent implements OnInit {
     if (!input.files || input.files.length === 0) return;
 
     this.isLoading = true;
-    this.cdr.detectChanges(); 
+    this.cdr.detectChanges();
 
     const files = Array.from(input.files);
     const currentCount = this.getTotalImageCount();
@@ -63,9 +68,9 @@ export class ImageUploadDialogComponent implements OnInit {
       );
 
       this.newImages = [...this.newImages, ...previews];
-      
+
       this.isLoading = false;
-      this.cdr.detectChanges(); 
+      this.cdr.detectChanges();
     } catch (error) {
       console.error('Error loading images:', error);
       this.isLoading = false;
@@ -78,18 +83,18 @@ export class ImageUploadDialogComponent implements OnInit {
   private createImagePreview(file: File): Promise<ImagePreview> {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
-      
+
       reader.onload = (e) => {
         resolve({
           preview: e.target?.result as string,
           file: file
         });
       };
-      
+
       reader.onerror = () => {
         reject(new Error(`Failed to read file: ${file.name}`));
       };
-      
+
       reader.readAsDataURL(file);
     });
   }

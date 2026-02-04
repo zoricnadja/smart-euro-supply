@@ -4,10 +4,11 @@ import com.example.smarteurosupply.dto.CityDTO;
 import com.example.smarteurosupply.dto.CountryDTO;
 import lombok.Data;
 
+import java.io.Serializable;
 import java.util.List;
 
 @Data
-public class FactoryResponse {
+public class FactoryResponse implements Serializable {
     private int id;
     private String name;
     private String address;

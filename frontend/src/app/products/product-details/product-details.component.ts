@@ -13,6 +13,7 @@ import {
 import { ProductBasicInfoDialogComponent } from '../product-basic-info-dialog/product-basic-info-dialog.component';
 import { AuthService } from '../../services/auth.service';
 import { UserService } from '../../services/user.service';
+import {ImageUploadDialogComponent} from '../../shared/image-upload-dialog/image-upload-dialog.component';
 
 @Component({
   selector: 'app-product-details',
@@ -96,29 +97,45 @@ export class ProductDetailsComponent {
     });
   }
 
-  async changeImage(): Promise<void> {
+  openImageDialog(): void {
     const p = this.product();
     if (!p?.id) return;
 
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = 'image/*';
+    const imageUrls = p.imageUrl ? [p.imageUrl] : [];
 
-    const file = await new Promise<File | null>((resolve) => {
-      input.onchange = () => resolve(input.files?.[0] ?? null);
-      input.click();
+    const dialogRef = this.dialog.open(ImageUploadDialogComponent, {
+      width: '700px',
+      panelClass: 'image-upload-dialog',
+      data: {
+        imageUrls: imageUrls || [],
+        maxImages: 1,
+      },
     });
 
-    if (!file) return;
+    dialogRef.afterClosed().subscribe((result) => {
+      if (!result) return;
 
-    const fd = new FormData();
-    fd.append('image', file);
+      const { newFiles = [], deletedUrls = [] } = result;
+      console.log(newFiles, deletedUrls);
+      if (newFiles.length === 0 && deletedUrls.length === 0) return;
 
-    this.productService.updateProductImage(p.id, fd).subscribe({
-      next: (updated) => this.product.set(updated),
-      error: (e) => {
-        console.error('Error updating product image:', e);
-        this.snackBar.open('Error updating image. Please try again later.');
+      this.uploadImage(newFiles, deletedUrls);
+    });
+  }
+
+  uploadImage(newFiles: File[], deletedUrls: string[]): void {
+    const id = this.productId();
+    if (!id) return;
+
+    const formData = new FormData();
+    formData.append('newImage', newFiles[0]);
+    formData.append('imageToDelete', new Blob([JSON.stringify(deletedUrls)], { type: 'application/json' }));
+
+    this.productService.updateProductImage(id, formData).subscribe({
+      next: (product) => this.product.set(product),
+      error: (error) => {
+        console.error('Error updating images:', error);
+        this.snackBar.open('Error updating images. Please try again later.');
       },
     });
   }

@@ -20,9 +20,8 @@ public class ProductSpecification {
                 Predicate typePredicate = cb.like(cb.lower(root.get("type")), searchPattern);
                 Predicate descriptionPredicate = cb.like(cb.lower(root.get("description")), searchPattern);
                 Predicate categoryPredicate = cb.like(cb.lower(root.get("category").get("type")), searchPattern);
-                Predicate factoryPredicate = cb.like(cb.lower(root.get("factory").get("name")), searchPattern);
 
-                predicates.add(cb.or(typePredicate, descriptionPredicate, categoryPredicate, factoryPredicate));
+                predicates.add(cb.or(typePredicate, descriptionPredicate, categoryPredicate));
             }
 
             if (filter.getCategoryIds() != null && !filter.getCategoryIds().isEmpty()) {
