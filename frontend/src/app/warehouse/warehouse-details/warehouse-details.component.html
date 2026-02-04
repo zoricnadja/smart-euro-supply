@@ -101,38 +101,40 @@
           <div class="sectors-grid">
             @for (sector of warehouse.sectors; track $index) {
               <div class="sector-card">
-                  <div class="sector-actions item-actions">
+                <div class="sector-actions item-actions">
                   <button
-                    mat-icon-button
-                    aria-label="Edit sector"
-                    type="button"
-                    (click)="openEditSectorDialog($index)">
-                    <mat-icon class="material-icons">edit</mat-icon>
-                  </button>
-                  <button
-                    mat-icon-button
-                    color="warn"
-                    aria-label="Delete sector"
-                    type="button"
-                    (click)="deleteSector($index)">
-                    <mat-icon class="material-icons">delete</mat-icon>
-                  </button>
-                  <button
-                    mat-icon-button
-                    color="primary"
-                    aria-label="See stats"
-                    type="button"
-                    [routerLink]="['/warehouses', warehouse.id, 'sectors', sector?.id, 'temperature-stats']">
-                    <mat-icon class="material-icons">show_chart</mat-icon>
-                  </button>
-                </div>
-
-                <h3 class="sector-name">{{ sector.name }}</h3>
-
-                @if (sector.description) {
-                  <p class="sector-description">{{ sector.description }}</p>
-                }
-
+                  mat-icon-button
+                  aria-label="Edit sector"
+                  type="button"
+                  (click)="openEditSectorDialog($index)">
+                  <mat-icon class="material-icons">edit</mat-icon>
+                </button>
+                <button
+                mat-icon-button
+                color="warn"
+                aria-label="Delete sector"
+                type="button"
+                (click)="deleteSector($index)">
+                <mat-icon class="material-icons">delete</mat-icon>
+              </button>
+              <button
+                      mat-icon-button
+                      color="primary"
+                      aria-label="See stats"
+                      type="button"
+                      [routerLink]="['/warehouses', warehouse.id, 'sectors', sector?.id, 'temperature-stats']">
+                      <mat-icon class="material-icons">show_chart</mat-icon>
+                    </button>
+                  </div>
+                  
+                  <h3 class="sector-name">{{ sector.name }}</h3>
+                  
+                  @if (sector.description) {
+                    <p class="sector-description">{{ sector.description }}</p>
+                  }
+                  <div style="margin: 8px; display: flex; justify-content: right;">
+                <mat-chip class="status-chip" [class.chip-online]="sectorStatuses[sector.id!]?.isUp" [class.chip-offline]="!sectorStatuses[sector.id!]?.isUp">{{ sectorStatuses[sector.id!]?.isUp? 'ONLINE':'OFFLINE' }}</mat-chip>
+                  </div>
                 <div class="sector-stats">
                   <div class="stat-item">
                     <span class="stat-label">Last Temperature:</span>
