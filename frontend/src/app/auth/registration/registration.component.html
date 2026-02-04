@@ -2,7 +2,8 @@
 <div class="page center-content">
   <div class="card half-width">
     <div class="modal-header">
-      <h2>REGISTRATION</h2>
+      <h2 *ngIf="this.roleToRegister=='BUYER'">REGISTRATION</h2>
+      <h2 *ngIf="this.roleToRegister=='MANAGER'">MANAGER REGISTRATION</h2>
     </div>
     <div class="modal-content">
       <ng-content>
@@ -70,7 +71,7 @@
             REGISTER
           </button>
 
-          <div class="prompt">
+          <div *ngIf="this.roleToRegister=='BUYER'" class="prompt">
             Already have an account?
             <a routerLink="/login" tabindex="0" class="link">Already have an account? Log in now</a>
           </div>

@@ -31,6 +31,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -67,7 +68,31 @@ public class UserService {
         return userRepository.findByActivationToken(token);
     }
 
-    @CacheEvict(value = "users", key = "#user.username")
+    public List<User> findAllManagers() {
+        return userRepository.findAllByRole(UserRole.MANAGER);
+    }
+
+    public List<User> findAllSuperManagers() {
+        return userRepository.findAllByRole(UserRole.SUPER_MANAGER);
+    }
+
+    public List<User> findAllBuyers(){
+        return userRepository.findAllByRole(UserRole.BUYER);
+    }
+
+    @Transactional
+    public User insert(User user) {
+        try {
+            user.setPassword(passwordEncoder.encode(user.getPassword()));
+            userRepository.save(user);
+            userRepository.flush();
+            return user;
+        } catch (ConstraintViolationException ex) {
+            return handleConstraintViolations(ex);
+        }
+    }
+
+//    @CacheEvict(value = "users", key = "#user.username")
     @Transactional
     public User update(User user, String newPassword) {
         try {
@@ -139,6 +164,63 @@ public class UserService {
             }
             throw e;
         }
+    }
+
+    @Transactional
+    public User createManager(User user, MultipartFile image) throws IOException {
+        validateEmailAvailable(user.getEmail());
+        validateUsernameAvailable(user.getUsername());
+
+        user.setRole(UserRole.MANAGER);
+        user.setStatus(UserStatus.PASSWORD_CHANGE_REQUIRED);
+        user = this.insert(user);
+
+        ImageUtils.saveImage(image, profileDir, user.getUsername());
+        return user;
+    }
+
+    @Transactional
+    public User createSuperManager(User user) {
+        validateEmailAvailable(user.getEmail());
+        validateUsernameAvailable(user.getUsername());
+
+        user.setRole(UserRole.SUPER_MANAGER);
+        user.setStatus(UserStatus.PASSWORD_CHANGE_REQUIRED);
+        return this.insert(user);
+    }
+
+    @Transactional
+    public void changePassword(Long userId, String oldPassword, String newPassword) {
+        // Fetch to avoid stale version issues
+        User user = this.findById(userId).get();
+
+        if (!passwordEncoder.matches(oldPassword, user.getPassword())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Old password is incorrect");
+        }
+
+        if (user.isPasswordChangeRequired()) {
+            user.setStatus(UserStatus.ACTIVE);
+        }
+
+        this.update(user, newPassword);
+    }
+
+    @Transactional
+    public void toggleSuspendManager(Long userId) {
+        User user = this.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+
+        if (!user.getRole().equals(UserRole.MANAGER)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Only managers can be suspended or reactivated");
+        }
+
+        if (user.isSuspended()) {
+            user.setStatus(UserStatus.ACTIVE);
+        } else {
+            user.setStatus(UserStatus.SUSPENDED);
+        }
+
+        this.update(user, null);
     }
 
     public String getImageFilename(String username) throws IOException {
