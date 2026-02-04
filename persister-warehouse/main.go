@@ -40,29 +40,36 @@ func main() {
 		}
 	}(db)
 
-	influxClient := influxdb2.NewClient(
+	options := influxdb2.DefaultOptions().
+		SetBatchSize(1000).
+		SetFlushInterval(5000)
+
+	influxClient := influxdb2.NewClientWithOptions(
 		os.Getenv("INFLUX_URL"),
 		os.Getenv("INFLUX_TOKEN"),
+		options,
 	)
+	defer influxClient.Close()
 
 	writeAPI := influxClient.WriteAPI(
 		os.Getenv("INFLUX_ORG"),
 		os.Getenv("INFLUX_BUCKET"),
 	)
+	defer writeAPI.Flush()
 
 	go func() {
 		for err := range writeAPI.Errors() {
 			log.Println("Influx async write error:", err)
 		}
 	}()
+
 	redisClient := redis.NewClient(&redis.Options{
-		Addr:     os.Getenv("REDIS_ADDR"),     // e.g., "redis-smarteurosupply:6379"
-		Password: os.Getenv("REDIS_PASSWORD"), // "" if no password
+		Addr:     os.Getenv("REDIS_ADDR"),
+		Password: os.Getenv("REDIS_PASSWORD"),
 		DB:       0,
 	})
 	defer redisClient.Close()
 
-	// Test Redis connection
 	ctx := context.Background()
 	if err := redisClient.Ping(ctx).Err(); err != nil {
 		log.Fatal("Redis connection failed:", err)
@@ -90,81 +97,60 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	defer ch.Close()
 
-	msgs, err := ch.Consume(
-		"warehouses",
-		"",
-		true,
-		false,
-		false,
-		false,
-		nil,
-	)
+	msgs, err := ch.Consume("warehouses", "", true, false, false, false, nil)
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	log.Println("Sector Persister [Bucket:", os.Getenv("INFLUX_BUCKET"), "] started...")
+	log.Println("Sector Persister started...")
 
-	// 4. Consume messages
 	for d := range msgs {
-		var messages []SectorMessage
-
-		if err := json.Unmarshal(d.Body, &messages); err != nil {
-			log.Println("Invalid message:", err)
+		var msg SectorMessage
+		if err := json.Unmarshal(d.Body, &msg); err != nil {
+			log.Println("Invalid message format:", err)
 			continue
 		}
 
-		for _, msg := range messages {
-			t, err := time.Parse(time.RFC3339, msg.Timestamp)
-			if err != nil {
-				t = time.Now()
-			}
-
-			_, err = db.Exec(
-				`UPDATE temperature SET value = $1 WHERE id = $2`,
-				msg.Temperature,
-				msg.TemperatureID,
-			)
-			if err != nil {
-				log.Println("Postgres error:", err)
-				continue
-			}
-
-			p := influxdb2.NewPoint(
-				"temperature_stats",
-				map[string]string{
-					"sector_id": fmt.Sprintf("%d", msg.SectorID),
-				},
-				map[string]interface{}{
-					"temperature": msg.Temperature,
-				},
-				t,
-			)
-
-			writeAPI.WritePoint(p)
-
-			if err := invalidateSectorCache(ctx, redisClient, msg.SectorID); err != nil {
-				log.Println("Cache invalidation error:", err)
-			}
-
-			log.Printf(
-				"Persisted sector_id=%d temperature_id=%d temperature=%.2f",
-				msg.SectorID,
-				msg.TemperatureID,
-				msg.Temperature,
-			)
+		t, err := time.Parse(time.RFC3339, msg.Timestamp)
+		if err != nil {
+			t = time.Now()
 		}
-	}
 
-	writeAPI.Flush()
-	influxClient.Close()
+		_, err = db.Exec(
+			`UPDATE temperature SET value = $1 WHERE id = $2`,
+			msg.Temperature,
+			msg.TemperatureID,
+		)
+		if err != nil {
+			log.Println("Postgres error:", err)
+			continue
+		}
+
+		p := influxdb2.NewPoint(
+			"temperature_stats",
+			map[string]string{
+				"sector_id": fmt.Sprintf("%d", msg.SectorID),
+			},
+			map[string]interface{}{
+				"temperature": msg.Temperature,
+			},
+			t,
+		)
+		writeAPI.WritePoint(p)
+
+		if err := invalidateSectorCache(ctx, redisClient, msg.SectorID); err != nil {
+			log.Println("Cache invalidation error:", err)
+		}
+
+		log.Printf("Persisted: Sector %d, Temp %.2f", msg.SectorID, msg.Temperature)
+	}
 }
 
 func invalidateSectorCache(ctx context.Context, client *redis.Client, sectorID int) error {
 	pattern := fmt.Sprintf("sector-temperature::%d:*", sectorID)
 	var cursor uint64
-	var deletedCount int
 
 	for {
 		keys, nextCursor, err := client.Scan(ctx, cursor, pattern, 100).Result()
@@ -173,11 +159,9 @@ func invalidateSectorCache(ctx context.Context, client *redis.Client, sectorID i
 		}
 
 		if len(keys) > 0 {
-			deleted, err := client.Del(ctx, keys...).Result()
-			if err != nil {
+			if _, err := client.Del(ctx, keys...).Result(); err != nil {
 				return err
 			}
-			deletedCount += int(deleted)
 		}
 
 		cursor = nextCursor
@@ -185,7 +169,5 @@ func invalidateSectorCache(ctx context.Context, client *redis.Client, sectorID i
 			break
 		}
 	}
-
-	log.Printf("Invalidated %d cache entries for sector %d", deletedCount, sectorID)
 	return nil
 }

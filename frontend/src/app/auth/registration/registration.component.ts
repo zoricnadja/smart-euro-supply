@@ -3,8 +3,8 @@ import { AbstractControl, FormControl, FormGroup, ValidationErrors, Validators }
 import { AuthService } from '../../services/auth.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ImageService } from '../../services/image.service';
-import { RegistrationRequest } from '../../models/user.model';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
+import {UserService} from '../../services/user.service';
 
 @Component({
   selector: 'app-registration.component',
@@ -12,7 +12,6 @@ import { Router } from '@angular/router';
   templateUrl: './registration.component.html',
 })
 export class RegistrationComponent {
-  isProviderChecked = false;
   registerForm: FormGroup;
 
   selectedFile: File | null = null;
@@ -20,13 +19,18 @@ export class RegistrationComponent {
   uploadingPhoto = false;
   acceptedImageTypes = 'image/jpeg,image/png,image/gif';
 
+  roleToRegister: string;
+
   constructor(
     private authService: AuthService,
+    private userService: UserService,
     private snackBar: MatSnackBar,
     private imageService: ImageService,
-    private router: Router
+    private router: Router,
+    private route: ActivatedRoute
   ) {
     this.registerForm = initializeForm();
+    this.roleToRegister = this.route.snapshot.data['registerRole'] ?? 'BUYER';
   }
 
   onFileSelected(event: Event) {
@@ -56,9 +60,7 @@ export class RegistrationComponent {
   removeImage() {
     this.selectedFile = null;
     this.imagePreview = null;
-    this.registerForm!.patchValue({
-      images: null
-    });
+    this.registerForm!.patchValue({ image: '' });
   }
 
   onSubmit() {
@@ -76,15 +78,27 @@ export class RegistrationComponent {
     formData.append('image', this.selectedFile ?? new Blob());
     console.log(formData);
     console.log(this.selectedFile?.bytes);
-    this.authService.register(formData).subscribe({
-      next: () => {
-        const ref = this.snackBar.open('Registration successful. Please activate your account via email.', 'Close', { panelClass: 'success-snackbar' });
-        this.router.navigate(['']);
-      },
-      error: (errorMessage: string) => {
-        this.snackBar.open(errorMessage, 'Close', { panelClass: 'error-snackbar' });
-      }
-    });
+    if (this.roleToRegister !== 'MANAGER') {
+      this.authService.register(formData).subscribe({
+        next: () => {
+          const ref = this.snackBar.open('Registration successful. Please activate your account via email.', 'Close', {panelClass: 'success-snackbar'});
+          this.router.navigate(['']);
+        },
+        error: (errorMessage: string) => {
+          this.snackBar.open(errorMessage, 'Close', {panelClass: 'error-snackbar'});
+        }
+      });
+    } else if (this.roleToRegister === 'MANAGER') {
+        this.userService.registerManager(formData).subscribe({
+          next: () => {
+            this.snackBar.open('Manager registered successfuly.', 'Close', { panelClass: 'success-snackbar' });
+            this.router.navigate([this.roleToRegister === 'MANAGER' ? '/managers' : '/']);
+          },
+          error: (errorMessage: string) => {
+            this.snackBar.open(errorMessage, 'Close', { panelClass: 'error-snackbar' });
+          }
+        });
+    }
   }
 }
 

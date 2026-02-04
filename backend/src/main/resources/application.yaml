@@ -68,6 +68,7 @@ spring:
     warehouses-bucket: "warehouses"
     factories-healthcheck-bucket: "factory_healthcheck"
     vehicles-healthcheck-bucket: "vehicle_healthcheck"
+    sectors-healthcheck-bucket: "sector_healthcheck"
   spring:
     devtools:
       restart:

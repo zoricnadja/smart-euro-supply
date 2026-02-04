@@ -75,6 +75,10 @@ public class User extends BaseEntity implements UserDetails, Serializable {
         return this.status.equals(UserStatus.SUSPENDED);
     }
 
+    public boolean isPasswordChangeRequired() {
+        return this.status.equals(UserStatus.PASSWORD_CHANGE_REQUIRED);
+    }
+
     @Override
     @JsonIgnore
     public boolean isAccountNonExpired() {
@@ -96,6 +100,6 @@ public class User extends BaseEntity implements UserDetails, Serializable {
     @Override
     @JsonIgnore
     public boolean isEnabled() {
-        return this.status != null && this.status.equals(UserStatus.ACTIVE);
+        return this.status != null && (this.status.equals(UserStatus.ACTIVE) || this.status.equals(UserStatus.PASSWORD_CHANGE_REQUIRED));
     }
 }
