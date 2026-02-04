@@ -60,6 +60,7 @@ public class UserService {
 
     @Cacheable(value = "users", key = "#username", unless = "#result == null")
     public User findByUsername(String username) {
+        log.debug("Loading user from database: {}", username);
         return userRepository.findByUsername(username).orElse(null);
     }
 
@@ -73,6 +74,7 @@ public class UserService {
         try {
             if(newPassword != null){
                 user.setPassword(passwordEncoder.encode(newPassword));
+                log.info("Password updated for user: {}. All existing tokens will be invalidated.", user.getUsername());
             }
             userRepository.save(user);
             userRepository.flush();
@@ -92,6 +94,7 @@ public class UserService {
     @CacheEvict(value = "users", key = "#user.username")
     @Transactional
     public void delete(User user) {
+        log.info("Deleting user: {}", user.getUsername());
         userRepository.deleteById(user.getId());
     }
 
@@ -155,6 +158,8 @@ public class UserService {
         User user = this.validateUserForLogin((User) authentication.getPrincipal());
         String jwt = tokenUtils.generateToken(user);
         int expiresIn = tokenUtils.getExpiresIn();
+
+        log.info("User '{}' successfully logged in", username);
         return new AuthController.TokenResult(jwt, expiresIn);
     }
 
@@ -192,6 +197,7 @@ public class UserService {
         }
     }
 
+    @CacheEvict(value = "users", key = "#result.username")
     @Transactional
     public User activateUserByToken(String token) {
         User user = (User) findByActivationToken(token)
@@ -201,7 +207,7 @@ public class UserService {
         user.setActivationToken(null);
         update(user, null);
 
+        log.info("User '{}' activated successfully", user.getUsername());
         return user;
     }
-
 }

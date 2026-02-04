@@ -4,6 +4,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import com.example.smarteurosupply.model.user.User;
 import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
@@ -15,6 +16,7 @@ import io.jsonwebtoken.SignatureAlgorithm;
 import jakarta.servlet.http.HttpServletRequest;
 
 @Component
+@Slf4j
 public class TokenUtils {
 
     @Value("${spring.jwt.app-name}")
@@ -31,7 +33,6 @@ public class TokenUtils {
     private String authHeader;
 
     private static final String AUDIENCE_WEB = "web";
-
     private final SignatureAlgorithm SIGNATURE_ALGORITHM = SignatureAlgorithm.HS512;
 
     public String generateToken(User user) {
@@ -41,6 +42,11 @@ public class TokenUtils {
                 .setAudience(AUDIENCE_WEB)
                 .setIssuedAt(new Date())
                 .claim("role", user.getRole().name())
+                .claim("userId", user.getId())
+                .claim("status", user.getStatus().name())
+                .claim("passwordResetDate", user.getLastPasswordResetDate() != null
+                        ? user.getLastPasswordResetDate().getTime()
+                        : null)
                 .setExpiration(generateExpirationDate())
                 .signWith(Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8)), SIGNATURE_ALGORITHM)
                 .compact();
@@ -52,92 +58,150 @@ public class TokenUtils {
 
     public String getToken(HttpServletRequest request) {
         String authHeader = getAuthHeaderFromHeader(request);
-
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             return authHeader.substring(7);
         }
-
         return null;
     }
 
     public String getUsernameFromToken(String token) {
         if (token == null || token.trim().isEmpty()) {
-            System.err.println("Token is null or empty");
+            log.debug("Token is null or empty");
             return null;
         }
-
-        String username;
         try {
             final Claims claims = this.getAllClaimsFromToken(token);
-            username = claims.getSubject();
+            return claims != null ? claims.getSubject() : null;
         } catch (ExpiredJwtException ex) {
-            System.err.println("Token expired: " + ex.getMessage());
+            log.debug("Token expired: {}", ex.getMessage());
             throw ex;
         } catch (Exception e) {
-            System.err.println("Error parsing token: " + e.getMessage());
-            username = null;
+            log.error("Error parsing token: {}", e.getMessage());
+            return null;
         }
-        return username;
+    }
+
+    public Long getUserIdFromToken(String token) {
+        try {
+            final Claims claims = this.getAllClaimsFromToken(token);
+            return claims != null ? claims.get("userId", Long.class) : null;
+        } catch (Exception e) {
+            log.error("Error getting userId from token: {}", e.getMessage());
+            return null;
+        }
+    }
+
+    public String getRoleFromToken(String token) {
+        try {
+            final Claims claims = this.getAllClaimsFromToken(token);
+            return claims != null ? claims.get("role", String.class) : null;
+        } catch (Exception e) {
+            log.error("Error getting role from token: {}", e.getMessage());
+            return null;
+        }
+    }
+
+    public String getStatusFromToken(String token) {
+        try {
+            final Claims claims = this.getAllClaimsFromToken(token);
+            return claims != null ? claims.get("status", String.class) : null;
+        } catch (Exception e) {
+            log.error("Error getting status from token: {}", e.getMessage());
+            return null;
+        }
+    }
+
+    public Date getPasswordResetDateFromToken(String token) {
+        try {
+            final Claims claims = this.getAllClaimsFromToken(token);
+            if (claims == null) return null;
+            Long timestamp = claims.get("passwordResetDate", Long.class);
+            return timestamp != null ? new Date(timestamp) : null;
+        } catch (Exception e) {
+            log.error("Error getting passwordResetDate from token: {}", e.getMessage());
+            return null;
+        }
     }
 
     public Date getIssuedAtDateFromToken(String token) {
-        Date issueAt;
         try {
             final Claims claims = this.getAllClaimsFromToken(token);
-            issueAt = claims.getIssuedAt();
+            return claims != null ? claims.getIssuedAt() : null;
         } catch (ExpiredJwtException ex) {
             throw ex;
         } catch (Exception e) {
-            issueAt = null;
+            log.error("Error getting issuedAt from token: {}", e.getMessage());
+            return null;
         }
-        return issueAt;
     }
 
     public String getAudienceFromToken(String token) {
-        String audience;
         try {
             final Claims claims = this.getAllClaimsFromToken(token);
-            audience = claims.getAudience();
+            return claims != null ? claims.getAudience() : null;
         } catch (ExpiredJwtException ex) {
             throw ex;
         } catch (Exception e) {
-            audience = null;
+            return null;
         }
-        return audience;
     }
 
     public Date getExpirationDateFromToken(String token) {
-        Date expiration;
         try {
             final Claims claims = this.getAllClaimsFromToken(token);
-            expiration = claims.getExpiration();
+            return claims != null ? claims.getExpiration() : null;
         } catch (ExpiredJwtException ex) {
             throw ex;
         } catch (Exception e) {
-            expiration = null;
+            return null;
         }
-
-        return expiration;
     }
 
     private Claims getAllClaimsFromToken(String token) {
-        Claims claims;
         try {
-            claims = Jwts.parserBuilder()
+            return Jwts.parserBuilder()
                     .setSigningKey(Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8)))
                     .build()
                     .parseClaimsJws(token)
                     .getBody();
         } catch (ExpiredJwtException ex) {
-            System.err.println("Token expired in getAllClaimsFromToken: " + ex.getMessage());
+            log.debug("Token expired in getAllClaimsFromToken");
             throw ex;
         } catch (Exception e) {
-            System.err.println("Error in getAllClaimsFromToken: " + e.getMessage());
-            claims = null;
+            log.error("Error in getAllClaimsFromToken: {}", e.getMessage());
+            return null;
         }
-        return claims;
     }
 
+    public Boolean validateToken(String token) {
+        try {
+            final Claims claims = getAllClaimsFromToken(token);
+            if (claims == null) {
+                return false;
+            }
+
+            final String username = claims.getSubject();
+            final Date issuedAt = claims.getIssuedAt();
+            final Date expiration = claims.getExpiration();
+
+            Long passwordResetTimestamp = claims.get("passwordResetDate", Long.class);
+            Date passwordResetDate = passwordResetTimestamp != null ? new Date(passwordResetTimestamp) : null;
+
+            boolean isUsernameValid = username != null && !username.isEmpty();
+            boolean isNotExpired = expiration != null && expiration.after(new Date());
+            boolean isNotBeforePasswordReset = !isCreatedBeforeLastPasswordReset(issuedAt, passwordResetDate);
+
+            return isUsernameValid && isNotExpired && isNotBeforePasswordReset;
+        } catch (ExpiredJwtException e) {
+            log.debug("Token expired");
+            return false;
+        } catch (Exception e) {
+            log.error("Token validation error: {}", e.getMessage());
+            return false;
+        }
+    }
+
+    @Deprecated
     public Boolean validateToken(String token, UserDetails userDetails) {
         User user = (User) userDetails;
         final String username = getUsernameFromToken(token);

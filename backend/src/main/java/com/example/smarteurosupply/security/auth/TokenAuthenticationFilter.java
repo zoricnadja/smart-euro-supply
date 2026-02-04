@@ -1,6 +1,10 @@
 package com.example.smarteurosupply.security.auth;
 
 import java.io.IOException;
+
+import com.example.smarteurosupply.model.user.User;
+import com.example.smarteurosupply.model.user.UserRole;
+import com.example.smarteurosupply.model.user.UserStatus;
 import com.example.smarteurosupply.util.TokenUtils;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -10,54 +14,71 @@ import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import io.jsonwebtoken.ExpiredJwtException;
+
 @Slf4j
 public class TokenAuthenticationFilter extends OncePerRequestFilter {
 
     private final TokenUtils tokenUtils;
 
-    private final UserDetailsService userDetailsService;
-
-    public TokenAuthenticationFilter(TokenUtils tokenHelper, UserDetailsService userDetailsService) {
-        this.tokenUtils = tokenHelper;
-        this.userDetailsService = userDetailsService;
+    public TokenAuthenticationFilter(TokenUtils tokenUtils) {
+        this.tokenUtils = tokenUtils;
     }
 
     @Override
-    public void doFilterInternal(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response, @NonNull FilterChain chain)
+    public void doFilterInternal(@NonNull HttpServletRequest request,
+                                 @NonNull HttpServletResponse response,
+                                 @NonNull FilterChain chain)
             throws IOException, ServletException {
 
-        String username;
         String authToken = tokenUtils.getToken(request);
 
         try {
             if (authToken != null) {
-                username = tokenUtils.getUsernameFromToken(authToken);
-                if (username != null) {
-                    UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+                if (tokenUtils.validateToken(authToken)) {
+                    String username = tokenUtils.getUsernameFromToken(authToken);
+                    Long userId = tokenUtils.getUserIdFromToken(authToken);
+                    String role = tokenUtils.getRoleFromToken(authToken);
+                    String status = tokenUtils.getStatusFromToken(authToken);
 
-                    if (tokenUtils.validateToken(authToken, userDetails)) {
+                    if (username != null && userId != null && role != null && status != null) {
+                        UserDetails userDetails = createUserDetailsFromToken(
+                                userId, username, role, status
+                        );
+
                         TokenBasedAuthentication authentication = new TokenBasedAuthentication(userDetails);
                         authentication.setToken(authToken);
                         authentication.setAuthenticated(true);
                         SecurityContextHolder.getContext().setAuthentication(authentication);
+
+                        log.debug("User '{}' authenticated from token without DB call", username);
+                    } else {
+                        log.warn("Token is missing required claims");
                     }
+                } else {
+                    log.debug("Token validation failed");
                 }
             }
-            else {
-                log.error("Invalid or missing token");
-            }
-
         } catch (ExpiredJwtException ex) {
-            log.error("Token expired!");
+            log.debug("Token expired: {}", ex.getMessage());
         } catch (Exception e) {
             log.error("Failed to set user authentication in security context", e);
         }
 
         chain.doFilter(request, response);
+    }
+
+    private UserDetails createUserDetailsFromToken(Long userId, String username, String role, String status) {
+        User user = new User();
+        user.setId(userId);
+        user.setUsername(username);
+        user.setRole(UserRole.valueOf(role));
+        user.setStatus(UserStatus.valueOf(status));
+        user.setPassword("");
+        user.setEmail("");
+        return user;
     }
 
     @Override

@@ -33,7 +33,8 @@ public class RedisCacheConfig {
                         );
 
                 Map<String, RedisCacheConfiguration> configs = new HashMap<>();
-                configs.put("users", defaultConfig.entryTtl(Duration.ofMinutes(20)));
+
+                configs.put("users", defaultConfig.entryTtl(Duration.ofMinutes(5)));
                 configs.put("sector-temperature", defaultConfig.entryTtl(Duration.ofMinutes(10)));
                 configs.put("warehouse", defaultConfig.entryTtl(Duration.ofMinutes(5)));
                 configs.put("warehouse-images", defaultConfig.entryTtl(Duration.ofMinutes(30)));
