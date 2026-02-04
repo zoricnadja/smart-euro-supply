@@ -1,6 +1,6 @@
 package com.example.smarteurosupply.service;
 
-import com.example.smarteurosupply.dto.warehouse.GetSectorStatusDTO;
+import com.example.smarteurosupply.dto.warehouse.SectorStatusDTO;
 import com.example.smarteurosupply.model.warehouse.SectorStatus;
 import com.example.smarteurosupply.repository.warehouse.SectorStatusRepository;
 import lombok.RequiredArgsConstructor;
@@ -29,12 +29,12 @@ public class SectorStatusService {
     }
 
     @Transactional(readOnly = true)
-    public GetSectorStatusDTO getSectorStatus(Integer id) {
+    public SectorStatusDTO getSectorStatus(Integer id) {
 
         SectorStatus status = sectorStatusRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("SectorStatus not found for id: " + id));
 
-        GetSectorStatusDTO dto = new GetSectorStatusDTO();
+        SectorStatusDTO dto = new SectorStatusDTO();
         dto.setSectorStatusId(status.getId());
         dto.setIsUp(status.getIsUp());
 
