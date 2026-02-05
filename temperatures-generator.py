@@ -1,8 +1,8 @@
 import multiprocessing
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import random
 import time
-from influxdb_client import InfluxDBClient, Point, WritePrecision
+from influxdb_client import InfluxDBClient
 from influxdb_client.client.write_api import WriteOptions
 
 URL = "http://localhost:8086"
@@ -14,29 +14,32 @@ def worker(warehouse_range):
     client = InfluxDBClient(url=URL, token=TOKEN, org=ORG, timeout=60000)
     
     write_api = client.write_api(write_options=WriteOptions(
-        batch_size=5000,          
+        batch_size=5000,
         flush_interval=5000,
-        retry_interval=10000,     
+        retry_interval=10000,
         max_retries=5
     ))
 
-    start_time = datetime.utcnow() - timedelta(days=2*365)
+    end_time = datetime.now(timezone.utc)
+    start_time = end_time - timedelta(days=2*365)
     total_intervals = 2 * 365 * 144 
-    
+
     for w_id in warehouse_range:
         num_sectors = 3 if w_id <= 100 else 1
         
         for s_id in range(1, num_sectors + 1):
             points = []
             current_time = start_time
-            base_temp = random.uniform(4.0, 12.0)
+            base_temp = random.uniform(2.0, 8.0)
             sector_points_count = 0
             
             for _ in range(total_intervals):
-                temp_variation = random.uniform(-0.2, 0.2)
+                temp_variation = random.uniform(-0.5, 0.5)
+                val = round(base_temp + temp_variation, 2)
+                
                 timestamp_ns = int(current_time.timestamp() * 1e9)
                 
-                line = f"temperature_reading,warehouse_id={w_id},sector_id=Sector_{w_id}_{s_id} value={base_temp + temp_variation} {timestamp_ns}"
+                line = f"temperature_reading,warehouse_id={w_id},sector_id=Sector_{w_id}_{s_id} value={val} {timestamp_ns}"
                 points.append(line)
                 
                 current_time += timedelta(minutes=10)
