@@ -25,7 +25,15 @@ import java.util.Date;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@Table(name = "users")
+@Table(name = "users", indexes = {
+        @Index(name = "idx_user_username", columnList = "username", unique = true),
+
+        @Index(name = "idx_user_email", columnList = "email", unique = true),
+
+        @Index(name = "idx_user_status_deleted", columnList = "status, is_deleted"),
+
+        @Index(name = "idx_user_activation_token", columnList = "activationToken")
+})
 public class User extends BaseEntity implements UserDetails, Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
