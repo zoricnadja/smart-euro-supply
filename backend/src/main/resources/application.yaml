@@ -32,6 +32,7 @@ spring:
     driver-class-name: org.postgresql.Driver
     hikari:
       transaction-isolation: TRANSACTION_READ_COMMITTED
+      maximum-pool-size: 50
   jpa:
     hibernate:
       ddl-auto: update
