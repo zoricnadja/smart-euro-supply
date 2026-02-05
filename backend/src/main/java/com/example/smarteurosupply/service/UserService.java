@@ -40,6 +40,8 @@ import java.util.stream.Collectors;
 @Slf4j
 public class UserService {
 
+//    TRUNCATE TABLE public.users RESTART IDENTITY CASCADE;
+
     @Value("${spring.app.profile-dir}")
     private String profileDir;
 
@@ -102,46 +104,33 @@ public class UserService {
         validateEmailAvailable(user.getEmail());
         validateUsernameAvailable(user.getUsername());
 
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
+
         String token = UUID.randomUUID().toString();
         user.setRole(UserRole.BUYER);
         user.setStatus(UserStatus.INACTIVE);
         user.setActivationToken(token);
 
         final String username = user.getUsername();
-        final Path[] savedImagePath = new Path[1];
+
+        User savedUser = transactionTemplate.execute(status -> {
+            try {
+                return userRepository.save(user);
+            } catch (ConstraintViolationException ex) {
+                status.setRollbackOnly();
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Validation failed");
+            }
+        });
 
         try {
-            return transactionTemplate.execute(status -> {
-                try {
-                    user.setPassword(passwordEncoder.encode(user.getPassword()));
-                    userRepository.save(user);
-                    userRepository.flush();
-
-                    savedImagePath[0] = ImageUtils.saveImage(image, profileDir, username);
-
-                    return user;
-                } catch (IOException e) {
-                    status.setRollbackOnly();
-                    throw new RuntimeException("Failed to save profile image", e);
-                } catch (ConstraintViolationException ex) {
-                    status.setRollbackOnly();
-                    String errorMessage = ex.getConstraintViolations().stream()
-                            .map(ConstraintViolation::getMessage)
-                            .collect(Collectors.joining("; "));
-                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, errorMessage);
-                }
-            });
-        } catch (Exception e) {
-            if (savedImagePath[0] != null && Files.exists(savedImagePath[0])) {
-                try {
-                    Files.delete(savedImagePath[0]);
-                    log.info("Cleaned up image after transaction rollback: {}", savedImagePath[0]);
-                } catch (IOException ioEx) {
-                    log.error("Failed to cleanup image after transaction rollback: {}", savedImagePath[0], ioEx);
-                }
-            }
-            throw e;
+            ImageUtils.saveImage(image, profileDir, username);
+        } catch (IOException e) {
+            userRepository.delete(savedUser);
+            log.error("Error while saving image: {}", e.getMessage());
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to save profile image");
         }
+
+        return savedUser;
     }
 
     public String getImageFilename(String username) throws IOException {
