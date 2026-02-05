@@ -1,4 +1,4 @@
-DELETE FROM public.users;
+TRUNCATE TABLE public.users RESTART IDENTITY CASCADE;
 
 INSERT INTO public.users(
     is_deleted,
