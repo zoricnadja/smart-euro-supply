@@ -1,3 +1,5 @@
+DELETE FROM public.users;
+
 INSERT INTO public.users(
     is_deleted,
     activation_token,
