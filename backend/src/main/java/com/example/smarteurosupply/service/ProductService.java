@@ -18,6 +18,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -41,13 +42,15 @@ public class ProductService {
         Files.createDirectories(Paths.get(productDir));
     }
 
+    @Transactional
     public Product create(Product product) {
         return productRepository.save(product);
     }
 
     @CacheEvict(value = "products", key = "#updated.id")
+    @Transactional
     public Product update(Product updated) {
-        Product existing = productRepository.findById(updated.getId())
+        Product existing = productRepository.findByIdWithLock(updated.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Product not found"));
 
         existing.setType(updated.getType());
@@ -64,24 +67,22 @@ public class ProductService {
     }
 
     @CacheEvict(value = "products", key = "#productId")
-    public void delete(Integer productId) {
+    @Transactional
+    public void delete(Integer productId) throws IOException {
         Path dir = Paths.get(productDir, String.valueOf(productId));
-        try {
-            ImageUtils.clearDirectory(dir);
-            Files.deleteIfExists(dir);
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to delete product image", e);
-        }
+        ImageUtils.deleteDirectory(dir);
         productRepository.deleteById(productId);
     }
 
     @Cacheable(value = "products", key = "#id", unless = "#result == null")
+    @Transactional(readOnly = true)
     public ProductResponse findById(Integer id) {
         Product product = productRepository.findById(id)
                             .orElseThrow(() -> new IllegalArgumentException("Product not found"));
         return productMapper.toDto(product);
     }
 
+    @Transactional(readOnly = true)
     public Page<Product> getAll(ProductFilter filter, Pageable pageable) {
         Specification<Product> spec = ProductSpecification.filterBy(filter);
 
