@@ -3,7 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environment/environment';
 import { Page } from '../models/page.model';
-import {Product, ProductFilters, ProductUpdate} from '../models/product.model';
+import {Product, ProductFilters, ProductionPoint, ProductUpdate} from '../models/product.model';
 
 @Injectable({ providedIn: 'root' })
 export class ProductService {
@@ -47,5 +47,18 @@ export class ProductService {
 
   deleteProduct(id: number): Observable<void> {
     return this.http.delete<void>(`${environment.apiUrl}/products/${id}`);
+  }
+
+  getProductsByFactoryId(factoryId: number, page: number, size: number): Observable<Page<Product>> {
+    const params = new HttpParams().set('page', page.toString()).set('size', size.toString());
+    return this.http.get<Page<Product>>(`${environment.apiUrl}/factories/${factoryId}/products`, { params });
+  }
+
+  getProductionData(factoryId: number, productId: number, from: string, to: string): Observable<ProductionPoint[]> {
+    const params = new HttpParams().set('from', from).set('to', to);
+    return this.http.get<ProductionPoint[]>(
+      `${environment.apiUrl}/products/${productId}/production-stats`,
+      { params }
+    );
   }
 }
