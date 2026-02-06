@@ -34,7 +34,6 @@ public class ProductController {
     public Page<ProductResponse> getProducts(
             @RequestParam(required = false) String search,
             @RequestParam(required = false) List<Integer> categoryIds,
-            @RequestParam(required = false) List<Integer> factoryIds,
             @RequestParam(required = false) Boolean isAvailable,
             @RequestParam(required = false) Double minPrice,
             @RequestParam(required = false) Double maxPrice,
@@ -45,7 +44,6 @@ public class ProductController {
         ProductFilter filter = ProductFilter.builder()
                 .search(search)
                 .categoryIds(categoryIds)
-                .factoryIds(factoryIds)
                 .isAvailable(isAvailable)
                 .minPrice(minPrice)
                 .maxPrice(maxPrice)
