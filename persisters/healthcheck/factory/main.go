@@ -27,10 +27,9 @@ var (
 )
 
 type HealthCheckMessage struct {
-	FactoryID   int    `json:"factory_id"`
-	FactoryName string `json:"factory_name"`
-	Status      string `json:"status"`
-	Timestamp   string `json:"timestamp"`
+	FactoryID int    `json:"factory_id"`
+	Status    string `json:"status"`
+	Timestamp string `json:"timestamp"`
 }
 
 func main() {

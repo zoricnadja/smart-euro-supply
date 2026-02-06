@@ -1,21 +1,19 @@
 {
     "factories": [
       {
-        "factory_id": 1,
-        "factory_name": "Factory 1",
+        "factory_id": 11,
         "products": [
-          { "product_id": 1, "name": "Screen", "min_production": 10, "max_production": 30 },
-          { "product_id": 2, "name": "Gadget", "min_production": 20, "max_production": 50 },
-          { "product_id": 3, "name": "Device", "min_production": 15, "max_production": 40 }
+          { "product_id": 12, "min_production": 10, "max_production": 30 },
+          { "product_id": 13, "min_production": 20, "max_production": 50 },
+          { "product_id": 14, "min_production": 15, "max_production": 40 }
         ]
       },
       {
-        "factory_id": 2,
-        "factory_name": "Factory 2",
+        "factory_id": 12,
         "products": [
-          { "product_id": 1, "name": "Motherboard", "min_production": 80, "max_production": 120 },
-          { "product_id": 2, "name": "RAM", "min_production": 40, "max_production": 60 },
-          { "product_id": 3, "name": "GPU", "min_production": 60, "max_production": 90 }
+          { "product_id": 15, "min_production": 80, "max_production": 120 },
+          { "product_id": 16, "min_production": 40, "max_production": 60 },
+          { "product_id": 17, "min_production": 60, "max_production": 90 }
         ]
       }
     ]
