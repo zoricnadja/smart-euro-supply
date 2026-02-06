@@ -87,10 +87,15 @@ public class ProductController {
 
     @PutMapping
     @PreAuthorize("hasAnyAuthority('SUPER_MANAGER', 'MANAGER')")
-    public ResponseEntity<ProductResponse> update(@Valid @RequestBody UpdateProductRequest dto) {
+    public ResponseEntity<ProductResponse> update(@Valid @RequestBody UpdateProductRequest dto, HttpServletRequest request) throws IOException {
         Product product = productMapper.toProduct(dto);
         product = productService.update(product);
-        return ResponseEntity.ok(productMapper.toDto(product));
+        ProductResponse response = productMapper.toDto(product);
+
+        String url = request.getScheme() + "://" + request.getServerName() + "/api/v1/files/products/" + response.getId() + "/";
+        response.setImageUrl(productService.getImage(response.getId(), url));
+
+        return ResponseEntity.ok(response);
     }
 
     @PutMapping(value = "/{productId}/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -111,7 +116,7 @@ public class ProductController {
 
     @DeleteMapping("/{productId}")
     @PreAuthorize("hasAnyAuthority('SUPER_MANAGER', 'MANAGER')")
-    public ResponseEntity<Void> delete(@PathVariable Integer productId) {
+    public ResponseEntity<Void> delete(@PathVariable Integer productId) throws IOException {
         productService.delete(productId);
         return ResponseEntity.noContent().build();
     }
