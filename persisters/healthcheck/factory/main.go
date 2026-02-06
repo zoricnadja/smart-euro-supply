@@ -70,8 +70,6 @@ func main() {
 	defer influxClient.Close()
 	writeAPI := influxClient.WriteAPI(org, bucket)
 
-	go startPeriodicCheck(pgPool, writeAPI)
-
 	fmt.Println("Waiting for messages...")
 	for d := range msgs {
 		var healthcheckMessage HealthCheckMessage
