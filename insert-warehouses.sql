@@ -51,7 +51,7 @@ BEGIN
             RETURNING id INTO current_temp_id;
 
             INSERT INTO sector_status (is_up, last_healthcheck) 
-            VALUES (true, now() - (random() * interval '1 hour')) 
+            VALUES (false, now() - (random() * interval '1 hour')) 
             RETURNING id INTO current_status_id;
 
             INSERT INTO sectors (
