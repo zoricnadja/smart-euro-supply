@@ -44,12 +44,12 @@ public class AuthController {
 
     @PostMapping(value = "/register", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<UserResponse> register(
-            @Valid @RequestPart("data") RegisterRequest request,
+            @Valid @RequestPart("data") RegisterRequest dto,
             @RequestPart("image") MultipartFile image,
-            @RequestHeader(value = "X-Base-URL", defaultValue = "http://localhost:8080") String baseUrl) throws IOException {
-
-        User user = userService.register(userMapper.toUser(request), image);
-        sendActivationEmail(user, baseUrl);
+            HttpServletRequest request) throws IOException {
+        String url = request.getScheme() + "://" + request.getServerName();
+        User user = userService.register(userMapper.toUser(dto), image);
+        sendActivationEmail(user, url);
 
         return new ResponseEntity<>(userMapper.toDto(user), HttpStatus.CREATED);
     }
