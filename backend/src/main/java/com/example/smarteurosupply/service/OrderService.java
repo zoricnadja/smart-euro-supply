@@ -5,6 +5,7 @@ import com.example.smarteurosupply.dto.product.OrderItemRequest;
 import com.example.smarteurosupply.dto.product.OrderResponse;
 import com.example.smarteurosupply.mapper.OrderMapper;
 import com.example.smarteurosupply.model.Company;
+import com.example.smarteurosupply.model.CompanyStatus;
 import com.example.smarteurosupply.model.user.User;
 import com.example.smarteurosupply.model.product.Order;
 import com.example.smarteurosupply.model.product.OrderItem;
@@ -21,6 +22,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -43,11 +45,17 @@ public class OrderService {
             if (request.getCompanyId() != null) {
                 Company comp = companyRepository.findById(request.getCompanyId()).orElseThrow(() -> new EntityNotFoundException("Company not found"));
                 order.setCompany(comp);
+                if (comp.getStatus() != CompanyStatus.ACTIVE)
+                    throw new IllegalArgumentException("Company status not active");
             }
             order.setUser(user);
             order.setOrderItems(new ArrayList<>());
+            List<OrderItemRequest> sortedItems = request.getItems().stream()
+                    .sorted(Comparator.comparingInt(OrderItemRequest::getProductId))
+                    .toList();
+
             double total = 0.0;
-            for (OrderItemRequest orderItem : request.getItems()) {
+            for (OrderItemRequest orderItem : sortedItems) {
                 Product product = productRepository.findByIdWithLock(
                         orderItem.getProductId()
                 ).orElseThrow(() -> new EntityNotFoundException("Product not found"));

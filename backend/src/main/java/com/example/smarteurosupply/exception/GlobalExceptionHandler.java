@@ -82,4 +82,14 @@ public class GlobalExceptionHandler {
     public ResponseEntity<String> handleClassCastException(ClassCastException ex) {
         return new ResponseEntity<>("Problem with server. Please try again later", HttpStatus.INTERNAL_SERVER_ERROR);
     }
+
+    @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
+    public ResponseEntity<String> handleDataIntegrityViolationException(org.springframework.dao.DataIntegrityViolationException ex) {
+        return new ResponseEntity<>("User with this email or username already exists.", HttpStatus.CONFLICT); // 409
+    }
+
+    @ExceptionHandler(org.springframework.web.server.ResponseStatusException.class)
+    public ResponseEntity<String> handleResponseStatusException(org.springframework.web.server.ResponseStatusException ex) {
+        return new ResponseEntity<>(ex.getReason(), ex.getStatusCode());
+    }
 }
