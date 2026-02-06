@@ -91,6 +91,70 @@
           </div>
         </div>
       </div>
+
+      <div class="detail-section">
+        <div class="section-header-row">
+          <h2 class="section-heading">Products</h2>
+          <div class="item-actions"></div>
+        </div>
+
+        @if (isLoadingProducts()) {
+          <div class="loading-state">
+            <mat-spinner diameter="40"></mat-spinner>
+            <p>Loading products...</p>
+          </div>
+        } @else {
+          @if (factoryProducts().length > 0) {
+            <div class="sectors-grid">
+              @for (p of factoryProducts(); track p.id) {
+                <div class="sector-card">
+                  <div class="sector-actions item-actions">
+                    <button
+                      mat-icon-button
+                      color="primary"
+                      aria-label="See production stats"
+                      type="button"
+                      (click)="openProductionStats(p)"
+                    >
+                      <mat-icon class="material-icons">show_chart</mat-icon>
+                    </button>
+                  </div>
+
+                  <h3 class="sector-name">{{ p.type }}</h3>
+                  @if (p.description) {
+                    <p class="sector-description">{{ p.description }}</p>
+                  }
+
+                  <div class="sector-stats">
+                    <div class="stat-item">
+                      <span class="stat-label">Category:</span>
+                      <span class="stat-value">{{ p.category.type }}</span>
+                    </div>
+                    <div class="stat-item">
+                      <span class="stat-label">Price:</span>
+                      <span class="stat-value">{{ p.price }}</span>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+
+            <mat-paginator
+              [length]="productsTotal()"
+              [pageIndex]="productsPageIndex()"
+              [pageSize]="productsPageSize()"
+              [pageSizeOptions]="[6, 12, 24, 48]"
+              (page)="onProductsPageChange($event)"
+              aria-label="Products pagination"
+            ></mat-paginator>
+          } @else {
+            <div class="empty-message">
+              <mat-icon class="material-icons">inventory_2</mat-icon>
+              <p>No products connected to this factory.</p>
+            </div>
+          }
+        }
+      </div>
     } @else {
       <div class="loading-state">
         <mat-spinner diameter="40"></mat-spinner>

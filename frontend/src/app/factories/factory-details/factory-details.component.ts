@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, computed } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Factory } from '../../models/factory.model';
 import { FactoryService } from '../../services/factory.service';
@@ -11,6 +11,9 @@ import {
 import { ImageUploadDialogComponent } from '../../shared/image-upload-dialog/image-upload-dialog.component';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { FactoryBasicInfoDialogComponent } from '../basic-info-dialog/factory-basic-info-dialog.component';
+import { Product } from '../../models/product.model';
+import { ProductService } from '../../services/product.service';
+import {Page} from '../../models/page.model';
 
 @Component({
   selector: 'app-factory-details',
@@ -25,9 +28,22 @@ export class FactoryDetailsComponent {
   private readonly factoryService = inject(FactoryService);
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly productService = inject(ProductService);
 
   factory = signal<Factory | null>(null);
   factoryId = signal<number | null>(null);
+
+  products = signal<Product[]>([]);
+  isLoadingProducts = signal(false);
+
+  // Pagination state for products
+  productsPage = signal<Page<Product> | null>(null);
+  productsPageIndex = signal(0);
+  productsPageSize = signal(12);
+
+  factoryProducts = computed(() => this.products());
+  productsTotal = computed(() => this.productsPage()?.totalElements ?? this.factoryProducts().length);
+  productsTotalPages = computed(() => this.productsPage()?.totalPages ?? 1);
 
   constructor() {
     this.route.paramMap.subscribe((params) => {
@@ -41,9 +57,47 @@ export class FactoryDetailsComponent {
 
   private loadFactory(id: number): void {
     this.factoryService.getFactoryById(id).subscribe({
-      next: (f) => this.factory.set(f),
+      next: (f) => {
+        this.factory.set(f);
+        this.productsPageIndex.set(0);
+        this.loadProductsForFactory(id, 0);
+      },
       error: (e) => console.error('Error loading factory:', e),
     });
+  }
+
+  private loadProductsForFactory(factoryId: number, pageIndex: number): void {
+    this.isLoadingProducts.set(true);
+
+    const size = this.productsPageSize();
+
+    this.productService.getProductsByFactoryId(factoryId, pageIndex, size).subscribe({
+      next: (page: Page<Product>) => {
+        this.productsPage.set(page);
+        this.products.set(page.content ?? []);
+        this.productsPageIndex.set(page.number ?? pageIndex);
+        this.isLoadingProducts.set(false);
+      },
+      error: (e) => {
+        console.error('Error loading products for factory:', e);
+        this.productsPage.set(null);
+        this.products.set([]);
+        this.isLoadingProducts.set(false);
+      },
+    });
+  }
+
+  onProductsPageChange(event: { pageIndex: number; pageSize: number }): void {
+    const factoryId = this.factoryId();
+    if (!factoryId) return;
+
+    // If page size changed, reset to first page
+    const sizeChanged = event.pageSize !== this.productsPageSize();
+    this.productsPageSize.set(event.pageSize);
+
+    const nextIndex = sizeChanged ? 0 : event.pageIndex;
+    this.productsPageIndex.set(nextIndex);
+    this.loadProductsForFactory(factoryId, nextIndex);
   }
 
   openImageDialog(): void {
@@ -97,6 +151,12 @@ export class FactoryDetailsComponent {
       result.imageUrls = this.factory()!.imageUrls;
       this.factory.set(result);
     });
+  }
+
+  openProductionStats(product: Product): void {
+    const f = this.factory();
+    if (!f?.id || !product?.id) return;
+    this.router.navigate(['/factories', f.id, 'products', product.id, 'production-stats']);
   }
 
   async deleteFactory(): Promise<void> {
