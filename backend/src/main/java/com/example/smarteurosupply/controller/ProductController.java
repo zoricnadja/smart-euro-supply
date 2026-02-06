@@ -127,9 +127,10 @@ public class ProductController {
     @GetMapping("/{id}/production-stats")
     public ResponseEntity<List<QuantityPointDTO>> getQuantityStats(
             @PathVariable String id,
+            @RequestParam String factoryId,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to
     ) {
-        return ResponseEntity.ok(productService.getQuantityStats(id, from, to));
+        return ResponseEntity.ok(productService.getQuantityStats(id, factoryId, from, to));
     }
 }

@@ -55,7 +55,7 @@ export class ProductService {
   }
 
   getProductionData(factoryId: number, productId: number, from: string, to: string): Observable<ProductionPoint[]> {
-    const params = new HttpParams().set('from', from).set('to', to);
+    const params = new HttpParams().set('factoryId', factoryId).set('from', from).set('to', to);
     return this.http.get<ProductionPoint[]>(
       `${environment.apiUrl}/products/${productId}/production-stats`,
       { params }

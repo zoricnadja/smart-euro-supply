@@ -139,7 +139,7 @@ public class ProductService {
         return ImageUtils.getImages(dir, url).getFirst();
     }
 
-    public List<QuantityPointDTO> getQuantityStats(String productId, LocalDateTime from, LocalDateTime to) {
+    public List<QuantityPointDTO> getQuantityStats(String productId, String factoryId, LocalDateTime from, LocalDateTime to) {
         if (productId == null || !productId.matches("^[a-zA-Z0-9_-]+$")) {
             throw new IllegalArgumentException("Invalid product ID format");
         }
@@ -160,10 +160,11 @@ public class ProductService {
                         "|> range(start: %s, stop: %s) " +
                         "|> filter(fn: (r) => r[\"_measurement\"] == \"factory_stats\") " +
                         "|> filter(fn: (r) => r[\"product_id\"] == \"%s\") " +
+                        "|> filter(fn: (r) => r[\"factory_id\"] == \"%s\") " +
                         "|> filter(fn: (r) => r[\"_field\"] == \"quantity\") " +
                         "|> aggregateWindow(every: %s, fn: sum, createEmpty: true, timeSrc:\"_start\") " +
                         "|> yield(name: \"last\")",
-                bucket, startStr, stopStr, productId, windowPeriod
+                bucket, startStr, stopStr, productId, factoryId, windowPeriod
         );
 
         List<FluxTable> tables = influxDBClient.getQueryApi().query(query);
