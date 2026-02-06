@@ -44,10 +44,11 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
                     Long userId = tokenUtils.getUserIdFromToken(authToken);
                     String role = tokenUtils.getRoleFromToken(authToken);
                     String status = tokenUtils.getStatusFromToken(authToken);
+                    String email = tokenUtils.getEmailFromToken(authToken);
 
                     if (username != null && userId != null && role != null && status != null) {
                         UserDetails userDetails = createUserDetailsFromToken(
-                                userId, username, role, status
+                                userId, username, role, status, email
                         );
 
                         TokenBasedAuthentication authentication = new TokenBasedAuthentication(userDetails);
@@ -72,14 +73,14 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
         chain.doFilter(request, response);
     }
 
-    private UserDetails createUserDetailsFromToken(Long userId, String username, String role, String status) {
+    private UserDetails createUserDetailsFromToken(Long userId, String username, String role, String status, String email) {
         User user = new User();
         user.setId(userId);
         user.setUsername(username);
         user.setRole(UserRole.valueOf(role));
         user.setStatus(UserStatus.valueOf(status));
         user.setPassword("");
-        user.setEmail("");
+        user.setEmail(email);
         return user;
     }
 

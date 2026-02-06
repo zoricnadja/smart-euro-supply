@@ -112,7 +112,7 @@ public class AuthController {
 
     private ResponseEntity<Void> buildLoginRedirectResponse() {
         return ResponseEntity.status(HttpStatus.SEE_OTHER)
-                .location(URI.create("http://localhost:4200/login"))
+                .location(URI.create("http://localhost/login"))
                 .build();
     }
 

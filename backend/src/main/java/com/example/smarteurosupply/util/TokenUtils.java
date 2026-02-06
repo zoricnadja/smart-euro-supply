@@ -44,6 +44,7 @@ public class TokenUtils {
                 .claim("role", user.getRole().name())
                 .claim("userId", user.getId())
                 .claim("status", user.getStatus().name())
+                .claim("email", user.getEmail())
                 .claim("passwordResetDate", user.getLastPasswordResetDate() != null
                         ? user.getLastPasswordResetDate().getTime()
                         : null)
@@ -97,6 +98,16 @@ public class TokenUtils {
             return claims != null ? claims.get("role", String.class) : null;
         } catch (Exception e) {
             log.error("Error getting role from token: {}", e.getMessage());
+            return null;
+        }
+    }
+
+    public String getEmailFromToken(String token) {
+        try {
+            final Claims claims = this.getAllClaimsFromToken(token);
+            return claims != null ? claims.get("email", String.class) : null;
+        } catch (Exception e) {
+            log.error("Error getting email from token: {}", e.getMessage());
             return null;
         }
     }
