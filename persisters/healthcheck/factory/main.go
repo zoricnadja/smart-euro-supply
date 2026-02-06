@@ -10,7 +10,6 @@ import (
 	"time"
 
 	influxdb2 "github.com/influxdata/influxdb-client-go/v2"
-	"github.com/influxdata/influxdb-client-go/v2/api"
 	"github.com/jackc/pgx/v4/pgxpool"
 	amqp "github.com/rabbitmq/amqp091-go"
 )
@@ -123,52 +122,6 @@ func main() {
 				log.Fatalf("Failed to update factory status in PostgreSQL: %v", err)
 			}
 			fmt.Printf("Factory %d timestamp updated\n", factoryID)
-		}
-	}
-}
-
-// func startPeriodicCheck(pgConn *pgx.Conn, writeAPI api.WriteAPI) {
-func startPeriodicCheck(pgPool *pgxpool.Pool, writeAPI api.WriteAPI) {
-	ticker := time.NewTicker(checkInterval)
-	defer ticker.Stop()
-
-	for range ticker.C {
-		fmt.Println("Performing periodic check for inactive factories...")
-
-		rows, err := pgPool.Query(context.Background(),
-			"SELECT id, is_up FROM factory_status WHERE (last_healthcheck IS NULL OR last_healthcheck < $1) AND is_up = true",
-			time.Now().Add(-timeout))
-		if err != nil {
-			log.Printf("Failed to query PostgreSQL for inactive factories: %v", err)
-			continue
-		}
-		defer rows.Close()
-
-		for rows.Next() {
-			var factoryID int
-			var isUp bool
-			err := rows.Scan(&factoryID, &isUp)
-			if err != nil {
-				log.Printf("Failed to scan row: %v", err)
-				continue
-			}
-
-			_, err = pgPool.Exec(context.Background(),
-				"UPDATE factory_status SET is_up = false, last_healthcheck = $1 WHERE id = $2",
-				time.Now(), factoryID)
-			if err != nil {
-				log.Printf("Failed to update factory status in PostgreSQL: %v", err)
-				continue
-			}
-
-			p := influxdb2.NewPoint("factory_status",
-				map[string]string{"factory_id": fmt.Sprintf("%d", factoryID)},
-				map[string]interface{}{"status": false},
-				time.Now())
-			writeAPI.WritePoint(p)
-			writeAPI.Flush()
-
-			fmt.Printf("Factory %d status updated to DOWN\n", factoryID)
 		}
 	}
 }

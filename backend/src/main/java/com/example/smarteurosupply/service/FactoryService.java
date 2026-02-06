@@ -1,6 +1,8 @@
 package com.example.smarteurosupply.service;
 
 import com.example.smarteurosupply.dto.factory.FactoryFilter;
+import com.example.smarteurosupply.dto.factory.FactoryResponse;
+import com.example.smarteurosupply.mapper.FactoryMapper;
 import com.example.smarteurosupply.model.Factory;
 import com.example.smarteurosupply.model.FactoryStatus;
 import com.example.smarteurosupply.repository.FactoryRepository;
@@ -11,6 +13,8 @@ import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -33,6 +37,8 @@ public class FactoryService {
     private final FactoryRepository factoryRepository;
     private final FactoryStatusRepository factoryStatusRepository;
 
+    private final FactoryMapper factoryMapper;
+
     @Value("${spring.app.factory-dir}")
     private String factoryDir;
 
@@ -52,19 +58,23 @@ public class FactoryService {
         return createdFactory;
     }
 
+    @CacheEvict(value = "factories", key = "#factory.id")
     public Factory updateFactory(Factory factory) {
         factoryRepository.findById(factory.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Factory not found"));
         return factoryRepository.save(factory);
     }
 
+    @CacheEvict(value = "factories", key = "#factoryId")
     public void deleteFactory(int factoryId) {
         factoryRepository.deleteById(factoryId);
     }
 
-    public Factory findById(Integer id) {
-        return factoryRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Factory not found"));
+    @Cacheable(value = "factories", key = "#id")
+    public FactoryResponse findById(Integer id) {
+        Factory factory = factoryRepository.findById(id)
+                            .orElseThrow(() -> new IllegalArgumentException("Factory not found"));
+        return factoryMapper.toDto(factory);
     }
 
     public Page<Factory> getAll(FactoryFilter filter, Pageable pageable) {
@@ -106,11 +116,13 @@ public class FactoryService {
         return ImageUtils.saveImages(images, dir, url);
     }
 
+    @Cacheable(value = "factory-images", key = "#factoryId")
     public List<String> getImages(int factoryId, String url) throws IOException {
         Path dir = Paths.get(factoryDir, String.valueOf(factoryId));
         return ImageUtils.getImages(dir, url);
     }
 
+    @CacheEvict(value = "factory-images", key = "#factoryId")
     public List<String> updateImages(
             int factoryId,
             List<MultipartFile> newImages,

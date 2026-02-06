@@ -55,7 +55,6 @@ export class FactoryDetailsComponent {
       panelClass: 'image-upload-dialog',
       data: {
         imageUrls: f.imageUrls || [],
-        warehouseId: f.id, // reuse dialog contract
       },
     });
 

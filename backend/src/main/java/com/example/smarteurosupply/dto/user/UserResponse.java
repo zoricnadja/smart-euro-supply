@@ -1,6 +1,7 @@
 package com.example.smarteurosupply.dto.user;
 
 import com.example.smarteurosupply.model.user.UserRole;
+import com.example.smarteurosupply.model.user.UserStatus;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -12,4 +13,5 @@ public class UserResponse {
     private String username;
     private String imageUrl;
     private UserRole role;
+    private UserStatus status;
 }

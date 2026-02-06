@@ -1,6 +1,7 @@
 package com.example.smarteurosupply.controller;
 
 import com.example.smarteurosupply.dto.user.LoginRequest;
+import com.example.smarteurosupply.dto.user.PasswordUpdateRequest;
 import com.example.smarteurosupply.dto.user.RegisterRequest;
 import com.example.smarteurosupply.dto.user.UserResponse;
 import com.example.smarteurosupply.dto.user.UserTokenState;
@@ -15,6 +16,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
@@ -78,6 +81,16 @@ public class AuthController {
         }
     }
 
+    @PreAuthorize("hasAnyAuthority('BUYER', 'MANAGER', 'SUPER_MANAGER')")
+    @PostMapping(value = "/change-password", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<?> changePassword(@Valid @RequestBody PasswordUpdateRequest request, Authentication authentication) {
+        userService.changePassword(
+                userService.findByUsername(authentication.getName()).getId(),
+                request.getCurrentPassword(),
+                request.getNewPassword()
+        );
+        return ResponseEntity.ok().build();
+    }
 
     private void sendActivationEmail(User user, String baseUrl) {
         try {
