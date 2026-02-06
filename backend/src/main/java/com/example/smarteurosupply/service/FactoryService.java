@@ -38,7 +38,6 @@ import java.util.Optional;
 @Slf4j
 public class FactoryService {
     private final FactoryRepository factoryRepository;
-    private final FactoryStatusRepository factoryStatusRepository;
     private final ProductRepository productRepository;
 
     private final FactoryMapper factoryMapper;
@@ -89,7 +88,7 @@ public class FactoryService {
             return;
         }
 
-        List<Product> products = productRepository.findAllByFactories_Id(factoryId);
+        List<Product> products = productRepository.findAllByFactories_Id(factoryId, Pageable.unpaged()).getContent();
         for (Product product : products) {
             product.getFactories().remove(factory);
         }
@@ -120,6 +119,11 @@ public class FactoryService {
         );
 
         return factoryRepository.findAll(spec, pageRequest);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Product> getFactoryProducts(int factoryId, Pageable pageable) {
+        return productRepository.findAllByFactories_Id(factoryId, pageable);
     }
 
     private Sort createSort(String sortBy, String sortDirection) {

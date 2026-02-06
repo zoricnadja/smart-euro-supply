@@ -1,7 +1,9 @@
 package com.example.smarteurosupply.controller;
 
 import com.example.smarteurosupply.dto.factory.*;
+import com.example.smarteurosupply.dto.product.ProductResponse;
 import com.example.smarteurosupply.mapper.FactoryMapper;
+import com.example.smarteurosupply.mapper.ProductMapper;
 import com.example.smarteurosupply.model.Factory;
 import com.example.smarteurosupply.service.FactoryService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -27,6 +29,7 @@ import java.util.List;
 public class FactoryController {
     private final FactoryService factoryService;
     private final FactoryMapper factoryMapper;
+    private final ProductMapper productMapper;
 
     @GetMapping
     @PreAuthorize("hasAnyAuthority('SUPER_MANAGER', 'MANAGER')")
@@ -105,5 +108,11 @@ public class FactoryController {
     public ResponseEntity<Void> deleteFactory(@PathVariable int factoryId) throws IOException {
         factoryService.deleteFactory(factoryId);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{factoryId}/products")
+    public ResponseEntity<Page<ProductResponse>> getFactoryProducts(@PathVariable Integer factoryId, Pageable pageable) {
+        Page<ProductResponse> products = factoryService.getFactoryProducts(factoryId, pageable).map(productMapper::toDto);
+        return ResponseEntity.ok(products);
     }
 }
