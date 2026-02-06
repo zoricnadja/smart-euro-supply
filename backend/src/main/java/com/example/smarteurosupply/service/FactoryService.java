@@ -73,8 +73,22 @@ public class FactoryService {
     }
 
     @CacheEvict(value = "factories", key = "#factoryId")
-    public void deleteFactory(int factoryId) {
+    @Transactional
+    public void deleteFactory(int factoryId) throws IOException {
+        Factory factory = factoryRepository.findById(factoryId).orElse(null);
+        if (factory == null) {
+            return;
+        }
+
+        List<Product> products = productRepository.findAllByFactories_Id(factoryId);
+        for (Product product : products) {
+            product.getFactories().remove(factory);
+        }
+        productRepository.saveAll(products);
+
         factoryRepository.deleteById(factoryId);
+        Path dir = Paths.get(factoryDir, String.valueOf(factoryId));
+        ImageUtils.deleteDirectory(dir);
     }
 
     @Cacheable(value = "factories", key = "#id")
