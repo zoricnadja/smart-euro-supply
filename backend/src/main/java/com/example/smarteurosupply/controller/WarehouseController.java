@@ -59,10 +59,9 @@ public class WarehouseController {
 
     @GetMapping(value = "/{id}")
     public ResponseEntity<WarehouseResponse> getWarehouseById(@PathVariable Integer id, HttpServletRequest request) throws IOException {
-        WarehouseResponse response = warehouseService.findById(id);
         String url = request.getScheme() + "://" +
                 request.getServerName() + "/api/v1/files/warehouses/" + id + "/";
-        response.setImageUrls(warehouseService.getImages(id, url));
+        WarehouseResponse response = warehouseService.findById(id, url);
         return ResponseEntity.ok(response);
     }
 

@@ -16,7 +16,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.Caching;
 import org.springframework.data.domain.Page;
@@ -63,13 +62,11 @@ public class WarehouseService {
         return warehouseResponse;
     }
 
-    @CachePut(value = "warehouse-images", key = "#warehouseId")
     public List<String> saveImages(List<MultipartFile> images, int warehouseId, String url) throws IOException {
         Path dir = Paths.get(warehouseDir, String.valueOf(warehouseId));
         return ImageUtils.saveImages(images, dir, url);
     }
 
-    @Cacheable(value = "warehouse-images", key = "#warehouseId")
     public List<String> getImages(int warehouseId, String url) throws IOException {
         Path dir = Paths.get(warehouseDir, String.valueOf(warehouseId));
         return ImageUtils.getImages(dir, url);
@@ -88,7 +85,6 @@ public class WarehouseService {
     @Transactional
     @Caching(evict = {
             @CacheEvict(value = "warehouse", key = "#warehouseId"),
-            @CacheEvict(value = "warehouse-images", key = "#warehouseId"),
             @CacheEvict(value = "sector-temperature", allEntries = true)
     })
     public void deleteWarehouse(int warehouseId) throws IOException {
@@ -134,16 +130,15 @@ public class WarehouseService {
 
     @Cacheable(value = "warehouse", key = "#id")
     @Transactional(readOnly = true)
-    public WarehouseResponse findById(Integer id) {
+    public WarehouseResponse findById(Integer id, String url) throws IOException {
         Warehouse warehouse = warehouseRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Warehouse not found"));
-        return warehouseMapper.toDto(warehouse);
+        WarehouseResponse response = warehouseMapper.toDto(warehouse);
+        response.setImageUrls(getImages(id, url));
+        return response;
     }
 
-    @Caching(
-            put = @CachePut(value = "warehouse-images", key = "#warehouseId"),
-            evict = @CacheEvict(value = "warehouse", key = "#warehouseId")
-    )
+    @CacheEvict(value = "warehouse", key = "#warehouseId")
     @Transactional
     public WarehouseResponse updateImages(
             int warehouseId,
