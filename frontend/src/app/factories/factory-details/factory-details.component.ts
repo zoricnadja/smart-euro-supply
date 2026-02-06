@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal, computed } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Factory } from '../../models/factory.model';
+import { Factory, FactoryStatus } from '../../models/factory.model';
 import { FactoryService } from '../../services/factory.service';
 import { MatDialog } from '@angular/material/dialog';
 import { firstValueFrom } from 'rxjs';
@@ -36,14 +36,14 @@ export class FactoryDetailsComponent {
   products = signal<Product[]>([]);
   isLoadingProducts = signal(false);
 
-  // Pagination state for products
   productsPage = signal<Page<Product> | null>(null);
   productsPageIndex = signal(0);
   productsPageSize = signal(12);
 
   factoryProducts = computed(() => this.products());
   productsTotal = computed(() => this.productsPage()?.totalElements ?? this.factoryProducts().length);
-  productsTotalPages = computed(() => this.productsPage()?.totalPages ?? 1);
+
+  factoryStatus = signal<FactoryStatus | null>(null);
 
   constructor() {
     this.route.paramMap.subscribe((params) => {
@@ -59,10 +59,21 @@ export class FactoryDetailsComponent {
     this.factoryService.getFactoryById(id).subscribe({
       next: (f) => {
         this.factory.set(f);
+        this.loadFactoryStatus(id);
         this.productsPageIndex.set(0);
         this.loadProductsForFactory(id, 0);
       },
       error: (e) => console.error('Error loading factory:', e),
+    });
+  }
+
+  private loadFactoryStatus(factoryId: number): void {
+    this.factoryService.getFactoryStatusById(factoryId).subscribe({
+      next: (s) => this.factoryStatus.set(s),
+      error: (e) => {
+        console.error('Error loading factory status:', e);
+        this.factoryStatus.set(null);
+      },
     });
   }
 

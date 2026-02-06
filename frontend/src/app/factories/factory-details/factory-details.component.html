@@ -8,6 +8,15 @@
         {{ factory()?.name || 'Factory Details' }}
       </h2>
       <div class="item-actions">
+        @if (factoryStatus()) {
+          <mat-chip
+            class="status-chip"
+            [class.chip-online]="factoryStatus()!.isUp"
+            [class.chip-offline]="!factoryStatus()!.isUp"
+          >
+            {{ factoryStatus()!.isUp ? 'ONLINE' : 'OFFLINE' }}
+          </mat-chip>
+        }
         <button
           mat-icon-button
           color="warn"
