@@ -5,9 +5,11 @@ import com.example.smarteurosupply.dto.factory.FactoryResponse;
 import com.example.smarteurosupply.mapper.FactoryMapper;
 import com.example.smarteurosupply.model.Factory;
 import com.example.smarteurosupply.model.FactoryStatus;
+import com.example.smarteurosupply.model.product.Product;
 import com.example.smarteurosupply.repository.FactoryRepository;
 import com.example.smarteurosupply.repository.FactorySpecification;
 import com.example.smarteurosupply.repository.FactoryStatusRepository;
+import com.example.smarteurosupply.repository.product.ProductRepository;
 import com.example.smarteurosupply.util.ImageUtils;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
@@ -21,6 +23,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -36,6 +39,7 @@ import java.util.Optional;
 public class FactoryService {
     private final FactoryRepository factoryRepository;
     private final FactoryStatusRepository factoryStatusRepository;
+    private final ProductRepository productRepository;
 
     private final FactoryMapper factoryMapper;
 
@@ -47,13 +51,16 @@ public class FactoryService {
         Files.createDirectories(Paths.get(factoryDir));
     }
 
+    @Transactional
     public Factory createFactory(Factory factory) {
         validateNameAvailable(factory.getName());
-        Factory createdFactory =  factoryRepository.save(factory);
 
         FactoryStatus factoryStatus = new FactoryStatus();
-        factoryStatus.setId(createdFactory.getId());
-        factoryStatusRepository.save(factoryStatus);
+
+        factory.setStatus(factoryStatus);
+        factoryStatus.setFactory(factory);
+
+        Factory createdFactory =  factoryRepository.save(factory);
 
         return createdFactory;
     }
