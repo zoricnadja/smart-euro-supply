@@ -33,9 +33,11 @@ export interface ProductUpdate {
 
 export interface ProductFilters {
   search?: string;
-  categoryTypes?: string[];
-  forSale?: boolean;
+  categoryIds?: number[];
+  isAvailable?: boolean;
   isDeleted?: boolean;
+  minPrice?: number;
+  maxPrice?: number;
   sortBy?: 'type' | 'category.type' | 'price' | 'quantity' | 'weight';
   sortDirection?: 'asc' | 'desc';
 }

@@ -27,12 +27,15 @@ export class ProductService {
     if (filters) {
       if (filters.search) params = params.set('search', filters.search);
 
-      if (filters.categoryTypes?.length) {
-        filters.categoryTypes.forEach((t) => (params = params.append('categoryTypes', t)));
+      if (filters.categoryIds?.length) {
+        filters.categoryIds.forEach((t) => (params = params.append('categoryIds', t)));
       }
 
-      if (filters.forSale !== undefined) params = params.set('forSale', String(filters.forSale));
+      if (filters.isAvailable !== undefined) params = params.set('isAvailable', String(filters.isAvailable));
       if (filters.isDeleted !== undefined) params = params.set('isDeleted', String(filters.isDeleted));
+
+      if (filters.minPrice !== undefined) params = params.set('minPrice', String(filters.minPrice));
+      if (filters.maxPrice !== undefined) params = params.set('maxPrice', String(filters.maxPrice));
 
       if (filters.sortBy) params = params.set('sortBy', filters.sortBy);
       if (filters.sortDirection) params = params.set('sortDirection', filters.sortDirection);
