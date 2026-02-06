@@ -69,7 +69,7 @@ const routes: Routes = [
     { path: '', component: VehiclesComponent },
     { path: ':id', component: VehicleDetailsComponent},
   ], canActivate: [AuthGuard, StatusGuard, RoleGuard], data: { roles: ['SUPER_MANAGER', 'MANAGER'] }},
-  {path: 'vehicles/:id/distance-stats', component: DistanceStatsComponent, canActivate: [AuthGuard, StatusGuard, RoleGuard], data: { roles: ['SUPER_MANAGER'] }},
+  {path: 'vehicles/:id/distance-stats', component: DistanceStatsComponent, canActivate: [AuthGuard, StatusGuard, RoleGuard], data: { roles: ['SUPER_MANAGER', 'MANAGER'] }},
   { path: 'managers', children: [
     { path: '', component: ManagerListComponent },
     { path: 'new', component: RegistrationComponent, data: { registerRole: 'MANAGER' } },

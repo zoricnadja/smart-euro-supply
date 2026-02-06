@@ -198,6 +198,7 @@ export class VehicleDetailsComponent implements OnInit, AfterViewInit {
     dialogRef.afterClosed().subscribe(result => {
       if (!result) return;
       // result is the updated vehicle
+      result.imageUrls = this.vehicle!.imageUrls
       this.vehicle = result;
       this.cdr.detectChanges();
     });
