@@ -34,6 +34,7 @@ cd smarteurosupply
 ```
 
 2. **Start Docker containers**
+- Create file .env in folder smarteurosupply and add same variables from .env.example file.
 ```bash
 docker compose up -d
 ```
@@ -51,6 +52,13 @@ This command will start all services:
 ```bash
 docker compose ps
 ```
+
+4. **Build Angular project**
+```bash
+cd frontend
+ng build
+```
+- This wil start frontend on the localhost:80 
 
 ## Database Initialization
 
