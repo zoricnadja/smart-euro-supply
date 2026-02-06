@@ -66,6 +66,7 @@ spring:
     org: ${INFLUX_ORG}
     vehicles-bucket: "vehicles"
     warehouses-bucket: "warehouses"
+    factories-bucket: "factories"
     factories-healthcheck-bucket: "factory_healthcheck"
     vehicles-healthcheck-bucket: "vehicle_healthcheck"
     sectors-healthcheck-bucket: "sector_healthcheck"
