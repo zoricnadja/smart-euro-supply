@@ -21,6 +21,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -46,8 +47,12 @@ public class OrderService {
             }
             order.setUser(user);
             order.setOrderItems(new ArrayList<>());
+            List<OrderItemRequest> sortedItems = request.getItems().stream()
+                    .sorted(Comparator.comparingInt(OrderItemRequest::getProductId))
+                    .toList();
+
             double total = 0.0;
-            for (OrderItemRequest orderItem : request.getItems()) {
+            for (OrderItemRequest orderItem : sortedItems) {
                 Product product = productRepository.findByIdWithLock(
                         orderItem.getProductId()
                 ).orElseThrow(() -> new EntityNotFoundException("Product not found"));
