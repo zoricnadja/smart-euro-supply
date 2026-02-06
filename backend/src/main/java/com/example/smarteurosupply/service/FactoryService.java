@@ -66,10 +66,19 @@ public class FactoryService {
     }
 
     @CacheEvict(value = "factories", key = "#factory.id")
+    @Transactional
     public Factory updateFactory(Factory factory) {
-        factoryRepository.findById(factory.getId())
-                .orElseThrow(() -> new IllegalArgumentException("Factory not found"));
-        return factoryRepository.save(factory);
+        Factory existingFactory = factoryRepository.findById(factory.getId())
+                    .orElseThrow(() -> new IllegalArgumentException("Factory not found"));
+
+        existingFactory.setCountry(factory.getCountry());
+        existingFactory.setCity(factory.getCity());
+        existingFactory.setName(factory.getName());
+        existingFactory.setAddress(factory.getAddress());
+        existingFactory.setLatitude(factory.getLatitude());
+        existingFactory.setLongitude(factory.getLongitude());
+
+        return factoryRepository.save(existingFactory);
     }
 
     @CacheEvict(value = "factories", key = "#factoryId")
@@ -92,12 +101,14 @@ public class FactoryService {
     }
 
     @Cacheable(value = "factories", key = "#id")
+    @Transactional(readOnly = true)
     public FactoryResponse findById(Integer id) {
         Factory factory = factoryRepository.findById(id)
                             .orElseThrow(() -> new IllegalArgumentException("Factory not found"));
         return factoryMapper.toDto(factory);
     }
 
+    @Transactional(readOnly = true)
     public Page<Factory> getAll(FactoryFilter filter, Pageable pageable) {
         Specification<Factory> spec = FactorySpecification.filterBy(filter);
 
