@@ -42,7 +42,7 @@ type HealthCheckMessage struct {
 }
 
 func main() {
-	wID := flag.Int("warehouse", 1, "simulated warehouse id")
+	wID := flag.Int("id", 1, "simulated warehouse id")
 	flag.Parse()
 
 	data, err := os.ReadFile("config.json")
@@ -170,8 +170,8 @@ func sendHealthCheck(ch *amqp.Channel, wID int, statusID int) {
 }
 
 func setupRabbit() (*amqp.Connection, *amqp.Channel) {
-	rmqURL := fmt.Sprintf("amqp://%s:%s@localhost:5672/",
-		"guest", "guest")
+	rmqURL := fmt.Sprintf("amqp://%s:%s@%s/",
+		os.Getenv("RABBITMQ_USER"), os.Getenv("RABBITMQ_PASS"), os.Getenv("RABBITMQ_HOST"))
 	log.Printf("RabbitMQ URL: %s", rmqURL)
 	conn, err := amqp.Dial(rmqURL)
 	if err != nil {
