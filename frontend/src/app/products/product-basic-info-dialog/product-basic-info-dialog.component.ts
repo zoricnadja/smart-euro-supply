@@ -33,7 +33,7 @@ export class ProductBasicInfoDialogComponent {
     type: [this.data.type, [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
     description: [this.data.description, [Validators.required, Validators.minLength(2), Validators.maxLength(500)]],
     categoryId: [this.data.category.id, [Validators.required]],
-    factoryIds: [(this.data.factories ?? []).map((f) => f.id), [Validators.required]],
+    factoryIds: [(this.data.factories ?? []).map((f) => f.id)],
     quantity: [this.data.quantity, [Validators.required, Validators.min(0)]],
     price: [this.data.price, [Validators.required, Validators.min(0)]],
     weight: [this.data.weight, [Validators.required, Validators.min(0)]],
@@ -79,7 +79,7 @@ export class ProductBasicInfoDialogComponent {
       weight: Number(v.weight),
       isAvailable: !!v.isAvailable,
       categoryId: Number(v.categoryId),
-      factoryIds: (v.factoryIds)!.map((f) => Number(f)),
+      factoryIds: (v.factoryIds ?? []).map((f) => Number(f)),
     };
 
     this.productService.updateProduct(productUpdate).subscribe({
