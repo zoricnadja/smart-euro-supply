@@ -66,10 +66,11 @@ public class SectorService {
         if(!warehouse.getSectors().contains(oldSector)) {
             throw new IllegalArgumentException(String.format("Sector %s not in Warehouse %s", oldSector.getId(), warehouseId));
         }
+        sector.setVersion(oldSector.getVersion());
         sectorRepository.save(sector);
         warehouse.getSectors().remove(oldSector);
         warehouse.getSectors().add(sector);
-        return warehouse;
+        return warehouseRepository.save(warehouse);
     }
 
     @CacheEvict(value = "warehouse", key = "#warehouseId")

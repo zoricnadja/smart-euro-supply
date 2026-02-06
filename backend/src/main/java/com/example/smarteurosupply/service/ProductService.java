@@ -112,14 +112,13 @@ public class ProductService {
         return ImageUtils.saveImages(List.of(image), dir, url).getFirst();
     }
 
-    @CacheEvict(value = {"product-images", "products"}, key = "#productId")
+    @CacheEvict(value = {"products"}, key = "#productId")
     public String updateImage(int productId, List<MultipartFile> newImage, List<String> imageToDelete, String baseUrl) throws IOException {
         Path directory = Paths.get(productDir, String.valueOf(productId));
 
         return ImageUtils.updateImages(directory, newImage, imageToDelete, baseUrl).getFirst();
     }
 
-    @Cacheable(value = "product-images", key = "#productId")
     public String getImage(int productId, String url) throws IOException {
         Path dir = Paths.get(productDir, String.valueOf(productId));
         return ImageUtils.getImages(dir, url).getFirst();

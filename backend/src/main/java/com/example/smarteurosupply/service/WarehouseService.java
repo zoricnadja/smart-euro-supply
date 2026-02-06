@@ -77,6 +77,7 @@ public class WarehouseService {
     public Warehouse updateWarehouse(Warehouse warehouse) {
         Warehouse oldWarehouse = warehouseRepository.findById(warehouse.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Warehouse not found"));
+        warehouse.setVersion(oldWarehouse.getVersion());
         warehouse.setSectors(oldWarehouse.getSectors());
         warehouse = warehouseRepository.save(warehouse);
         return warehouse;

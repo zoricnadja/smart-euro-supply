@@ -1,40 +1,3 @@
--- ============================================
--- BRISANJE SVIH PODATAKA IZ TABELA
--- ============================================
-
--- Iskljuci privremeno strane kljuceve da bi omogucio brisanje
-SET CONSTRAINTS ALL DEFERRED;
-
--- Brisanje podataka iz svih tabela u odgovarajucem redosledu
--- (prvo zavisne tabele, pa onda roditeljske)
-
-TRUNCATE TABLE products RESTART IDENTITY CASCADE;
-TRUNCATE TABLE quantity RESTART IDENTITY CASCADE;
-TRUNCATE TABLE categories RESTART IDENTITY CASCADE;
-
-TRUNCATE TABLE sectors RESTART IDENTITY CASCADE;
-TRUNCATE TABLE warehouses RESTART IDENTITY CASCADE;
-TRUNCATE TABLE temperature RESTART IDENTITY CASCADE;
-TRUNCATE TABLE sector_status RESTART IDENTITY CASCADE;
-
-TRUNCATE TABLE vehicle RESTART IDENTITY CASCADE;
-TRUNCATE TABLE vehicle_location RESTART IDENTITY CASCADE;
-TRUNCATE TABLE vehicle_status RESTART IDENTITY CASCADE;
-TRUNCATE TABLE vehicle_model RESTART IDENTITY CASCADE;
-TRUNCATE TABLE vehicle_brand RESTART IDENTITY CASCADE;
-
-TRUNCATE TABLE company RESTART IDENTITY CASCADE;
-
-TRUNCATE TABLE cities RESTART IDENTITY CASCADE;
-TRUNCATE TABLE countries RESTART IDENTITY CASCADE;
-
-TRUNCATE TABLE users RESTART IDENTITY CASCADE;
-
--- Ponovo ukljuci proveru stranih kljuceva
-SET CONSTRAINTS ALL IMMEDIATE;
-
-RAISE NOTICE 'Sve tabele su uspesno obrisane!';
-
 INSERT INTO vehicle_brand (name) VALUES
 ('Mercedes-Benz'), ('BMW'), ('Audi'), ('Toyota'), ('Honda'), 
 ('Ford'), ('Chevrolet'), ('Nissan'), ('Volkswagen'), ('Hyundai'),
@@ -334,18 +297,6 @@ INSERT INTO cities (name, country_id, is_deleted) VALUES
 ('Cardiff', (SELECT id FROM countries WHERE name = 'United Kingdom'), false),
 ('Belfast', (SELECT id FROM countries WHERE name = 'United Kingdom'), false);
 
--- Verify the data
-SELECT 
-    c.name as country, 
-    COUNT(ci.id) as city_count 
-FROM countries c 
-LEFT JOIN cities ci ON c.id = ci.country_id 
-GROUP BY c.name 
-ORDER BY c.name;
-
-
-
-
 
 INSERT INTO categories (type) VALUES
 ('Laptops'),
@@ -379,10 +330,6 @@ INSERT INTO categories (type) VALUES
 ('Laptop Microphones'),
 ('Laptop Privacy Screens');
 
-
-
-
-TRUNCATE TABLE public.users RESTART IDENTITY CASCADE;
 
 INSERT INTO public.users(
     is_deleted,
@@ -426,19 +373,6 @@ SELECT
     'manager_' || i
 FROM generate_series(1, 1000000) AS i;
 
-SELECT
-    role,
-    status,
-    COUNT(*) as user_count
-FROM public.users
-GROUP BY role, status
-ORDER BY role, status;
-
-ANALYZE public.users;
-
-
-
-
 DO $$
 DECLARE
     -- Možemo definisati promenljive ako su potrebne, ali CTE je ovde elegantniji
@@ -461,7 +395,7 @@ BEGIN
         1,
         m.id,
         m.country_id,
-        s.i
+        s.i+1
     FROM generate_series(1, 2000000) AS s(i)
     -- Joinujemo sa našim "keširanim" setom gradova
     JOIN city_map m ON m.id = ((s.i % 138) + 1);
@@ -483,7 +417,7 @@ BEGIN
         1,
         m.id,
         m.country_id,
-        1
+        2
     FROM generate_series(1, 100) AS s(i)
     JOIN city_map m ON m.id = ((s.i % 138) + 1);
 
@@ -601,7 +535,8 @@ BEGIN
                 status_id, 
                 last_measured_temperature_id, 
                 warehouse_id,
-                is_deleted
+                is_deleted,
+                version
             )
             VALUES (
                 'Sector_' || i || '_' || j,
@@ -611,7 +546,8 @@ BEGIN
                 current_status_id, 
                 current_temp_id,   
                 current_warehouse_id, 
-                false
+                false,
+                1
             );
         END LOOP;
 
@@ -622,11 +558,6 @@ BEGIN
 
     RAISE NOTICE 'Successfully inserted 40,000 warehouses (first 100 with 3 sectors, others with 1).';
 END $$;
-
-
-
-
-
 
 
 DO $$
