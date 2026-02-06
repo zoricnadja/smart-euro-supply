@@ -109,12 +109,12 @@ public class WarehouseController {
 
     @PostMapping(value = "/{warehouseId}/sectors", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyAuthority('SUPER_MANAGER', 'MANAGER')")
-    public ResponseEntity<WarehouseResponse> addSector(
+    public ResponseEntity<SectorResponse> addSector(
             @Valid @RequestBody CreateSectorRequest dto,
             @PathVariable int warehouseId) {
         Sector sector = sectorMapper.toSector(dto);
-        Warehouse warehouse = sectorService.add(sector, warehouseId);
-        return new ResponseEntity<>(warehouseMapper.toDto(warehouse), HttpStatus.CREATED);
+        sector = sectorService.add(sector, warehouseId);
+        return new ResponseEntity<>(sectorMapper.toDto(sector), HttpStatus.CREATED);
     }
 
     @PutMapping(value = "/{warehouseId}/sectors", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)

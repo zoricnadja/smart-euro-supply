@@ -57,8 +57,8 @@ export class CreateSectorDialogComponent implements OnInit {
     };
 
     this.warehouseService.addSector(sector, this.warehouseId).subscribe({
-        next: (warehouse) => {
-          this.dialogRef.close(warehouse);
+        next: (sector) => {
+          this.dialogRef.close(sector);
         },
         error: (error) => {
           console.error('Error creating sector:', error);

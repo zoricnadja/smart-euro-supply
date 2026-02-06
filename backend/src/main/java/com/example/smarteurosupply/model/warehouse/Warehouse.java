@@ -33,8 +33,7 @@ public class Warehouse extends BaseEntity implements Serializable {
     private Country country;
     private Double latitude;
     private Double longitude;
-    @OneToMany(cascade = {CascadeType.PERSIST,  CascadeType.REMOVE})
-    @JoinColumn(name = "warehouse_id")
+    @OneToMany(mappedBy = "warehouse", cascade = CascadeType.ALL)
     private List<Sector> sectors = new ArrayList<>();
     @Version
     private Integer version;

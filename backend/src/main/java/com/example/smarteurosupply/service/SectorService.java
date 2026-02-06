@@ -45,17 +45,16 @@ public class SectorService {
 
     @CacheEvict(value = "warehouse", key = "#warehouseId")
     @Transactional
-    public Warehouse add(Sector sector, int warehouseId) {
-        Warehouse warehouse = warehouseRepository.findById(warehouseId).orElseThrow(() -> new IllegalArgumentException("Warehouse with id: " + warehouseId + " does not exist"));
+    public Sector add(Sector sector, int warehouseId) {
+        Warehouse warehouseProxy = warehouseRepository.getReferenceById(warehouseId);
         Temperature temperature = new Temperature();
         temperature =  temperatureRepository.save(temperature);
         sector.setLastMeasuredTemperature(temperature);
         SectorStatus status = new SectorStatus();
         sectorStatusRepository.save(status);
         sector.setStatus(status);
-        sector = sectorRepository.save(sector);
-        warehouse.getSectors().add(sector);
-        return warehouseRepository.save(warehouse);
+        sector.setWarehouse(warehouseProxy);
+        return sectorRepository.save(sector);
     }
 
     @CacheEvict(value = "warehouse", key = "#warehouseId")
