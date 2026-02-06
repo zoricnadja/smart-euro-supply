@@ -33,7 +33,7 @@ def worker(vehicle_range):
             distance = (40.0 + random.random() * 70.0) * TIME_FACTOR
             timestamp_ns = int(current_time.timestamp() * 1e9)
             
-            line = f"distance_stats,vehicle_id={v_id} distance={distance:.4f} {timestamp_ns}"
+            line = f"location_stats,vehicle_id={v_id} distance={distance:.4f} {timestamp_ns}"
             points.append(line)
             
             current_time += timedelta(minutes=10)

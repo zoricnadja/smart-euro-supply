@@ -35,8 +35,7 @@ public class RedisCacheConfig {
                 Map<String, RedisCacheConfiguration> configs = new HashMap<>();
 
                 configs.put("users", defaultConfig.entryTtl(Duration.ofMinutes(5)));
-                configs.put("sector-temperature", defaultConfig.entryTtl(Duration.ofMinutes(10)));
-                configs.put("warehouse", defaultConfig.entryTtl(Duration.ofMinutes(5)));
+                configs.put("warehouse", defaultConfig.entryTtl(Duration.ofSeconds(100)));
                 configs.put("countries", defaultConfig.entryTtl(Duration.ofHours(24)));
                 configs.put("cities", defaultConfig.entryTtl(Duration.ofHours(24)));
                 configs.put("cities-by-country", defaultConfig.entryTtl(Duration.ofHours(24)));

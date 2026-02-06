@@ -83,10 +83,6 @@ public class SectorService {
         return warehouseRepository.save(warehouse);
     }
 
-    @Cacheable(
-            value = "sector-temperature",
-            key = "#sector_id + ':' + #from.toLocalDate() + ':' + #to.toLocalDate()"
-    )
     public List<TemperaturePointDTO> getSectorTemperature(String sector_id, LocalDateTime from, LocalDateTime to) {
         if (sector_id == null || !sector_id.matches("^[a-zA-Z0-9_-]+$")) {
             throw new IllegalArgumentException("Invalid sector_id format");
