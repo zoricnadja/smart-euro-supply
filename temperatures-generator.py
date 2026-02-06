@@ -80,4 +80,3 @@ if __name__ == "__main__":
     duration = (time.time() - start_exec) / 60
     print(f"\n Finished!")
     print(f"Total time: {duration:.2f} minutes.")
-    print(f"Expected InfluxDB points: {300 * 105120}")
