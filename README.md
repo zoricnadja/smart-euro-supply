@@ -1,81 +1,159 @@
-# SmartEuroSupply
+# SmartEuroSupply - Supply Chain Management System
 
-## PostgreSQL
+A comprehensive supply chain management system with vehicle simulation, warehouse monitoring, and real-time data tracking.
 
-### Connecting pgAdmin to PostgreSQL (Troubleshooting)
+## Technologies
 
-If pgAdmin cannot connect to the PostgreSQL container, the issue is usually related to Docker networking.
+This project uses the following technologies:
 
-pgAdmin and PostgreSQL must be on the same Docker network.
+| Component | Technology | Description |
+|-----------|------------|-------------|
+| **Backend** | Spring Boot | RESTful API and business logic |
+| **Frontend** | Angular | User interface |
+| **Cache** | Redis | Data caching for improved performance |
+| **Reverse Proxy** | Nginx | Static content serving and load balancing |
+| **Persistors** | Go | Writing data from simulators and heartbeats |
+| **Simulators** | Go | Vehicle and sensor simulation |
+| **Relational DB** | PostgreSQL | Structured data storage |
+| **Time-Series DB** | InfluxDB | Time-series data storage |
 
-The following commands helped resolve the connection issue:
+## Getting Started
 
+### Prerequisites
+
+- Docker and Docker Compose installed
+- Python 3.x (for data generator scripts)
+- Go 1.x (for running simulators)
+
+### Basic Setup
+
+1. **Clone the repository**
 ```bash
-docker network connect smarteurosupply_app-network pgadmin-smarteurosupply
+git clone <repository-url>
+cd smarteurosupply
 ```
 
-This command manually connects the pgadmin-smarteurosupply container to the same Docker network used by the application and PostgreSQL containers.
-
-To verify that pgAdmin is connected to the correct network, run:
-
+2. **Start Docker containers**
+- Create file .env in folder smarteurosupply and add same variables from .env.example file.
 ```bash
-docker inspect pgadmin-smarteurosupply --format '{{json .NetworkSettings.Networks}}'
+docker compose up -d
 ```
 
-Make sure that `smarteurosupply_app-network` appears in the output.
+This command will start all services:
+- PostgreSQL
+- InfluxDB
+- Redis
+- RabbitMQ
+- Nginx
+- Spring Boot backend
+- Angular frontend
 
----
-
-### Loading Initial Data - Cities and Countries
-
-#### 1. Start the Application
-
-First, ensure your database schema is created by starting the application:
-
+3. **Check container status**
 ```bash
-docker-compose up -d
+docker compose ps
 ```
 
-Wait for the application to fully start and create the database tables (check logs with `docker-compose logs -f`).
-
-#### 2. Copy the SQL Script to the Database Container
-
-Copy the `address-data.sql` file to your PostgreSQL container:
-
+4. **Build Angular project**
 ```bash
-docker cp address-data.sql db-smarteurosupply:/tmp/address-data.sql
+cd frontend
+ng build
+```
+- This wil start frontend on the localhost:80 
+
+## Database Initialization
+
+### PostgreSQL
+
+#### Step 1: Copy SQL Script
+
+Navigate to the project root folder:
+```bash
+docker cp data.sql db-smarteurosupply:/tmp/data.sql
 ```
 
-**Note:** Replace `db-smarteurosupply` with your actual PostgreSQL container name if different. You can find your container name with:
-
+#### Step 2: Execute SQL Script
 ```bash
-docker ps
+docker exec -it db-smarteurosupply psql -U postgres -d db -f /tmp/data.sql
 ```
 
-#### 3. Execute the SQL Script
+This script will populate the following tables:
+- `vehicle_brand` and `vehicle_model` (20 brands, 60 models)
+- `countries` and `cities` (37 European countries, 138 cities)
+- `categories` (30 laptop product categories)
+- `users` (3,000,000 users: 2M buyers, 1M managers)
+- `company` (2,000,100 companies)
+- `vehicle`, `vehicle_location`, `vehicle_status` (100,000 vehicles)
+- `warehouses`, `sectors`, `temperature`, `sector_status` (40,000 warehouses)
+- `products`, `quantity` (40,000 products)
 
-Run the script inside the PostgreSQL container:
+### InfluxDB
 
+#### Bucket Initialization
+
+**Important**: If the script doesn't execute automatically via Docker:
+
+1. **VS Code fix**: Change line endings from CRLF to LF
+   - Open file in VS Code
+   - Bottom right corner → click "CRLF" → select "LF"
+   
+2. **Manual creation**: If automation fails, manually create the buckets from the script in influx folder
+
+#### Generating Historical Data
+
+Navigate to the scripts folder:
 ```bash
-docker exec -it db-smarteurosupply psql -U postgres -d db -f /tmp/address-data.sql
+cd scripts 
 ```
 
-**Note:** Adjust the following if your setup is different:
-- `-U postgres` - replace `postgres` with your database username
-- `-d db` - replace `db` with your database name
-
-#### 4. Verify the Data
-
-Check that the data was loaded successfully:
-
+**1. Generate temperature data:**
 ```bash
-docker exec -it db-smarteurosupply psql -U postgres -d db -c "SELECT COUNT(*) FROM country;"
+python temperatures-generator.py
 ```
 
+Parameters:
+- **Number of sectors**: 300
+- **Period**: 2 years
+- **Interval**: 10 minutes
+- **Expected data points**: ~31.5 million measurements
+
+**2. Generate distance data:**
 ```bash
-docker exec -it db-smarteurosupply psql -U postgres -d db -c "SELECT COUNT(*) FROM city;"
+python distance-generator.py
 ```
 
-You should see:
-- 37 countries
-- 140+ cities
+Parameters:
+- **Number of vehicles**: 100,000
+- **Period**: 5 years
+- **Interval**: 10 minutes
+- **Expected data points**: ~262.8 million measurements
+
+
+
+## Running Simulators
+
+Simulators emulate vehicles and send data in real-time.
+
+### Setup
+
+1. **Navigate to simulator directory**
+```bash
+cd smarteurosupply/simulators/warehouse
+```
+or
+```bash
+cd smarteurosupply/simulators/vehicle
+```
+2. **Start simulator**
+```bash
+$env:RABBITMQ_USER="guest"; $env:RABBITMQ_PASS="guest"; $env:RABBITMQ_HOST="192.168.1.10:5672"; go run main.go -id=1
+$env:RABBITMQ_USER="guest"; $env:RABBITMQ_PASS="guest"; $env:RABBITMQ_HOST="192.168.1.10:5672"; go run main.go -id=2
+```
+
+## Team and Contribution
+- Nadja Zoric SV35/2022
+- Mijat Krivokapic SV41/2022
+- Damjan Vincic SV58/2022
+
+**Version**: 1.0.0  
+**Date**: February 2026  
+**License**: [Your License]
