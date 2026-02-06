@@ -3,6 +3,7 @@ package com.example.smarteurosupply.controller;
 import com.example.smarteurosupply.dto.factory.*;
 import com.example.smarteurosupply.dto.product.ProductResponse;
 import com.example.smarteurosupply.mapper.FactoryMapper;
+import com.example.smarteurosupply.mapper.FactoryStatusMapper;
 import com.example.smarteurosupply.mapper.ProductMapper;
 import com.example.smarteurosupply.model.Factory;
 import com.example.smarteurosupply.service.FactoryService;
@@ -29,6 +30,7 @@ import java.util.List;
 public class FactoryController {
     private final FactoryService factoryService;
     private final FactoryMapper factoryMapper;
+    private final FactoryStatusMapper factoryStatusMapper;
     private final ProductMapper productMapper;
 
     @GetMapping
@@ -108,6 +110,12 @@ public class FactoryController {
     public ResponseEntity<Void> deleteFactory(@PathVariable int factoryId) throws IOException {
         factoryService.deleteFactory(factoryId);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{factoryId}/status")
+    public ResponseEntity<FactoryStatusResponse> getFactoryStatus(@PathVariable Integer factoryId) {
+        FactoryStatusResponse status = factoryStatusMapper.toDto(factoryService.getFactoryStatus(factoryId));
+        return ResponseEntity.ok(status);
     }
 
     @GetMapping("/{factoryId}/products")

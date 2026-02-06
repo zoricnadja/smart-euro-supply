@@ -38,6 +38,7 @@ import java.util.Optional;
 @Slf4j
 public class FactoryService {
     private final FactoryRepository factoryRepository;
+    private final FactoryStatusRepository factoryStatusRepository;
     private final ProductRepository productRepository;
 
     private final FactoryMapper factoryMapper;
@@ -124,6 +125,12 @@ public class FactoryService {
     @Transactional(readOnly = true)
     public Page<Product> getFactoryProducts(int factoryId, Pageable pageable) {
         return productRepository.findAllByFactories_Id(factoryId, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public FactoryStatus getFactoryStatus(int factoryId) {
+        return factoryStatusRepository.findById(factoryId)
+                .orElseThrow(() -> new IllegalArgumentException("Factory status not found"));
     }
 
     private Sort createSort(String sortBy, String sortDirection) {
