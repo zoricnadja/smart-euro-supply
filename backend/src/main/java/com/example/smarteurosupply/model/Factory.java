@@ -1,5 +1,6 @@
 package com.example.smarteurosupply.model;
 
+import com.example.smarteurosupply.model.product.Product;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -7,6 +8,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
 @Getter
 @Setter
@@ -23,8 +26,8 @@ public class Factory extends BaseEntity {
 
     private String address;
 
-//    @ManyToMany(mappedBy = "factories")
-//    private Set<Product> products = new HashSet<>();
+    @ManyToMany(mappedBy = "factories")
+    private Set<Product> products = new HashSet<>();
 
     @ManyToOne
     @JoinColumn(name = "city_id")
@@ -36,4 +39,10 @@ public class Factory extends BaseEntity {
 
     private Double latitude;
     private Double longitude;
+
+    @OneToOne(mappedBy = "factory", cascade = {CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE})
+    private FactoryStatus status;
+
+    @Version
+    private Integer version;
 }
