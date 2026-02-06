@@ -93,7 +93,7 @@ public class WarehouseController {
             @RequestPart(value = "newImages", required = false) List<MultipartFile> newImages,
             @RequestPart(value = "imagesToDelete", required = false) List<String> imagesToDelete,
             HttpServletRequest request
-            ) throws IOException {
+    ) throws IOException {
         String url = request.getScheme() + "://" +
                 request.getServerName() + "/api/v1/files/warehouses/" + warehouseId + "/";
 
@@ -109,12 +109,12 @@ public class WarehouseController {
 
     @PostMapping(value = "/{warehouseId}/sectors", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyAuthority('SUPER_MANAGER', 'MANAGER')")
-    public ResponseEntity<SectorResponse> addSector(
+    public ResponseEntity<WarehouseResponse> addSector(
             @Valid @RequestBody CreateSectorRequest dto,
             @PathVariable int warehouseId) {
         Sector sector = sectorMapper.toSector(dto);
-        sector = sectorService.add(sector, warehouseId);
-        return new ResponseEntity<>(sectorMapper.toDto(sector), HttpStatus.CREATED);
+        Warehouse warehouse = sectorService.add(sector, warehouseId);
+        return new ResponseEntity<>(warehouseMapper.toDto(warehouse), HttpStatus.CREATED);
     }
 
     @PutMapping(value = "/{warehouseId}/sectors", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)

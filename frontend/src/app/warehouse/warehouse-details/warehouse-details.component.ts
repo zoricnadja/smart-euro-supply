@@ -128,7 +128,8 @@ uploadImages(newFiles: File[], deletedUrls: string[]): void {
 
     dialogRef.afterClosed().subscribe(result => {
       if (!result) return;
-      this.warehouse?.sectors?.push(result);
+      result.imageUrls = this.warehouse!.imageUrls
+      this.warehouse = result;
       this.cdr.detectChanges();      
     });
   }

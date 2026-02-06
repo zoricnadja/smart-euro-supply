@@ -29,7 +29,4 @@ public class Sector extends BaseEntity implements Serializable {
     private Integer version;
     @OneToOne
     SectorStatus status;
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "warehouse_id")
-    private Warehouse warehouse;
 }
