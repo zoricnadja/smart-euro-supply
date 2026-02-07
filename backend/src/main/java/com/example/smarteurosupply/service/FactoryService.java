@@ -5,9 +5,11 @@ import com.example.smarteurosupply.dto.factory.FactoryResponse;
 import com.example.smarteurosupply.mapper.FactoryMapper;
 import com.example.smarteurosupply.model.Factory;
 import com.example.smarteurosupply.model.FactoryStatus;
+import com.example.smarteurosupply.model.product.Product;
 import com.example.smarteurosupply.repository.FactoryRepository;
 import com.example.smarteurosupply.repository.FactorySpecification;
 import com.example.smarteurosupply.repository.FactoryStatusRepository;
+import com.example.smarteurosupply.repository.product.ProductRepository;
 import com.example.smarteurosupply.util.ImageUtils;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
@@ -21,6 +23,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -36,6 +39,7 @@ import java.util.Optional;
 public class FactoryService {
     private final FactoryRepository factoryRepository;
     private final FactoryStatusRepository factoryStatusRepository;
+    private final ProductRepository productRepository;
 
     private final FactoryMapper factoryMapper;
 
@@ -47,36 +51,64 @@ public class FactoryService {
         Files.createDirectories(Paths.get(factoryDir));
     }
 
+    @Transactional
     public Factory createFactory(Factory factory) {
         validateNameAvailable(factory.getName());
-        Factory createdFactory =  factoryRepository.save(factory);
 
         FactoryStatus factoryStatus = new FactoryStatus();
-        factoryStatus.setId(createdFactory.getId());
-        factoryStatusRepository.save(factoryStatus);
+
+        factory.setStatus(factoryStatus);
+        factoryStatus.setFactory(factory);
+
+        Factory createdFactory =  factoryRepository.save(factory);
 
         return createdFactory;
     }
 
     @CacheEvict(value = "factories", key = "#factory.id")
+    @Transactional
     public Factory updateFactory(Factory factory) {
-        factoryRepository.findById(factory.getId())
-                .orElseThrow(() -> new IllegalArgumentException("Factory not found"));
-        return factoryRepository.save(factory);
+        Factory existingFactory = factoryRepository.findById(factory.getId())
+                    .orElseThrow(() -> new IllegalArgumentException("Factory not found"));
+
+        existingFactory.setCountry(factory.getCountry());
+        existingFactory.setCity(factory.getCity());
+        existingFactory.setName(factory.getName());
+        existingFactory.setAddress(factory.getAddress());
+        existingFactory.setLatitude(factory.getLatitude());
+        existingFactory.setLongitude(factory.getLongitude());
+
+        return factoryRepository.save(existingFactory);
     }
 
     @CacheEvict(value = "factories", key = "#factoryId")
-    public void deleteFactory(int factoryId) {
+    @Transactional
+    public void deleteFactory(int factoryId) throws IOException {
+        Factory factory = factoryRepository.findById(factoryId).orElse(null);
+        if (factory == null) {
+            return;
+        }
+
+        List<Product> products = productRepository.findAllByFactories_Id(factoryId, Pageable.unpaged()).getContent();
+        for (Product product : products) {
+            product.getFactories().remove(factory);
+        }
+        productRepository.saveAll(products);
+
         factoryRepository.deleteById(factoryId);
+        Path dir = Paths.get(factoryDir, String.valueOf(factoryId));
+        ImageUtils.deleteDirectory(dir);
     }
 
     @Cacheable(value = "factories", key = "#id")
+    @Transactional(readOnly = true)
     public FactoryResponse findById(Integer id) {
         Factory factory = factoryRepository.findById(id)
                             .orElseThrow(() -> new IllegalArgumentException("Factory not found"));
         return factoryMapper.toDto(factory);
     }
 
+    @Transactional(readOnly = true)
     public Page<Factory> getAll(FactoryFilter filter, Pageable pageable) {
         Specification<Factory> spec = FactorySpecification.filterBy(filter);
 
@@ -88,6 +120,17 @@ public class FactoryService {
         );
 
         return factoryRepository.findAll(spec, pageRequest);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Product> getFactoryProducts(int factoryId, Pageable pageable) {
+        return productRepository.findAllByFactories_Id(factoryId, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public FactoryStatus getFactoryStatus(int factoryId) {
+        return factoryStatusRepository.findById(factoryId)
+                .orElseThrow(() -> new IllegalArgumentException("Factory status not found"));
     }
 
     private Sort createSort(String sortBy, String sortDirection) {

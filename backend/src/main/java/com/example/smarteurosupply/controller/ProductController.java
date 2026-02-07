@@ -15,8 +15,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
@@ -32,7 +34,6 @@ public class ProductController {
     public Page<ProductResponse> getProducts(
             @RequestParam(required = false) String search,
             @RequestParam(required = false) List<Integer> categoryIds,
-            @RequestParam(required = false) List<Integer> factoryIds,
             @RequestParam(required = false) Boolean isAvailable,
             @RequestParam(required = false) Double minPrice,
             @RequestParam(required = false) Double maxPrice,
@@ -43,7 +44,6 @@ public class ProductController {
         ProductFilter filter = ProductFilter.builder()
                 .search(search)
                 .categoryIds(categoryIds)
-                .factoryIds(factoryIds)
                 .isAvailable(isAvailable)
                 .minPrice(minPrice)
                 .maxPrice(maxPrice)
@@ -87,10 +87,15 @@ public class ProductController {
 
     @PutMapping
     @PreAuthorize("hasAnyAuthority('SUPER_MANAGER', 'MANAGER')")
-    public ResponseEntity<ProductResponse> update(@Valid @RequestBody UpdateProductRequest dto) {
+    public ResponseEntity<ProductResponse> update(@Valid @RequestBody UpdateProductRequest dto, HttpServletRequest request) throws IOException {
         Product product = productMapper.toProduct(dto);
         product = productService.update(product);
-        return ResponseEntity.ok(productMapper.toDto(product));
+        ProductResponse response = productMapper.toDto(product);
+
+        String url = request.getScheme() + "://" + request.getServerName() + "/api/v1/files/products/" + response.getId() + "/";
+        response.setImageUrl(productService.getImage(response.getId(), url));
+
+        return ResponseEntity.ok(response);
     }
 
     @PutMapping(value = "/{productId}/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -111,8 +116,19 @@ public class ProductController {
 
     @DeleteMapping("/{productId}")
     @PreAuthorize("hasAnyAuthority('SUPER_MANAGER', 'MANAGER')")
-    public ResponseEntity<Void> delete(@PathVariable Integer productId) {
+    public ResponseEntity<Void> delete(@PathVariable Integer productId) throws IOException {
         productService.delete(productId);
         return ResponseEntity.noContent().build();
+    }
+
+    @PreAuthorize("hasAnyAuthority('SUPER_MANAGER', 'MANAGER')")
+    @GetMapping("/{id}/production-stats")
+    public ResponseEntity<List<QuantityPointDTO>> getQuantityStats(
+            @PathVariable String id,
+            @RequestParam String factoryId,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to
+    ) {
+        return ResponseEntity.ok(productService.getQuantityStats(id, factoryId, from, to));
     }
 }

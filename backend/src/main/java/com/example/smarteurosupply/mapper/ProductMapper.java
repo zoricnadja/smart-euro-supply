@@ -42,6 +42,8 @@ public class ProductMapper {
 
         Quantity quantity = new Quantity();
         quantity.setValue(dto.getQuantity());
+
+        quantity.setProduct(product);
         product.setQuantity(quantity);
 
         product.setPrice(dto.getPrice());
@@ -53,7 +55,7 @@ public class ProductMapper {
     }
 
     public Product toProduct(UpdateProductRequest dto) {
-        Quantity quantity = quantityRepository.findByProductId(dto.getId()).orElseThrow(() -> new IllegalArgumentException("Quantity not found with id " + dto.getId()));
+        Quantity quantity = quantityRepository.findById(dto.getId()).orElseThrow(() -> new IllegalArgumentException("Quantity not found with id " + dto.getId()));
         quantity.setValue(dto.getQuantity());
 
         Product product = new Product();

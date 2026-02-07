@@ -27,10 +27,9 @@ var (
 )
 
 type HealthCheckMessage struct {
-	FactoryID   int    `json:"factory_id"`
-	FactoryName string `json:"factory_name"`
-	Status      string `json:"status"`
-	Timestamp   string `json:"timestamp"`
+	FactoryID int    `json:"factory_id"`
+	Status    string `json:"status"`
+	Timestamp string `json:"timestamp"`
 }
 
 func main() {
@@ -69,8 +68,6 @@ func main() {
 	influxClient := influxdb2.NewClient(influxDBURL, influxDBToken)
 	defer influxClient.Close()
 	writeAPI := influxClient.WriteAPI(org, bucket)
-
-	go startPeriodicCheck(pgPool, writeAPI)
 
 	fmt.Println("Waiting for messages...")
 	for d := range msgs {

@@ -2,6 +2,9 @@ package com.example.smarteurosupply.model;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.MapsId;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -19,6 +22,11 @@ import java.time.LocalDateTime;
 public class FactoryStatus {
     @Id
     private Integer Id;
+
+    @OneToOne
+    @MapsId
+    @JoinColumn(name = "id")
+    private Factory factory;
 
     private Boolean isUp = false;
 

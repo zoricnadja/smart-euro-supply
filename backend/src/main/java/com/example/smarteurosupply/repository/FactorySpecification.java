@@ -22,27 +22,12 @@ public class FactorySpecification {
                         searchPattern
                 );
 
-                Predicate addressPredicate = criteriaBuilder.like(
-                        criteriaBuilder.lower(root.get("address")),
-                        searchPattern
-                );
+//                Predicate addressPredicate = criteriaBuilder.like(
+//                        criteriaBuilder.lower(root.get("address")),
+//                        searchPattern
+//                );
 
-                Predicate cityPredicate = criteriaBuilder.like(
-                        criteriaBuilder.lower(root.get("city").get("name")),
-                        searchPattern
-                );
-
-                Predicate countryPredicate = criteriaBuilder.like(
-                        criteriaBuilder.lower(root.get("country").get("name")),
-                        searchPattern
-                );
-
-                predicates.add(criteriaBuilder.or(
-                        namePredicate,
-                        addressPredicate,
-                        cityPredicate,
-                        countryPredicate
-                ));
+                predicates.add(criteriaBuilder.or(namePredicate/*, addressPredicate*/));
             }
 
             if (filter.getCountryIds() != null && !filter.getCountryIds().isEmpty()) {

@@ -1,7 +1,10 @@
 package com.example.smarteurosupply.controller;
 
 import com.example.smarteurosupply.dto.factory.*;
+import com.example.smarteurosupply.dto.product.ProductResponse;
 import com.example.smarteurosupply.mapper.FactoryMapper;
+import com.example.smarteurosupply.mapper.FactoryStatusMapper;
+import com.example.smarteurosupply.mapper.ProductMapper;
 import com.example.smarteurosupply.model.Factory;
 import com.example.smarteurosupply.service.FactoryService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -27,6 +30,8 @@ import java.util.List;
 public class FactoryController {
     private final FactoryService factoryService;
     private final FactoryMapper factoryMapper;
+    private final FactoryStatusMapper factoryStatusMapper;
+    private final ProductMapper productMapper;
 
     @GetMapping
     @PreAuthorize("hasAnyAuthority('SUPER_MANAGER', 'MANAGER')")
@@ -65,7 +70,6 @@ public class FactoryController {
             @Valid @RequestPart("data") CreateFactoryRequest dto,
             @RequestPart(value = "images", required = false) List<MultipartFile> images
     ) throws IOException {
-
         Factory factory = factoryMapper.toFactory(dto);
         factory = factoryService.createFactory(factory);
 
@@ -77,10 +81,15 @@ public class FactoryController {
 
     @PutMapping
     @PreAuthorize("hasAnyAuthority('SUPER_MANAGER', 'MANAGER')")
-    public ResponseEntity<FactoryResponse> updateFactory(@Valid @RequestBody UpdateFactoryRequest dto) {
+    public ResponseEntity<FactoryResponse> updateFactory(@Valid @RequestBody UpdateFactoryRequest dto, HttpServletRequest request) throws IOException {
         Factory factory = factoryMapper.toFactory(dto);
         factory = factoryService.updateFactory(factory);
-        return ResponseEntity.ok(factoryMapper.toDto(factory));
+        FactoryResponse response = factoryMapper.toDto(factory);
+
+        String url = request.getScheme() + "://" + request.getServerName() + "/api/v1/files/factories/" + response.getId() + "/";
+        response.setImageUrls(factoryService.getImages(response.getId(), url));
+
+        return ResponseEntity.ok(response);
     }
 
     @PutMapping(value = "/{factoryId}/images", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -98,8 +107,20 @@ public class FactoryController {
 
     @DeleteMapping("/{factoryId}")
     @PreAuthorize("hasAnyAuthority('SUPER_MANAGER', 'MANAGER')")
-    public ResponseEntity<Void> deleteFactory(@PathVariable int factoryId) {
+    public ResponseEntity<Void> deleteFactory(@PathVariable int factoryId) throws IOException {
         factoryService.deleteFactory(factoryId);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{factoryId}/status")
+    public ResponseEntity<FactoryStatusResponse> getFactoryStatus(@PathVariable Integer factoryId) {
+        FactoryStatusResponse status = factoryStatusMapper.toDto(factoryService.getFactoryStatus(factoryId));
+        return ResponseEntity.ok(status);
+    }
+
+    @GetMapping("/{factoryId}/products")
+    public ResponseEntity<Page<ProductResponse>> getFactoryProducts(@PathVariable Integer factoryId, Pageable pageable) {
+        Page<ProductResponse> products = factoryService.getFactoryProducts(factoryId, pageable).map(productMapper::toDto);
+        return ResponseEntity.ok(products);
     }
 }

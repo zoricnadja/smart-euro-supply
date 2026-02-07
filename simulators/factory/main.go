@@ -13,15 +13,13 @@ import (
 )
 
 type Product struct {
-	ID            int    `json:"product_id"`
-	Name          string `json:"name"`
-	MinProduction *int   `json:"min_production"`
-	MaxProduction *int   `json:"max_production"`
+	ID            int  `json:"product_id"`
+	MinProduction *int `json:"min_production"`
+	MaxProduction *int `json:"max_production"`
 }
 
 type Factory struct {
 	ID       int       `json:"factory_id"`
-	Name     string    `json:"factory_name"`
 	Products []Product `json:"products"`
 }
 
@@ -30,19 +28,16 @@ type Config struct {
 }
 
 type FactoryMessage struct {
-	FactoryID   int    `json:"factory_id"`
-	FactoryName string `json:"factory_name"`
-	ProductID   int    `json:"product_id"`
-	ProductName string `json:"product_name"`
-	Production  int    `json:"production"`
-	Timestamp   string `json:"timestamp"`
+	FactoryID int    `json:"factory_id"`
+	ProductID int    `json:"product_id"`
+	Quantity  int    `json:"quantity"`
+	Timestamp string `json:"timestamp"`
 }
 
 type HealthCheckMessage struct {
-	FactoryID   int    `json:"factory_id"`
-	FactoryName string `json:"factory_name"`
-	Status      string `json:"status"`
-	Timestamp   string `json:"timestamp"`
+	FactoryID int    `json:"factory_id"`
+	Status    string `json:"status"`
+	Timestamp string `json:"timestamp"`
 }
 
 func loadConfig(filename string) (*Config, error) {
@@ -83,10 +78,9 @@ func sendToRabbitMQ(ch *amqp.Channel, message FactoryMessage) error {
 
 func sendHealthCheck(ch *amqp.Channel, factory Factory, status string) {
 	message := HealthCheckMessage{
-		FactoryID:   factory.ID,
-		FactoryName: factory.Name,
-		Status:      status,
-		Timestamp:   time.Now().Format(time.RFC3339),
+		FactoryID: factory.ID,
+		Status:    status,
+		Timestamp: time.Now().Format(time.RFC3339),
 	}
 	body, err := json.Marshal(message)
 	if err != nil {
@@ -158,14 +152,12 @@ func main() {
 			for _, factory := range config.Factories {
 				// for _, product := range selectedFactory.Products {}
 				for _, product := range factory.Products {
-					production := generateProduction(product)
+					quantity := generateProduction(product)
 					message := FactoryMessage{
-						FactoryID:   factory.ID,
-						FactoryName: factory.Name,
-						ProductID:   product.ID,
-						ProductName: product.Name,
-						Production:  production,
-						Timestamp:   time.Now().Format(time.RFC3339),
+						FactoryID: factory.ID,
+						ProductID: product.ID,
+						Quantity:  quantity,
+						Timestamp: time.Now().Format(time.RFC3339),
 					}
 					err := sendToRabbitMQ(ch, message)
 					if err != nil {
@@ -184,7 +176,7 @@ func main() {
 		for _, factory := range config.Factories {
 			// 10% chance for a factory to be down
 			if rand.Intn(100) < 10 {
-				log.Printf("Factory %s is down", factory.Name)
+				log.Printf("Factory with ID %d is down", factory.ID)
 				// sendHealthCheck(ch, factory, "down")
 			} else {
 				// sendHealthCheck(ch, *selectedFactory, "up")

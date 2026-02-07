@@ -535,8 +535,7 @@ BEGIN
                 status_id, 
                 last_measured_temperature_id, 
                 warehouse_id,
-                is_deleted,
-                version
+                is_deleted
             )
             VALUES (
                 'Sector_' || i || '_' || j,
@@ -546,8 +545,7 @@ BEGIN
                 current_status_id, 
                 current_temp_id,   
                 current_warehouse_id, 
-                false,
-                1
+                false
             );
         END LOOP;
 
@@ -564,33 +562,29 @@ DO $$
 DECLARE
     i INTEGER;
     v_category_id INTEGER;
-    v_quantity_id INTEGER;
     v_random_category_name TEXT;
+    v_new_product_id INTEGER;
     v_product_name TEXT;
     v_cat_count INTEGER;
 BEGIN
+    -- Provera da li postoje kategorije
     SELECT count(*) INTO v_cat_count FROM categories;
     IF v_cat_count = 0 THEN
         RAISE EXCEPTION 'Tabela categories je prazna! Unesi kategorije pre pokretanja skripte.';
     END IF;
 
-
     FOR i IN 1..40000 LOOP
         
-        INSERT INTO quantity (value) 
-        VALUES (floor(random() * 501)::int)
-        RETURNING id INTO v_quantity_id;
-
+        -- 1. Nasumično biranje kategorije
         SELECT id, type INTO v_category_id, v_random_category_name 
         FROM categories 
         ORDER BY random() 
         LIMIT 1;
 
-        v_random_category_name := COALESCE(v_random_category_name, 'Generic Category');
-        v_category_id := COALESCE(v_category_id, (SELECT id FROM categories LIMIT 1));
-
+        v_random_category_name := COALESCE(v_random_category_name, 'Generic');
         v_product_name := v_random_category_name || ' Model #' || i;
 
+        -- 2. Unos u PRODUCTS (Prvo ovo jer je IDENTITY ključ)
         INSERT INTO products (
             type,
             description,
@@ -598,7 +592,6 @@ BEGIN
             weight,
             is_available,
             category_id,
-            quantity_id,
             version,
             is_deleted
         )
@@ -609,16 +602,21 @@ BEGIN
             (random() * 5 + 0.5),
             true,
             v_category_id,
-            v_quantity_id,
             1,
             false
-        );
+        )
+        RETURNING id INTO v_new_product_id; -- Hvatanje generisanog ID-a
 
+        -- 3. Unos u QUANTITY (Koristi isti ID koji je generisan za Product)
+        INSERT INTO quantity (id, value) 
+        VALUES (v_new_product_id, floor(random() * 501)::int);
+
+        -- Logovanje napretka
         IF i % 1000 = 0 THEN
-            RAISE NOTICE 'Uneto proizvoda: % (Poslednji: %)', i, COALESCE(v_product_name, 'ERROR');
+            RAISE NOTICE 'Uneto proizvoda i zaliha: %', i;
         END IF;
 
     END LOOP;
 
-    RAISE NOTICE 'Uspešno završeno!';
+    RAISE NOTICE 'Uspešno završeno generisanje 40.000 zapisa!';
 END $$;

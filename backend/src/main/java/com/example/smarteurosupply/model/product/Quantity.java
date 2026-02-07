@@ -1,9 +1,9 @@
 package com.example.smarteurosupply.model.product;
 
 import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.MapsId;
 import jakarta.persistence.OneToOne;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -17,11 +17,12 @@ import lombok.Setter;
 @Setter
 public class Quantity {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Integer id;
 
     private Integer value;
 
-    @OneToOne(mappedBy = "quantity")
+    @OneToOne
+    @MapsId
+    @JoinColumn(name = "id")
     private Product product;
 }

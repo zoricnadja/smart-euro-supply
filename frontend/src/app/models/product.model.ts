@@ -15,7 +15,7 @@ export interface Product {
   isAvailable: boolean;
   isDeleted: boolean;
   category: Category;
-  factories: Factory[];
+  factories?: Factory[];
   imageUrl: string;
 }
 
@@ -33,9 +33,16 @@ export interface ProductUpdate {
 
 export interface ProductFilters {
   search?: string;
-  categoryTypes?: string[];
-  forSale?: boolean;
+  categoryIds?: number[];
+  isAvailable?: boolean;
   isDeleted?: boolean;
+  minPrice?: number;
+  maxPrice?: number;
   sortBy?: 'type' | 'category.type' | 'price' | 'quantity' | 'weight';
   sortDirection?: 'asc' | 'desc';
+}
+
+export interface ProductionPoint {
+  time: string;
+  value: number;
 }
