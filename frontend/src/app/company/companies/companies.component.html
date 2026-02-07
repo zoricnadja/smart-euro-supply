@@ -1,0 +1,54 @@
+<div class="page baseline-content">
+  <div class="width-90 card">
+    <div class="modal-header" style="display: flex; justify-content:space-between;align-items: center;width: 100%;">
+      <h2 style="padding:10px; margin: 10px auto; position: absolute; left: 50%; transform: translateX(-50%);">{{ currentUserRole == 'BUYER' ? "Your Companies" : "Pending Company Requests" }}</h2>
+      <div class="item-actions">
+        <button
+          mat-raised-button
+          color="primary"
+          aria-label="add company"
+          class="submit-btn"
+          type="button"
+          [routerLink]="['/companies/new']"
+          *ngIf="currentUserRole === 'BUYER'">
+          +
+        </button>
+      </div>
+    </div>
+
+    <div class="results-info">
+      Showing {{ companies.length }} of {{ totalItems }} {{ currentUserRole == 'BUYER' ? "Companies" : "Requests" }}
+    </div>
+
+    <div *ngIf="companies.length === 0" class="empty-state">
+      <mat-icon>people_outline</mat-icon>
+      <p>{{ currentUserRole == 'BUYER' ? "No Companies" : "No Pending Requests" }}</p>
+    </div>
+
+    <div *ngIf="companies.length > 0" class="list">
+      <div *ngFor="let r of companies" class="item">
+        <div class="item-content">
+          <div class="title-row">
+            <h3>{{ r.name }}</h3>
+          </div>
+          <p *ngIf="r.address"> <mat-icon class="location-icon">location_on</mat-icon> {{ r.address }} <span *ngIf="r.city">, {{ r.city.name }}</span> <span *ngIf="r.country">, {{ r.country.name }}</span></p>
+          <p *ngIf="r.ownerUsername || r.ownerEmail" class="owner-info">
+            <mat-icon class="owner-icon">person</mat-icon>
+            <span *ngIf="r.ownerUsername">{{ r.ownerUsername }}</span>
+            <span *ngIf="r.ownerEmail">&nbsp;&lt;{{ r.ownerEmail }}&gt;</span>
+          </p>
+        </div>
+        <div class="item-actions">
+          <mat-chip class="status-chip" [class.chip-pending]="r.status === 'PENDING'" [class.chip-active]="r.status === 'ACTIVE'" [class.chip-denied]="r.status === 'DENIED'">{{ r.status || 'PENDING' }}</mat-chip>
+          <button mat-icon-button (click)="viewDetails(r.id)" matTooltip="View Details"><mat-icon>info</mat-icon></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="pagination">
+      <button mat-button (click)="prevPage()" [disabled]="currentPage === 0"><mat-icon>chevron_left</mat-icon></button>
+      <span class="page-info">Page {{ currentPage + 1 }} of {{ totalPages || 1 }}</span>
+      <button mat-button (click)="nextPage()" [disabled]="currentPage + 1 >= totalPages"><mat-icon>chevron_right</mat-icon></button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,573 @@
+/* ===================== GLOBAL STYLES ===================== */
+
+/* Base Styles */
+body {
+  margin: 0;
+  font-family: 'Roboto', sans-serif;
+  background: #eef2f5;
+  color: #333;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  margin: 0;
+  padding: 0;
+  color: #2c3e50;
+}
+
+p {
+  margin: 0;
+  padding: 0;
+  color: #495057;
+  line-height: 1.6;
+}
+
+/* Link Styles */
+a {
+  color: #007bff;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* Button Styles */
+button {
+  cursor: pointer;
+  background: #007bff;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 10px 20px;
+  font-size: 1rem;
+}
+
+button:hover {
+  background: #0056b3;
+}
+
+/* ===================== DIALOG STYLES ===================== */
+
+/* Dialog Content Spacing */
+::ng-deep .mat-mdc-dialog-content {
+  padding: 24px !important;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+::ng-deep .mat-mdc-dialog-title {
+  padding: 24px 24px 16px !important;
+  margin: 0 !important;
+  font-size: 1.5rem !important;
+  font-weight: 600 !important;
+  color: #2c3e50 !important;
+}
+
+::ng-deep .mat-mdc-dialog-actions {
+  padding: 16px 24px !important;
+  min-height: auto !important;
+}
+
+/* Dialog Form Styles */
+.edit-form,
+.dialog-form {
+  display: flex;
+  flex-direction: column;
+  padding: 2rem 5rem;
+  gap: 2rem;
+
+}
+
+.edit-form mat-form-field,
+.dialog-form mat-form-field {
+  width: 100%;
+}
+
+.full-width {
+  width: 100%;
+}
+
+/* Image Upload in Dialog */
+.file-upload-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  border: 2px dashed #dee2e6;
+  margin-bottom: 20px;
+  transition: all 0.3s ease;
+
+  &:hover {
+    border-color: #4894c7;
+    background: rgba(72, 148, 199, 0.05);
+  }
+
+  span {
+  font-size: 0.95rem;
+  color: #495057;
+  font-weight: 500;
+  }
+}
+
+/* Image Grid in Dialog */
+.images-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.image-preview {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid #e9ecef;
+  transition: all 0.3s ease;
+
+  &:hover {
+    border-color: #4894c7;
+    box-shadow: 0 4px 12px rgba(72, 148, 199, 0.2);
+
+    .remove-image-btn {
+      opacity: 1;
+    }
+  }
+}
+
+.preview-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.remove-image-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 32px !important;
+  height: 32px !important;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
+}
+
+.preview-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #9aa3ad;
+}
+
+.mat-mdc-button-base.mat-mdc-raised-button {
+  font-weight: 600;
+}
+
+::ng-deep .mat-mdc-dialog-container {
+  max-width: 900px !important;
+}
+
+::ng-deep .image-upload-dialog .mat-mdc-dialog-container {
+  max-width: 900px !important;
+}
+
+/* Dialog Button Styles */
+::ng-deep .mat-mdc-dialog-actions button {
+  min-width: 100px;
+
+  &[mat-raised-button] {
+    font-weight: 500;
+  }
+
+  &[mat-stroked-button] {
+    font-weight: 500;
+  }
+}
+
+/* Form Field Appearance in Dialogs */
+::ng-deep .mat-mdc-dialog-content mat-form-field {
+  .mat-mdc-text-field-wrapper {
+    background-color: white;
+    width: 100%;
+    display: flex;
+  }
+}
+
+/* Scrollbar Styling for Dialog Content */
+::ng-deep .mat-mdc-dialog-content::-webkit-scrollbar {
+  width: 8px;
+}
+
+::ng-deep .mat-mdc-dialog-content::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+::ng-deep .mat-mdc-dialog-content::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+
+::ng-deep .mat-mdc-dialog-content::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* Responsive Dialog Width */
+@media (max-width: 768px) {
+  ::ng-deep .mat-mdc-dialog-container {
+    max-width: 95vw !important;
+  }
+
+  .images-grid {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  }
+}
+
+/* ===================== PAGE SPECIFIC STYLES ===================== */
+
+/* Use the same styles as warehouse details, applied to both warehouse and vehicle pages */
+.warehouse-page, .vehicle-page {
+  min-height: 100vh;
+  padding: 20px;
+  background: #f4f4f4;
+}
+
+.warehouse-details-card, .vehicle-details-card {
+  width: 90%;
+  max-width: 1200px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  padding: 32px;
+  margin: 0 auto;
+}
+
+.h2 {
+    align-self: center;
+    padding: 1rem 0;
+}
+/* Header */
+.details-header {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-bottom: 24px;
+  border-bottom: 2px solid #e8ecef;
+  margin-bottom: 32px;
+}
+
+.warehouse-title {
+  font-size: 2rem;
+  font-weight: 600;
+  color: #2c3e50;
+  margin: 0 18rem;
+  letter-spacing: -0.5px;
+}
+
+.delete-warehouse-btn, .delete-vehicle-btn {
+  width: 38px !important;
+  height: 38px !important;
+
+  mat-icon {
+    font-size: 24px;
+    width: 24px;
+    height: 24px;
+  }
+}
+
+/* Center icons inside action buttons (delete/edit etc.) */
+.delete-warehouse-btn,
+.delete-vehicle-btn,
+.sector-actions button[mat-icon-button],
+.details-header .item-actions button[mat-icon-button],
+.section-header-row .item-actions button[mat-icon-button],
+.image-gallery button[mat-icon-button] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0; /* ensure icon is centered without extra padding shifting it */
+  line-height: 1; /* prevent vertical shift due to line-height */
+}
+
+/* Ensure mat-icon inside icon-buttons are block-level and don't introduce inline spacing */
+.warehouse-details-card button[mat-icon-button] mat-icon,
+.vehicle-details-card button[mat-icon-button] mat-icon,
+.warehouse-details-card .item-actions mat-icon,
+.vehicle-details-card .item-actions mat-icon {
+  display: block;
+  line-height: 1;
+  margin: 0;
+}
+
+/* Also ensure generic detail-card icon-buttons are fixed-size and centered */
+.warehouse-details-card button[mat-icon-button],
+.vehicle-details-card button[mat-icon-button] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px !important;
+  height: 38px !important;
+  padding: 0 !important;
+}
+
+/* Section Styles */
+.detail-section {
+  margin-bottom: 40px;
+}
+
+.detail-section:last-of-type {
+  margin-bottom: 0;
+}
+
+.section-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.section-heading {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #2c3e50;
+  margin: 0;
+}
+
+/* Info Table */
+.info-table {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 24px;
+  border: 1px solid #e9ecef;
+}
+
+.info-row {
+  display: flex;
+  padding: 12px 0;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.info-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.info-row:first-child {
+  padding-top: 0;
+}
+
+.info-label {
+  font-weight: 600;
+  color: #2c3e50;
+  min-width: 140px;
+  font-size: 0.95rem;
+}
+
+.info-value {
+  color: #495057;
+  font-size: 0.95rem;
+}
+
+/* Image Gallery */
+.image-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+  padding: 8px 0;
+}
+
+.image-gallery img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #e9ecef;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.image-gallery img:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(72, 148, 199, 0.2);
+}
+
+/* Sectors Grid (kept even if not used for vehicles) */
+.sectors-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.sector-card {
+  position: relative;
+  background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+  border: 1px solid #e9ecef;
+  border-radius: 10px;
+  padding: 24px;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.sector-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 6px 16px rgba(72, 148, 199, 0.15);
+  border-color: #4894c7;
+}
+
+.sector-card:hover .sector-actions {
+  opacity: 1;
+}
+
+.sector-actions {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  gap: 6px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.sector-actions button[mat-icon-button] {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 6px;
+  background: white;
+  border: 1px solid #e9ecef;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+
+  &:hover {
+    background: #f8f9fa;
+  }
+}
+
+.sector-name {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #2c3e50;
+  margin: 0 0 8px 0;
+  padding-right: 80px;
+}
+
+.sector-description {
+  color: #6c757d;
+  font-size: 0.95rem;
+  margin: 0 0 16px 0;
+  line-height: 1.5;
+}
+
+.sector-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stat-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  background: rgba(72, 148, 199, 0.06);
+  border-radius: 6px;
+  transition: background 0.2s ease;
+}
+
+.stat-item:hover {
+  background: rgba(72, 148, 199, 0.12);
+}
+
+.stat-label {
+  font-size: 0.9rem;
+  color: #495057;
+  font-weight: 500;
+}
+
+.stat-value {
+  font-size: 1.1rem;
+  color: #4894c7;
+  font-weight: 700;
+  font-family: 'Consolas', 'Monaco', monospace;
+}
+
+/* Empty State */
+.empty-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  background: #f8f9fa;
+  border: 2px dashed #dee2e6;
+  border-radius: 8px;
+  color: #6c757d;
+}
+
+.empty-message mat-icon {
+  font-size: 48px;
+  width: 48px;
+  height: 48px;
+  color: #adb5bd;
+  margin-bottom: 12px;
+}
+
+.empty-message p {
+  margin: 0;
+  font-size: 1rem;
+}
+
+/* Loading State */
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px;
+  gap: 20px;
+}
+
+.loading-state p {
+  color: #6c757d;
+  font-size: 1rem;
+  margin: 0;
+}
+
+/* Mini FAB Buttons */
+button[mat-mini-fab] {
+  width: 40px !important;
+  height: 40px !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+button[mat-mini-fab]:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(72, 148, 199, 0.25) !important;
+}
+
+.status-chip { font-weight:600; height: 28px; padding: 0 8px; font-size: 0.85rem; }
+
+
+.status-chip.chip-online {
+  background-color: #dcfce7 !important;
+  color: #14532d !important;
+  border: 1px solid rgba(20,83,45,0.08) !important;
+}
+
+.status-chip.chip-offline {
+  background-color: #fee2e2 !important;
+  color: #991b1b !important;
+  border: 1px solid rgba(153,27,27,0.12) !important;
+}

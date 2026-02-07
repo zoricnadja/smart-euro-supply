@@ -1,0 +1,112 @@
+<div class="warehouse-page baseline-content">
+  <div class="warehouse-details-card">
+    <div
+      class="details-header"
+      style="display: flex; justify-content: space-between; align-items: center; width: 100%"
+    >
+      <h2 style="margin: 0 auto; position: absolute; left: 50%; transform: translateX(-50%)">
+        {{ product()?.type || 'Product Details' }}
+      </h2>
+
+      <div class="item-actions" *ngIf="isManagerOrSuperManager">
+        <button
+          mat-icon-button
+          color="warn"
+          aria-label="Delete product"
+          type="button"
+          (click)="deleteProduct()"
+          class="delete-warehouse-btn"
+        >
+          <mat-icon class="material-icons">delete</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    @if (product()) {
+      <div class="detail-section">
+        <div class="section-header-row">
+          <h2 class="section-heading">Image</h2>
+          <div class="item-actions"  *ngIf="isManagerOrSuperManager">
+            <button
+              mat-icon-button
+              color="primary"
+              aria-label="Edit image"
+              type="button"
+              (click)="openImageDialog()"
+            >
+              <mat-icon class="material-icons">edit</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        @if (product()!.imageUrl) {
+          <div class="image-gallery">
+            <img [src]="product()!.imageUrl" alt="Product image" />
+          </div>
+        } @else {
+          <div class="empty-message">
+            <mat-icon class="material-icons">image</mat-icon>
+            <p>No image available. Click edit to add an image.</p>
+          </div>
+        }
+      </div>
+
+      <div class="detail-section">
+        <div class="section-header-row">
+          <h2 class="section-heading">Basic Information</h2>
+          <div class="item-actions"  *ngIf="isManagerOrSuperManager">
+            <button
+              mat-icon-button
+              color="primary"
+              aria-label="Edit basic information"
+              type="button"
+              (click)="openBasicInfoDialog()"
+            >
+              <mat-icon class="material-icons">edit</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <div class="info-table">
+          <div class="info-row">
+            <span class="info-label">Type:</span>
+            <span class="info-value">{{ product()!.type }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Description:</span>
+            <span class="info-value">{{ product()!.description }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Category:</span>
+            <span class="info-value">{{ product()!.category.type }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Quantity:</span>
+            <span class="info-value">{{ product()!.quantity }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Price:</span>
+            <span class="info-value">{{ product()!.price }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Weight:</span>
+            <span class="info-value">{{ product()!.weight }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Is Available:</span>
+            <span class="info-value">{{ product()!.isAvailable ? 'Yes' : 'No' }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Deleted:</span>
+            <span class="info-value">{{ product()!.isDeleted ? 'Yes' : 'No' }}</span>
+          </div>
+        </div>
+      </div>
+    } @else {
+      <div class="loading-state">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p>Loading product details...</p>
+      </div>
+    }
+  </div>
+</div>

@@ -1,0 +1,91 @@
+spring:
+  application:
+    name: smarteurosupply
+  cache:
+    type: redis
+  data:
+    redis:
+      host: ${SPRING_REDIS_HOST:localhost}
+      port: ${SPRING_REDIS_PORT:6379}
+      timeout: 6000
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 50MB
+  app:
+    profile-dir: "/app/uploads/profile_images"
+    warehouse-dir: "/app/uploads/warehouse_images"
+    vehicle-dir: "/app/uploads/vehicle_images"
+    company-dir: "/app/uploads/company_images"
+    company-proof-dir: "/app/uploads/company_proof_documents"
+    factory-dir: "/app/uploads/factory_images"
+    product-dir: "/app/uploads/product_images"
+  jwt:
+    app-name: smart-euro-supply
+    secret: ${JWT_SECRET}
+    expires-in: 86400000
+    auth-header: Authorization
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+      maximum-pool-size: 50
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+  devtools:
+    restart:
+      enabled: true
+    livereload:
+      enabled: true
+  mail:
+    host: ${MAIL_HOST}
+    port: ${MAIL_PORT}
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          ssl:
+            trust: ${MAIL_HOST}
+            checkserveridentity: false
+  influx:
+    url: ${INFLUX_URL:http://localhost:8086}
+    token: ${INFLUX_TOKEN}
+    org: ${INFLUX_ORG}
+    vehicles-bucket: "vehicles"
+    warehouses-bucket: "warehouses"
+    factories-bucket: "factories"
+    factories-healthcheck-bucket: "factory_healthcheck"
+    vehicles-healthcheck-bucket: "vehicle_healthcheck"
+    sectors-healthcheck-bucket: "sector_healthcheck"
+  spring:
+    devtools:
+      restart:
+        enabled: false
+      livereload:
+        enabled: false
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+server:
+  tomcat:
+    threads:
+      max: 500
+      min-spare: 50
+    accept-count: 1000
+    max-connections: 10000

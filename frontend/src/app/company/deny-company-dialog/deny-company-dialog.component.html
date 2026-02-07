@@ -1,0 +1,23 @@
+<div mat-dialog-content class="content">
+  <div class="modal-header full-width">
+    <h2 style="text-align: center;">DENY COMPANY REQUEST</h2>
+  </div>
+
+  <div class="modal-content">
+    <form class="form" [formGroup]="form" (ngSubmit)="submit()">
+      <div class="form-row">
+        <mat-form-field class="full-width" appearance="outline">
+          <mat-label>Denial reason</mat-label>
+          <textarea matInput formControlName="reason" rows="5" placeholder="Explain why the company request is denied"></textarea>
+          <mat-error *ngIf="form.get('reason')?.hasError('required')">Reason is required.</mat-error>
+          <mat-error *ngIf="form.get('reason')?.hasError('minlength')">Provide at least 5 characters.</mat-error>
+        </mat-form-field>
+      </div>
+
+      <mat-dialog-actions class="actions" align="center">
+        <button mat-stroked-button style="width: 25% !important;" class="cancel-btn" type="button" (click)="cancel()">Cancel</button>
+        <button mat-raised-button color="warn" style="width: 25% !important;" class="submit-btn" type="submit">Deny</button>
+      </mat-dialog-actions>
+    </form>
+  </div>
+</div>

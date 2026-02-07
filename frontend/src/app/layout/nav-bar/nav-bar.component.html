@@ -1,0 +1,38 @@
+<mat-toolbar class="toolbar" style="display: flex; justify-content: space-between; padding: 0 5rem;">
+  
+  <div style="display: flex; align-items: center; gap: 1rem;">
+    <span class="brand" routerLink="/" style="cursor: pointer;
+    font-family: monospace;
+    font-weight: 900;
+    font-size: xx-large;
+    margin-right: 4rem;">SmartEuroSupply</span>
+
+    <div class="nav-links">
+      <ng-container *ngFor="let item of menuItems">
+        <button 
+          mat-button 
+          [routerLink]="item.path"
+          routerLinkActive="active-link"
+          *ngIf="hasRole(item.roles)">
+          {{item.label}}
+        </button>
+      </ng-container>
+    </div>
+  </div>
+
+  <div class="toolbar-buttons">
+    <ng-container *ngIf="!isLoggedIn">
+      <button mat-icon-button color="accent" (click)="openLoginPage()">
+        <span class="material-icons">login</span>
+      </button>
+    </ng-container>
+
+    <ng-container *ngIf="isLoggedIn">
+      <div class="nav-bar-logged-in">
+        <button mat-icon-button (click)="logout()">
+          <span class="material-icons">logout</span>
+        </button>
+      </div>
+    </ng-container>
+  </div>
+</mat-toolbar>

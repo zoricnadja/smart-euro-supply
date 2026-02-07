@@ -1,0 +1,165 @@
+<div class="warehouse-page baseline-content">
+  <div class="warehouse-details-card">
+    <div class="details-header" style="display: flex; justify-content:space-between;align-items: center;width: 100%;">
+      <h2 style="margin: 0 auto; position: absolute; left: 50%; transform: translateX(-50%);">{{ warehouse?.name || 'Warehouse Details' }}</h2>
+      <div class="item-actions"> <button
+        mat-icon-button
+        color="warn"
+        aria-label="Delete warehouse"
+        type="button"
+        (click)="deleteWarehouse()"
+        class="delete-warehouse-btn">
+        <mat-icon class="material-icons">delete</mat-icon>
+      </button></div>
+    </div>
+
+    @if (warehouse) {
+      <div class="detail-section">
+        <div class="section-header-row">
+          <h2 class="section-heading">Images</h2>
+          <div class="item-actions">
+              <button
+                mat-icon-button
+                color="primary"
+                aria-label="Edit images"
+                type="button"
+                (click)="openImageDialog()">
+                <mat-icon class="material-icons">edit</mat-icon>
+              </button>
+          </div>
+        </div>
+
+        @if (warehouse.imageUrls && warehouse.imageUrls.length > 0) {
+          <div class="image-gallery">
+            @for (imageUrl of warehouse.imageUrls; track $index) {
+              <img [src]="imageUrl" alt="Warehouse image" />
+            }
+          </div>
+        } @else {
+          <div class="empty-message">
+            <mat-icon class="material-icons">image</mat-icon>
+            <p>No images available. Click edit to add images.</p>
+          </div>
+        }
+      </div>
+
+      <div class="detail-section">
+        <div class="section-header-row">
+          <h2 class="section-heading">Basic Information</h2>
+          <div class="item-actions">
+              <button
+                mat-icon-button
+            color="primary"
+            aria-label="Edit basic information"
+            type="button"
+            (click)="openBasicInfoDialog()">
+            <mat-icon class="material-icons">edit</mat-icon>
+          </button>
+          </div>
+        </div>
+
+        <div class="info-table">
+          <div class="info-row">
+            <span class="info-label">Name:</span>
+            <span class="info-value">{{ warehouse.name }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Address:</span>
+            <span class="info-value">{{ warehouse.address }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">City:</span>
+            <span class="info-value">{{ warehouse.city.name }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Country:</span>
+            <span class="info-value">{{ warehouse.country.name }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Coordinates:</span>
+            <span class="info-value">{{ warehouse.latitude }}, {{ warehouse.longitude }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <div class="section-header-row">
+          <h2 class="section-heading">Sectors</h2>
+          <div class="item-actions">
+              <button
+                mat-icon-button
+            color="primary"
+            aria-label="Add new sector"
+            type="button"
+            (click)="openAddSectorDialog()">
+            <mat-icon class="material-icons">add</mat-icon>
+          </button>
+          </div>
+        </div>
+
+        @if (warehouse.sectors && warehouse.sectors.length > 0) {
+          <div class="sectors-grid">
+            @for (sector of warehouse.sectors; track $index) {
+              <div class="sector-card">
+                <div class="sector-actions item-actions">
+                  <button
+                  mat-icon-button
+                  aria-label="Edit sector"
+                  type="button"
+                  (click)="openEditSectorDialog($index)">
+                  <mat-icon class="material-icons">edit</mat-icon>
+                </button>
+                <button
+                mat-icon-button
+                color="warn"
+                aria-label="Delete sector"
+                type="button"
+                (click)="deleteSector($index)">
+                <mat-icon class="material-icons">delete</mat-icon>
+              </button>
+              <button
+                      mat-icon-button
+                      color="primary"
+                      aria-label="See stats"
+                      type="button"
+                      [routerLink]="['/warehouses', warehouse.id, 'sectors', sector?.id, 'temperature-stats']">
+                      <mat-icon class="material-icons">show_chart</mat-icon>
+                    </button>
+                  </div>
+                  
+                  <h3 class="sector-name">{{ sector.name }}</h3>
+                  
+                  @if (sector.description) {
+                    <p class="sector-description">{{ sector.description }}</p>
+                  }
+                  <div style="margin: 8px; display: flex; justify-content: right;">
+                <mat-chip class="status-chip" [class.chip-online]="sectorStatuses[sector.id!]?.isUp" [class.chip-offline]="!sectorStatuses[sector.id!]?.isUp">{{ sectorStatuses[sector.id!]?.isUp? 'ONLINE':'OFFLINE' }}</mat-chip>
+                  </div>
+                <div class="sector-stats">
+                  <div class="stat-item">
+                    <span class="stat-label">Last Temperature:</span>
+                    <span class="stat-value">{{ sector.lastMeasuredTemperature }}°C</span>
+                  </div>
+                  <div class="stat-item">
+                    <span class="stat-label">Setpoint:</span>
+                    <span class="stat-value">{{ sector.temperatureSetpoint }}°C</span>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="empty-message">
+            <mat-icon class="material-icons">warehouse</mat-icon>
+            <p>No sectors assigned to this warehouse. Click + to add a sector.</p>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="loading-state">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p>Loading warehouse details...</p>
+      </div>
+    }
+  </div>
+</div>

@@ -1,0 +1,90 @@
+{
+  "vhosts": [
+    { "name": "/" }
+  ],
+  "users": [
+    {
+      "name": "guest",
+      "password": "guest",
+      "tags": ["administrator"]
+    }
+  ],
+  "permissions": [
+    {
+      "user": "guest",
+      "vhost": "/",
+      "configure": ".*",
+      "write": ".*",
+      "read": ".*"
+    }
+  ],
+  "queues": [
+    { "name": "vehicles", "vhost": "/", "durable": true, "auto_delete": false, "arguments": {} },
+    { "name": "factories", "vhost": "/", "durable": true, "auto_delete": false, "arguments": {} },
+    { "name": "warehouses", "vhost": "/", "durable": true, "auto_delete": false, "arguments": {} },
+    { "name": "factory_healthcheck", "vhost": "/", "durable": true, "auto_delete": false, "arguments": {} },
+    { "name": "vehicle_healthcheck", "vhost": "/", "durable": true, "auto_delete": false, "arguments": {} },
+    { "name": "sector_healthcheck", "vhost": "/", "durable": true, "auto_delete": false, "arguments": {} }
+  ],
+  "exchanges": [
+    {
+      "name": "smarteuro_exchange",
+      "vhost": "/",
+      "type": "direct",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    }
+  ],
+  "bindings": [
+    {
+      "source": "smarteuro_exchange",
+      "vhost": "/",
+      "destination": "vehicles",
+      "destination_type": "queue",
+      "routing_key": "vehicle.data",
+      "arguments": {}
+    },
+    {
+      "source": "smarteuro_exchange",
+      "vhost": "/",
+      "destination": "factories",
+      "destination_type": "queue",
+      "routing_key": "factory.data",
+      "arguments": {}
+    },
+    {
+      "source": "smarteuro_exchange",
+      "vhost": "/",
+      "destination": "warehouses",
+      "destination_type": "queue",
+      "routing_key": "sector.data",
+      "arguments": {}
+    },
+    {
+      "source": "smarteuro_exchange",
+      "vhost": "/",
+      "destination": "factory_healthcheck",
+      "destination_type": "queue",
+      "routing_key": "factory.healthcheck",
+      "arguments": {}
+    },
+    {
+      "source": "smarteuro_exchange",
+      "vhost": "/",
+      "destination": "sector_healthcheck",
+      "destination_type": "queue",
+      "routing_key": "sector.healthcheck",
+      "arguments": {}
+    },
+    {
+      "source": "smarteuro_exchange",
+      "vhost": "/",
+      "destination": "vehicle_healthcheck",
+      "destination_type": "queue",
+      "routing_key": "vehicle.healthcheck",
+      "arguments": {}
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+<div class="page baseline-content">
+    <div class="width-90 card">
+    <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; width: 100%">
+        <h2 style="margin: 0 auto; position: absolute; left: 50%; transform: translateX(-50%)">Orders</h2>
+        <div class="item-actions">
+            <button
+            mat-raised-button
+            aria-label="create order"
+            style="background: #7ec1ee !important; margin-right: 4rem"
+            class="submit-btn"
+            type="button"
+            (click)="createNewOrder()"
+            >
+            +
+            </button>
+      </div>
+    </div>
+    <mat-accordion *ngIf="orders.length" class="width-90">
+        <mat-expansion-panel *ngFor="let o of orders">
+        <mat-expansion-panel-header>
+            <mat-panel-title>
+            <b>Order #{{o.id}}</b> — {{o.date | date:'short'}} — {{o.total | currency}}
+            </mat-panel-title>
+        </mat-expansion-panel-header>
+        <div *ngFor="let it of o.orderItems" class="order-line">
+            <u>Product {{it.product.type}}</u> — {{it.quantity}} x {{it.product.price | currency}}
+        </div>
+        </mat-expansion-panel>
+    </mat-accordion>
+    <div *ngIf="!orders.length">No orders found.</div>
+    </div>
+</div>

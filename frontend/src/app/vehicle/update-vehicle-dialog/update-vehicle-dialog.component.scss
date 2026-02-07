@@ -1,0 +1,42 @@
+:host { display: block; padding: 16px; }
+.full-width { width: 100%; }
+.dialog-actions { display:flex; gap:12px; margin-top:16px; }
+/* Match warehouse basic-info dialog styles minimally */
+.modal-header {
+  padding: 24px 0 8px 0;
+}
+
+.modal-content {
+  padding: 0 24px 16px 24px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-row {
+  display: grid;
+  gap: 12px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  padding: 16px 0 0 0;
+}
+
+.cancel-btn {
+  background: transparent;
+}
+
+.submit-btn {
+  background: #007bff;
+  color: white;
+}

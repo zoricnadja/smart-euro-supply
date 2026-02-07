@@ -1,0 +1,254 @@
+<div class="page baseline-content">
+  <div class="width-90 card">
+     <div class="modal-header" style="display: flex; justify-content:space-between;align-items: center;width: 100%;">
+      <h2 style="margin: 0 auto; position: absolute; left: 50%; transform: translateX(-50%);" >Vehicles</h2>
+      <div class="item-actions">
+        <button mat-raised-button aria-label="add vehicle" style="background: #7ec1ee !important;margin-right: 4rem;" class="submit-btn" type="button" (click)="createNewVehicle()">
+            +
+        </button>
+      </div>
+    </div>
+
+    <div class="filters-section">
+      <div class="filters-row">
+        <!-- Search -->
+        <mat-form-field appearance="outline">
+          <mat-label>Search</mat-label>
+          <input
+            matInput
+            [(ngModel)]="searchTerm"
+            (ngModelChange)="onSearchChange($event)"
+            placeholder="Search by license plate, brand, or model"
+          />
+          <mat-icon matPrefix>search</mat-icon>
+          @if (searchTerm) {
+            <button mat-icon-button matSuffix (click)="clearSearch()">
+              <mat-icon>close</mat-icon>
+            </button>
+          }
+        </mat-form-field>
+
+        <!-- Brand Multi-Select Filter -->
+        <mat-form-field class="filter-field" appearance="outline">
+          <mat-label>Brands</mat-label>
+          <mat-select
+            [(ngModel)]="selectedBrandIds"
+            (ngModelChange)="onBrandChange($event)"
+            multiple
+          >
+            <mat-select-trigger>
+              {{ getSelectedBrandNames() }}
+            </mat-select-trigger>
+            @for (brand of brands; track brand.id) {
+              <mat-option [value]="brand.id">{{ brand.name }}</mat-option>
+            }
+          </mat-select>
+          <mat-hint>Select one or more brands</mat-hint>
+        </mat-form-field>
+
+        <!-- Model Multi-Select Filter -->
+        <mat-form-field class="filter-field" appearance="outline">
+          <mat-label>Models</mat-label>
+          <mat-select
+            [(ngModel)]="selectedModelIds"
+            (ngModelChange)="onModelChange($event)"
+            multiple
+          >
+            <mat-select-trigger>
+              {{ getSelectedModelNames() }}
+            </mat-select-trigger>
+            @for (model of availableModels; track model.id) {
+              <mat-option [value]="model.id">{{ model.name }}</mat-option>
+            }
+          </mat-select>
+          <mat-hint>
+            @if (selectedBrandIds.length > 0) {
+              Models from selected brands
+            } @else {
+              Select brands first or all models
+            }
+          </mat-hint>
+        </mat-form-field>
+
+        <!-- Weight Limit Inputs -->
+        <mat-form-field class="filter-field" appearance="outline">
+          <mat-label>Min weight limit</mat-label>
+          <input matInput type="number" [(ngModel)]="minWeightLimit" (ngModelChange)="onWeightLimitChange()" />
+        </mat-form-field>
+
+        <mat-form-field class="filter-field" appearance="outline">
+          <mat-label>Max weight limit</mat-label>
+          <input matInput type="number" [(ngModel)]="maxWeightLimit" (ngModelChange)="onWeightLimitChange()" />
+        </mat-form-field>
+
+        <!-- Sort -->
+        <mat-form-field class="filter-field sort-field" appearance="outline">
+          <mat-label>Sort By</mat-label>
+          <mat-select [(ngModel)]="filters.sortBy" (ngModelChange)="onSortChange($event)">
+            <mat-option value="licensePlate">License Plate</mat-option>
+            <mat-option value="brand.name">Brand</mat-option>
+            <mat-option value="model.name">Model</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <!-- Sort Direction Toggle -->
+        <button
+          mat-icon-button
+          (click)="toggleSortDirection()"
+          [matTooltip]="filters.sortDirection === 'asc' ? 'Ascending' : 'Descending'"
+          class="sort-direction-btn"
+        >
+          <mat-icon>{{ filters.sortDirection === 'asc' ? 'arrow_upward' : 'arrow_downward' }}</mat-icon>
+        </button>
+
+        <!-- Clear Filters -->
+        <button
+          mat-stroked-button
+          (click)="clearFilters()"
+          class="clear-filters-btn"
+          [disabled]="!searchTerm && selectedBrandIds.length === 0 && selectedModelIds.length === 0 && !minWeightLimit && !maxWeightLimit"
+        >
+          <mat-icon>clear</mat-icon>
+          Clear Filters
+        </button>
+      </div>
+
+      <!-- Active Filters Chips -->
+      @if (selectedBrandIds.length > 0 || selectedModelIds.length > 0 || searchTerm || minWeightLimit || maxWeightLimit) {
+        <div class="active-filters">
+          <span class="filter-label">Active filters:</span>
+
+          @if (searchTerm) {
+            <mat-chip-set>
+              <mat-chip (removed)="clearSearch()">
+                Search: "{{ searchTerm }}"
+                <button matChipRemove>
+                  <mat-icon>cancel</mat-icon>
+                </button>
+              </mat-chip>
+            </mat-chip-set>
+          }
+
+          @if (selectedBrandIds.length > 0) {
+            <mat-chip-set>
+              @for (brandId of selectedBrandIds; track brandId) {
+                <mat-chip (removed)="removeBrand(brandId)">
+                  {{ getBrandName(brandId) }}
+                  <button matChipRemove>
+                    <mat-icon>cancel</mat-icon>
+                  </button>
+                </mat-chip>
+              }
+            </mat-chip-set>
+          }
+
+          @if (selectedModelIds.length > 0) {
+            <mat-chip-set>
+              @for (modelId of selectedModelIds; track modelId) {
+                <mat-chip (removed)="removeModel(modelId)">
+                  {{ getModelName(modelId) }}
+                  <button matChipRemove>
+                    <mat-icon>cancel</mat-icon>
+                  </button>
+                </mat-chip>
+              }
+            </mat-chip-set>
+          }
+
+          @if (minWeightLimit) {
+            <mat-chip-set>
+              <mat-chip (removed)="clearMinWeight()">
+                Min: {{ minWeightLimit }}
+                <button matChipRemove>
+                  <mat-icon>cancel</mat-icon>
+                </button>
+              </mat-chip>
+            </mat-chip-set>
+          }
+
+          @if (maxWeightLimit) {
+            <mat-chip-set>
+              <mat-chip (removed)="clearMaxWeight()">
+                Max: {{ maxWeightLimit }}
+                <button matChipRemove>
+                  <mat-icon>cancel</mat-icon>
+                </button>
+              </mat-chip>
+            </mat-chip-set>
+          }
+        </div>
+      }
+
+      <!-- Results count -->
+      <div class="results-info">
+        Showing {{ vehicles.length }} of {{ totalItems }} vehicles
+        @if (filters.search || filters.brandIds || filters.modelIds || filters.minWeightLimit || filters.maxWeightLimit) {
+          <span class="filtered-text">(filtered)</span>
+        }
+      </div>
+    </div>
+
+    <!-- Vehicle List -->
+    @if (vehicles.length === 0) {
+      <div class="empty-state">
+        <mat-icon>directions_car</mat-icon>
+        <p>No vehicles found</p>
+        @if (searchTerm || selectedBrandIds.length > 0 || selectedModelIds.length > 0 || minWeightLimit || maxWeightLimit) {
+          <button mat-raised-button color="primary" (click)="clearFilters()">
+            Clear Filters
+          </button>
+        }
+      </div>
+    }
+    @else {
+      <div class="list">
+        @for (vehicle of vehicles; track vehicle.id) {
+          <div class="item">
+            <div class="item-content">
+              <h3>{{ vehicle.licensePlate }}</h3>
+              <p>
+                <mat-icon class="location-icon">directions_car</mat-icon>
+                {{ vehicle.brandName }} - {{ vehicle.modelName }} | Weight limit: {{ vehicle.weightLimit }}
+              </p>
+            </div>
+            <div class="item-actions">
+              <button
+                mat-icon-button
+                type="button"
+                aria-label="View vehicle details"
+                (click)="goToDetails(vehicle.id!)"
+                matTooltip="View Details"
+              >
+                <mat-icon>info</mat-icon>
+              </button>
+              <button
+                mat-icon-button
+                color="warn"
+                aria-label="Delete vehicle"
+                type="button"
+                (click)="delete($index)"
+                matTooltip="Delete"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Pagination -->
+    <div class="pagination">
+      <button mat-button (click)="prevPage()" [disabled]="currentPage === 0">
+        <mat-icon>chevron_left</mat-icon>
+      </button>
+      <span class="page-info">Page {{ currentPage + 1 }} of {{ totalPages || 1 }}</span>
+      <button
+        mat-button
+        (click)="nextPage()"
+        [disabled]="currentPage + 1 >= totalPages">
+        <mat-icon>chevron_right</mat-icon>
+      </button>
+    </div>
+  </div>
+</div>
