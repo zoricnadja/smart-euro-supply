@@ -84,7 +84,8 @@ This script will populate the following tables:
 - `company` (2,000,100 companies)
 - `vehicle`, `vehicle_location`, `vehicle_status` (100,000 vehicles)
 - `warehouses`, `sectors`, `temperature`, `sector_status` (40,000 warehouses)
-- `products`, `quantity` (40,000 products)
+- `factories`, `factory_status` (20,000 factories)
+- `products`, `quantity` (10,000 products)
 
 ### InfluxDB
 
@@ -127,6 +128,16 @@ Parameters:
 - **Interval**: 10 minutes
 - **Expected data points**: ~262.8 million measurements
 
+**3. Generate production data**
+```bash
+python production-generator.py
+```
+Parameters:
+- **Number of products**: 10,000
+- **Period**: 4 years
+- **Interval**: 12 hours
+- **Expected data points**: ~29.2 million measurements
+
 
 
 ## Running Simulators
@@ -143,11 +154,19 @@ or
 ```bash
 cd smarteurosupply/simulators/vehicle
 ```
+or
+```bash
+cd smarteurosupply/simulators/factory
+```
 2. **Start simulator**
 ```bash
 $env:RABBITMQ_USER="guest"; $env:RABBITMQ_PASS="guest"; $env:RABBITMQ_HOST="192.168.1.10:5672"; go run main.go -id=1
 $env:RABBITMQ_USER="guest"; $env:RABBITMQ_PASS="guest"; $env:RABBITMQ_HOST="192.168.1.10:5672"; go run main.go -id=2
 ```
+
+## Supermanager credentials
+
+Supermanager credentials are located in `backend/supermanager-credentials.txt`. You can use them to access the account.
 
 ## Team and Contribution
 - Nadja Zoric SV35/2022
@@ -155,5 +174,4 @@ $env:RABBITMQ_USER="guest"; $env:RABBITMQ_PASS="guest"; $env:RABBITMQ_HOST="192.
 - Damjan Vincic SV58/2022
 
 **Version**: 1.0.0  
-**Date**: February 2026  
-**License**: [Your License]
+**Date**: February 2026
