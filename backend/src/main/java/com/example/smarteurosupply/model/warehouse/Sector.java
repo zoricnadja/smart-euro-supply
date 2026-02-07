@@ -1,7 +1,6 @@
 package com.example.smarteurosupply.model.warehouse;
 
 import com.example.smarteurosupply.model.BaseEntity;
-import com.example.smarteurosupply.model.VehicleStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

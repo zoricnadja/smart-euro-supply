@@ -104,6 +104,13 @@ services:
     networks:
       - app-network
     restart: unless-stopped
+    sysctls:
+      - net.ipv4.tcp_tw_reuse=1
+      - net.ipv4.ip_local_port_range=10240 65000
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 65535
 
   rabbitmq:
     image: rabbitmq:4-management-alpine

@@ -18,6 +18,10 @@ export class CompanyService {
     return this.http.get<Page<any>>(`${environment.apiUrl}/companies?pending=true&page=${page}&size=${size}`);
   }
 
+  getActiveCompanies(page: number, size: number): Observable<Page<any>> {
+    return this.http.get<Page<any>>(`${environment.apiUrl}/companies?pending=false&page=${page}&size=${size}`);
+  }
+
   getAllCompanies(page: number, size: number): Observable<Page<any>> {
     return this.http.get<Page<any>>(`${environment.apiUrl}/companies?page=${page}&size=${size}`);
   }

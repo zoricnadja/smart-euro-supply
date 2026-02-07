@@ -1,7 +1,8 @@
 -- Script to populate European countries and cities
--- Run this after your schema is created
 
--- Insert European countries
+DELETE FROM cities;
+DELETE FROM countries;
+
 INSERT INTO countries (name, is_deleted) VALUES
 ('Albania', false),
 ('Austria', false),
@@ -40,10 +41,6 @@ INSERT INTO countries (name, is_deleted) VALUES
 ('Switzerland', false),
 ('Ukraine', false),
 ('United Kingdom', false);
-
--- Insert major cities
--- Format: (city_name, country_id)
--- We'll reference countries by their generated IDs
 
 INSERT INTO cities (name, country_id, is_deleted) VALUES
 -- Albania

@@ -33,10 +33,9 @@ public class RedisCacheConfig {
                         );
 
                 Map<String, RedisCacheConfiguration> configs = new HashMap<>();
-                configs.put("users", defaultConfig.entryTtl(Duration.ofMinutes(20)));
-                configs.put("sector-temperature", defaultConfig.entryTtl(Duration.ofMinutes(10)));
-                configs.put("warehouse", defaultConfig.entryTtl(Duration.ofMinutes(5)));
-                configs.put("warehouse-images", defaultConfig.entryTtl(Duration.ofMinutes(30)));
+
+                configs.put("users", defaultConfig.entryTtl(Duration.ofMinutes(5)));
+                configs.put("warehouse", defaultConfig.entryTtl(Duration.ofSeconds(100)));
                 configs.put("countries", defaultConfig.entryTtl(Duration.ofHours(24)));
                 configs.put("cities", defaultConfig.entryTtl(Duration.ofHours(24)));
                 configs.put("cities-by-country", defaultConfig.entryTtl(Duration.ofHours(24)));
@@ -47,7 +46,6 @@ public class RedisCacheConfig {
                 configs.put("products", defaultConfig.entryTtl(Duration.ofMinutes(20)));
                 configs.put("factories", defaultConfig.entryTtl(Duration.ofMinutes(20)));
                 configs.put("factory-images", defaultConfig.entryTtl(Duration.ofMinutes(30)));
-                configs.put("product-images", defaultConfig.entryTtl(Duration.ofMinutes(30)));
 
                 return RedisCacheManager.builder(factory)
                         .cacheDefaults(defaultConfig)
