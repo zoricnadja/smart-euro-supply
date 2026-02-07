@@ -536,7 +536,6 @@ BEGIN
                 last_measured_temperature_id, 
                 warehouse_id,
                 is_deleted,
-                version
             )
             VALUES (
                 'Sector_' || i || '_' || j,
@@ -547,7 +546,6 @@ BEGIN
                 current_temp_id,   
                 current_warehouse_id, 
                 false,
-                1
             );
         END LOOP;
 
