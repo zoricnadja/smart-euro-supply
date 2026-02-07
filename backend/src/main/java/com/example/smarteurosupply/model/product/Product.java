@@ -27,8 +27,7 @@ public class Product extends BaseEntity {
     private String type;
     private String description;
 
-    @OneToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE})
-    @JoinColumn(name = "quantity_id")
+    @OneToOne(mappedBy = "product", cascade = {CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE})
     private Quantity quantity;
 
     private Double price;
