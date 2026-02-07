@@ -125,10 +125,10 @@ func main() {
 		log.Fatalf("Factory with ID %d not found", *factoryID)
 	}
 
-	ticker := time.NewTicker(30 * time.Second)
+	ticker := time.NewTicker(12 * time.Hour)
 	defer ticker.Stop()
 
-	healthTicker := time.NewTicker(1 * time.Minute)
+	healthTicker := time.NewTicker(15 * time.Minute)
 	defer healthTicker.Stop()
 
 	rmqURL := fmt.Sprintf("amqp://%s:%s@%s",
