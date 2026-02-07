@@ -28,6 +28,7 @@ import { ManagerListComponent } from './manager/manager-list/manager-list.compon
 import { ChangePasswordComponent } from './auth/change-password/change-password.component';
 import { CreateOrderComponent } from './orders/create-order/create-order.component';
 import { MyOrdersComponent } from './orders/my-orders/my-orders.component';
+import { FactoryProductionStatsComponent } from './factories/production-stats/factory-production-stats.component';
 
 const routes: Routes = [
   {path: '', component : HomeComponent},
@@ -54,6 +55,9 @@ const routes: Routes = [
     { path: 'new', component : CreateFactoryComponent, canActivate: [AuthGuard, StatusGuard, RoleGuard], data: { roles: ['SUPER_MANAGER', 'MANAGER'] }},
     { path: ':id', component: FactoryDetailsComponent },
   ], canActivate: [AuthGuard, StatusGuard, RoleGuard], data: { roles: ['SUPER_MANAGER', 'MANAGER'] } },
+  { path: 'factories/:id/products/:productId/production-stats', component: FactoryProductionStatsComponent,
+    canActivate: [AuthGuard, StatusGuard, RoleGuard], data: { roles: ['SUPER_MANAGER', 'MANAGER'] }
+  },
   { path: 'products', children: [
       { path: '', component: ProductListComponent },
       { path: 'new', component: CreateProductComponent, canActivate: [AuthGuard, StatusGuard, RoleGuard], data: { roles: ['SUPER_MANAGER', 'MANAGER'] } },

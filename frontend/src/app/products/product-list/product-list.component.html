@@ -24,7 +24,7 @@
             matInput
             [value]="searchTerm()"
             (input)="onSearchChange($any($event.target).value)"
-            placeholder="Search by type, description, or category"
+            placeholder="Search by type or category"
           />
           <mat-icon matPrefix>search</mat-icon>
           @if (searchTerm()) {
@@ -32,6 +32,62 @@
               <mat-icon>close</mat-icon>
             </button>
           }
+        </mat-form-field>
+
+        <!-- Price range -->
+        <mat-form-field class="filter-field" appearance="outline">
+          <mat-label>Min Price</mat-label>
+          <input
+            matInput
+            inputmode="decimal"
+            type="number"
+            [value]="minPrice() ?? ''"
+            (input)="minPrice.set(parseNumberInput($any($event.target).valueAsNumber)); onRangeFilterChange()"
+            placeholder="0"
+          />
+        </mat-form-field>
+
+        <mat-form-field class="filter-field" appearance="outline">
+          <mat-label>Max Price</mat-label>
+          <input
+            matInput
+            inputmode="decimal"
+            type="number"
+            [value]="maxPrice() ?? ''"
+            (input)="maxPrice.set(parseNumberInput($any($event.target).valueAsNumber)); onRangeFilterChange()"
+            placeholder="Any"
+          />
+        </mat-form-field>
+
+        <!-- Category types -->
+        <mat-form-field class="filter-field" appearance="outline">
+          <mat-label>Categories</mat-label>
+          <mat-select
+            [value]="selectedCategoryIds()"
+            (selectionChange)="onCategoryTypesChange($event.value)"
+            multiple
+          >
+            <mat-select-trigger>
+              @if (selectedCategoryIds().length === 0) {
+                All Categories
+              } @else {
+                {{ selectedCategoryIds().length }} selected
+              }
+            </mat-select-trigger>
+            @for (c of categories(); track c.id) {
+              <mat-option [value]="c.id">{{ c.type }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <!-- Availability -->
+        <mat-form-field class="filter-field" appearance="outline">
+          <mat-label>Availability</mat-label>
+          <mat-select [value]="isAvailableFilter()" (selectionChange)="onIsAvailableChange($event.value)">
+            <mat-option [value]="null">All</mat-option>
+            <mat-option [value]="true">Available</mat-option>
+            <mat-option [value]="false">Not available</mat-option>
+          </mat-select>
         </mat-form-field>
 
         <mat-form-field class="filter-field sort-field" appearance="outline">
@@ -58,7 +114,7 @@
           mat-stroked-button
           (click)="clearFilters()"
           class="clear-filters-btn"
-          [disabled]="!searchTerm()"
+          [disabled]="!searchTerm() && minPrice() === null && maxPrice() === null"
         >
           <mat-icon>clear</mat-icon>
           Clear Filters
@@ -67,7 +123,7 @@
 
       <div class="results-info">
         Showing {{ products().length }} of {{ totalItems }} products
-        @if (filters.search) {
+        @if (filters.search || filters.minPrice !== undefined || filters.maxPrice !== undefined) {
           <span class="filtered-text">(filtered)</span>
         }
       </div>
@@ -115,4 +171,3 @@
     </div>
   </div>
 </div>
-

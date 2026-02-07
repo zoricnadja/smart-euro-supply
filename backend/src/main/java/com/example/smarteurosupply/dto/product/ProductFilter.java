@@ -10,7 +10,6 @@ import java.util.List;
 public class ProductFilter {
     private String search;
     private List<Integer> categoryIds;
-    private List<Integer> factoryIds;
     private Boolean isAvailable;
     private Double minPrice;
     private Double maxPrice;

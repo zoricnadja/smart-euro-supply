@@ -14,8 +14,9 @@ import {
   ConfirmDialogComponent,
   ConfirmDialogData,
 } from '../../shared/confirm-dialog.component/confirm-dialog.component';
-import { Product, ProductFilters } from '../../models/product.model';
+import { Product, ProductFilters, Category } from '../../models/product.model';
 import { ProductService } from '../../services/product.service';
+import { CategoryService } from '../../services/category.service';
 
 @Component({
   selector: 'app-product-list',
@@ -30,6 +31,7 @@ export class ProductListComponent {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly dialog = inject(MatDialog);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly categoryService = inject(CategoryService);
 
   products = signal<Product[]>([]);
 
@@ -45,7 +47,16 @@ export class ProductListComponent {
 
   searchTerm = signal('');
 
+  minPrice = signal<number | null>(null);
+  maxPrice = signal<number | null>(null);
+
+  categories = signal<Category[]>([]);
+  selectedCategoryIds = signal<number[]>([]);
+
+  isAvailableFilter = signal<boolean | null>(null); // null = all
+
   private readonly searchSubject = new Subject<string>();
+  private readonly rangeFilterSubject = new Subject<void>();
 
   constructor() {
     this.searchSubject
@@ -56,10 +67,43 @@ export class ProductListComponent {
         this.loadProducts();
       });
 
+    this.rangeFilterSubject
+      .pipe(debounceTime(250), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.applyRangeFiltersToQuery();
+        this.currentPage = 0;
+        this.loadProducts();
+      });
+
+    this.loadCategories();
     this.loadProducts();
   }
 
+  parseNumberInput(valueAsNumber: number): number | null {
+    return Number.isFinite(valueAsNumber) ? valueAsNumber : null;
+  }
+
+  private loadCategories(): void {
+    this.categoryService.getCategories().subscribe({
+      next: (cats) => this.categories.set(cats),
+      error: (e) => console.error('Error loading categories:', e),
+    });
+  }
+
   private loadProducts(): void {
+    // Always keep query filters in sync with local range signals
+    this.applyRangeFiltersToQuery();
+
+    const types = this.selectedCategoryIds();
+    this.filters.categoryIds = types.length ? types : undefined;
+
+    const isAvailable = this.isAvailableFilter();
+    if (isAvailable === null) {
+      this.filters.isAvailable = undefined;
+    } else {
+      this.filters.isAvailable = isAvailable;
+    }
+
     this.productService.getProducts(this.currentPage, this.pageSize, this.filters).subscribe({
       next: (page) => {
         this.products.set(page.content);
@@ -69,6 +113,14 @@ export class ProductListComponent {
       },
       error: (error) => console.error('Error loading products:', error),
     });
+  }
+
+  private applyRangeFiltersToQuery(): void {
+    const minP = this.minPrice();
+    const maxP = this.maxPrice();
+
+    this.filters.minPrice = minP ?? undefined;
+    this.filters.maxPrice = maxP ?? undefined;
   }
 
   onSearchChange(searchTerm: string): void {
@@ -100,12 +152,38 @@ export class ProductListComponent {
     this.loadProducts();
   }
 
+  onRangeFilterChange(): void {
+    this.rangeFilterSubject.next();
+  }
+
+  onCategoryTypesChange(types: number[]): void {
+    this.selectedCategoryIds.set(types);
+    this.currentPage = 0;
+    this.loadProducts();
+  }
+
+  onIsAvailableChange(v: boolean | null): void {
+    this.isAvailableFilter.set(v);
+    this.currentPage = 0;
+    this.loadProducts();
+  }
+
+  private clearRangeSignals(): void {
+    this.minPrice.set(null);
+    this.maxPrice.set(null);
+  }
+
   clearFilters(): void {
     this.searchTerm.set('');
+    this.clearRangeSignals();
+    this.selectedCategoryIds.set([]);
+    this.isAvailableFilter.set(null);
+
     this.filters = {
       sortBy: 'type',
       sortDirection: 'asc',
     };
+
     this.currentPage = 0;
     this.loadProducts();
   }
@@ -158,4 +236,3 @@ export class ProductListComponent {
     });
   }
 }
-

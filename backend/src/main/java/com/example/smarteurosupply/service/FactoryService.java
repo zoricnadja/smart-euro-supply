@@ -89,7 +89,7 @@ public class FactoryService {
             return;
         }
 
-        List<Product> products = productRepository.findAllByFactories_Id(factoryId);
+        List<Product> products = productRepository.findAllByFactories_Id(factoryId, Pageable.unpaged()).getContent();
         for (Product product : products) {
             product.getFactories().remove(factory);
         }
@@ -120,6 +120,17 @@ public class FactoryService {
         );
 
         return factoryRepository.findAll(spec, pageRequest);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Product> getFactoryProducts(int factoryId, Pageable pageable) {
+        return productRepository.findAllByFactories_Id(factoryId, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public FactoryStatus getFactoryStatus(int factoryId) {
+        return factoryStatusRepository.findById(factoryId)
+                .orElseThrow(() -> new IllegalArgumentException("Factory status not found"));
     }
 
     private Sort createSort(String sortBy, String sortDirection) {

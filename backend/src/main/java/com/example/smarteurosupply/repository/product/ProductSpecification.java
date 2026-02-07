@@ -18,20 +18,13 @@ public class ProductSpecification {
                 String searchPattern = "%" + filter.getSearch().toLowerCase() + "%";
 
                 Predicate typePredicate = cb.like(cb.lower(root.get("type")), searchPattern);
-                Predicate descriptionPredicate = cb.like(cb.lower(root.get("description")), searchPattern);
                 Predicate categoryPredicate = cb.like(cb.lower(root.get("category").get("type")), searchPattern);
 
-                predicates.add(cb.or(typePredicate, descriptionPredicate, categoryPredicate));
+                predicates.add(cb.or(typePredicate, categoryPredicate));
             }
 
             if (filter.getCategoryIds() != null && !filter.getCategoryIds().isEmpty()) {
                 predicates.add(root.get("category").get("id").in(filter.getCategoryIds()));
-            }
-
-            if (filter.getFactoryIds() != null && !filter.getFactoryIds().isEmpty()) {
-                var join = root.join("factories");
-                predicates.add(join.get("id").in(filter.getFactoryIds()));
-                query.distinct(true);
             }
 
             if (filter.getIsAvailable() != null) {

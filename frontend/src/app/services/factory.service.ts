@@ -3,7 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environment/environment';
 import { Page } from '../models/page.model';
-import { Factory, FactoryBasicInfo, FactoryFilters } from '../models/factory.model';
+import { Factory, FactoryBasicInfo, FactoryFilters, FactoryStatus } from '../models/factory.model';
 
 @Injectable({ providedIn: 'root' })
 export class FactoryService {
@@ -44,6 +44,10 @@ export class FactoryService {
 
   getFactoryById(id: number): Observable<Factory> {
     return this.http.get<Factory>(`${environment.apiUrl}/factories/${id}`);
+  }
+
+  getFactoryStatusById(id: number): Observable<FactoryStatus> {
+    return this.http.get<FactoryStatus>(`${environment.apiUrl}/factories/${id}/status`);
   }
 
   deleteFactory(id: number): Observable<void> {

@@ -16,7 +16,11 @@ import java.util.Set;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-@Table(name = "factories")
+@Table(name = "factories", indexes = {
+        @Index(name = "idx_factory_name", columnList = "name"),
+        @Index(name = "idx_factory_city", columnList = "city_id"),
+        @Index(name = "idx_factory_country", columnList = "country_id")
+})
 public class Factory extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

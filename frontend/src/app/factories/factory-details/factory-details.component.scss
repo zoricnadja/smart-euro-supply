@@ -152,3 +152,80 @@
   }
 }
 
+.sectors-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.sector-card {
+  background: #ffffff;
+  border: 1px solid #e9ecef;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  position: relative;
+}
+
+.sector-actions {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  gap: 4px;
+}
+
+.sector-name {
+  margin: 0 0 8px 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #2c3e50;
+}
+
+.sector-description {
+  margin: 0 0 12px 0;
+  color: #64748b;
+  font-size: 0.95rem;
+}
+
+.sector-stats {
+  display: grid;
+  gap: 8px;
+}
+
+.stat-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid #eef2f7;
+}
+
+.stat-label {
+  font-weight: 600;
+  color: #2c3e50;
+}
+
+.stat-value {
+  color: #495057;
+}
+
+.status-chip {
+  font-weight: 600;
+  height: 28px;
+  padding: 0 8px;
+  font-size: 0.85rem;
+  margin-right: 8px;
+}
+
+.status-chip.chip-online {
+  background-color: #dcfce7 !important;
+  color: #14532d !important;
+  border: 1px solid rgba(20, 83, 45, 0.08) !important;
+}
+
+.status-chip.chip-offline {
+  background-color: #fee2e2 !important;
+  color: #991b1b !important;
+  border: 1px solid rgba(153, 27, 27, 0.12) !important;
+}

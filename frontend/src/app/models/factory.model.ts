@@ -22,3 +22,7 @@ export interface FactoryFilters {
   sortDirection?: 'asc' | 'desc';
 }
 
+export interface FactoryStatus {
+  id: number;
+  isUp: boolean;
+}

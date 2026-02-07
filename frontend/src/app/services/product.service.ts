@@ -3,7 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environment/environment';
 import { Page } from '../models/page.model';
-import {Product, ProductFilters, ProductUpdate} from '../models/product.model';
+import {Product, ProductFilters, ProductionPoint, ProductUpdate} from '../models/product.model';
 
 @Injectable({ providedIn: 'root' })
 export class ProductService {
@@ -27,12 +27,15 @@ export class ProductService {
     if (filters) {
       if (filters.search) params = params.set('search', filters.search);
 
-      if (filters.categoryTypes?.length) {
-        filters.categoryTypes.forEach((t) => (params = params.append('categoryTypes', t)));
+      if (filters.categoryIds?.length) {
+        filters.categoryIds.forEach((t) => (params = params.append('categoryIds', t)));
       }
 
-      if (filters.forSale !== undefined) params = params.set('forSale', String(filters.forSale));
+      if (filters.isAvailable !== undefined) params = params.set('isAvailable', String(filters.isAvailable));
       if (filters.isDeleted !== undefined) params = params.set('isDeleted', String(filters.isDeleted));
+
+      if (filters.minPrice !== undefined) params = params.set('minPrice', String(filters.minPrice));
+      if (filters.maxPrice !== undefined) params = params.set('maxPrice', String(filters.maxPrice));
 
       if (filters.sortBy) params = params.set('sortBy', filters.sortBy);
       if (filters.sortDirection) params = params.set('sortDirection', filters.sortDirection);
@@ -47,5 +50,18 @@ export class ProductService {
 
   deleteProduct(id: number): Observable<void> {
     return this.http.delete<void>(`${environment.apiUrl}/products/${id}`);
+  }
+
+  getProductsByFactoryId(factoryId: number, page: number, size: number): Observable<Page<Product>> {
+    const params = new HttpParams().set('page', page.toString()).set('size', size.toString());
+    return this.http.get<Page<Product>>(`${environment.apiUrl}/factories/${factoryId}/products`, { params });
+  }
+
+  getProductionData(factoryId: number, productId: number, from: string, to: string): Observable<ProductionPoint[]> {
+    const params = new HttpParams().set('factoryId', factoryId).set('from', from).set('to', to);
+    return this.http.get<ProductionPoint[]>(
+      `${environment.apiUrl}/products/${productId}/production-stats`,
+      { params }
+    );
   }
 }

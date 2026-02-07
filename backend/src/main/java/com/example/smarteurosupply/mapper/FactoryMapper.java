@@ -30,7 +30,7 @@ public class FactoryMapper {
                 .orElseThrow(() -> new IllegalArgumentException("Country not found with id " + dto.getCountryId()));
         City city = cityRepository.findById(dto.getCityId())
                 .orElseThrow(() -> new IllegalArgumentException("City not found with id " + dto.getCityId()));
-        if (country.getId() != city.getCountry().getId()) {
+        if (!country.getId().equals(city.getCountry().getId())) {
             throw new IllegalArgumentException("City does not belong to country");
         }
 
