@@ -558,33 +558,107 @@ BEGIN
 END $$;
 
 
+DELETE FROM product_factory;
+DELETE FROM factory_status;
+DELETE FROM factories;
+
+ALTER TABLE factories ALTER COLUMN id RESTART WITH 1;
+
 DO $$
 DECLARE
     i INTEGER;
+    current_factory_id INTEGER;
+    v_city_id INTEGER;
+    v_country_id INTEGER;
+BEGIN
+    SET CONSTRAINTS ALL DEFERRED;
+
+    RAISE NOTICE 'Starting factory generation...';
+
+    FOR i IN 1..20000 LOOP
+        SELECT id, country_id INTO v_city_id, v_country_id 
+        FROM cities 
+        ORDER BY random() 
+        LIMIT 1;
+
+        INSERT INTO factories (
+            name,
+            address,
+            city_id,
+            country_id,
+            latitude,
+            longitude,
+            version,
+            is_deleted
+        )
+        VALUES (
+            'Factory_' || i,
+            'Factory Address ' || i,
+            v_city_id,
+            v_country_id,
+            (random() * 20 + 35),
+            (random() * 30 - 10),
+            1,
+            false
+        ) RETURNING id INTO current_factory_id;
+
+        INSERT INTO factory_status (
+            id,
+            is_up,
+            last_healthcheck
+        )
+        VALUES (
+            current_factory_id,
+            false,
+            null -- now() - (random() * interval '1 day')
+        );
+
+        IF i % 5000 = 0 THEN
+            RAISE NOTICE 'Inserted % factories...', i;
+        END IF;
+    END LOOP;
+
+    RAISE NOTICE 'Successfully inserted 20,000 factories.';
+END $$;
+
+
+DO $$
+DECLARE
+    i INTEGER;
+    current_product_id INTEGER;
     v_category_id INTEGER;
+    v_quantity_id INTEGER;
     v_random_category_name TEXT;
-    v_new_product_id INTEGER;
     v_product_name TEXT;
     v_cat_count INTEGER;
+    v_factory_count INTEGER;
+    v_factory_id INTEGER;
+    v_product_id INTEGER;
 BEGIN
-    -- Provera da li postoje kategorije
     SELECT count(*) INTO v_cat_count FROM categories;
     IF v_cat_count = 0 THEN
-        RAISE EXCEPTION 'Tabela categories je prazna! Unesi kategorije pre pokretanja skripte.';
+        RAISE EXCEPTION 'Categories table is empty. Enter categories before starting this script.';
     END IF;
 
-    FOR i IN 1..40000 LOOP
-        
-        -- 1. Nasumično biranje kategorije
+    DELETE FROM product_factory;
+    DELETE FROM quantity;
+    DELETE FROM products;
+    
+    ALTER TABLE products ALTER COLUMN id RESTART WITH 1;
+
+    RAISE NOTICE 'Starting product generation...';
+
+    FOR i IN 1..10000 LOOP
         SELECT id, type INTO v_category_id, v_random_category_name 
         FROM categories 
         ORDER BY random() 
         LIMIT 1;
 
-        v_random_category_name := COALESCE(v_random_category_name, 'Generic');
+        v_random_category_name := COALESCE(v_random_category_name, 'Generic Category');
+        v_category_id := COALESCE(v_category_id, (SELECT id FROM categories LIMIT 1));
+
         v_product_name := v_random_category_name || ' Model #' || i;
 
-        -- 2. Unos u PRODUCTS (Prvo ovo jer je IDENTITY ključ)
         INSERT INTO products (
             type,
             description,
@@ -598,25 +672,54 @@ BEGIN
         VALUES (
             v_product_name,
             'High-quality ' || v_random_category_name || ' for smart supply chain.',
-            (random() * 1500 + 10),
-            (random() * 5 + 0.5),
+            ROUND((random() * 1500 + 10)::numeric, 2),
+            ROUND((random() * 5 + 0.5)::numeric, 2),
             true,
             v_category_id,
             1,
             false
+        ) RETURNING id INTO current_product_id;
+
+        INSERT INTO quantity (
+            id,
+            value
         )
-        RETURNING id INTO v_new_product_id; -- Hvatanje generisanog ID-a
+        VALUES (
+            current_product_id,
+            floor(random() * 501)::int
+        );
 
-        -- 3. Unos u QUANTITY (Koristi isti ID koji je generisan za Product)
-        INSERT INTO quantity (id, value) 
-        VALUES (v_new_product_id, floor(random() * 501)::int);
-
-        -- Logovanje napretka
         IF i % 1000 = 0 THEN
-            RAISE NOTICE 'Uneto proizvoda i zaliha: %', i;
+            RAISE NOTICE 'Products added: % (Last: %)', i, COALESCE(v_product_name, 'ERROR');
         END IF;
-
     END LOOP;
 
-    RAISE NOTICE 'Uspešno završeno generisanje 40.000 zapisa!';
+    SELECT count(*) INTO v_factory_count FROM factories;
+
+    IF v_factory_count < 1000 THEN
+        RAISE EXCEPTION 'Not enough factories. At least 1000 factories are required.';
+    END IF;
+
+    RAISE NOTICE 'Starting factory-product connections...';
+
+    FOR i IN 1..1000 LOOP
+        SELECT id INTO v_factory_id
+        FROM factories
+        ORDER BY id
+        LIMIT 1 OFFSET i - 1;
+
+        FOR j IN 1..10 LOOP
+            v_product_id := ((i - 1) * 10 + j);
+            INSERT INTO product_factory (
+                product_id,
+                factory_id
+            )
+            VALUES (
+                v_product_id,
+                v_factory_id
+            );
+        END LOOP;
+    END LOOP;
+
+    RAISE NOTICE 'Successfully added products';
 END $$;

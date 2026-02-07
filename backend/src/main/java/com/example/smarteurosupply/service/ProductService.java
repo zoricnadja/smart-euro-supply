@@ -129,13 +129,20 @@ public class ProductService {
     @CacheEvict(value = {"products"}, key = "#productId")
     public String updateImage(int productId, List<MultipartFile> newImage, List<String> imageToDelete, String baseUrl) throws IOException {
         Path directory = Paths.get(productDir, String.valueOf(productId));
-
-        return ImageUtils.updateImages(directory, newImage, imageToDelete, baseUrl).getFirst();
+        List<String> images = ImageUtils.updateImages(directory, newImage, imageToDelete, baseUrl);
+        if (images.isEmpty()) {
+            return "";
+        }
+        return images.getFirst();
     }
 
     public String getImage(int productId, String url) throws IOException {
         Path dir = Paths.get(productDir, String.valueOf(productId));
-        return ImageUtils.getImages(dir, url).getFirst();
+        List<String> images = ImageUtils.getImages(dir, url);
+        if (images.isEmpty()) {
+            return "";
+        }
+        return images.getFirst();
     }
 
     public List<QuantityPointDTO> getQuantityStats(String productId, String factoryId, LocalDateTime from, LocalDateTime to) {
