@@ -16,7 +16,6 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
@@ -25,18 +24,15 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @EnableWebSecurity
 @EnableMethodSecurity
 public class WebSecurityConfig {
+
     private final RestAuthenticationEntryPoint restAuthenticationEntryPoint;
     private final TokenUtils tokenUtils;
-
+    private final CustomUserDetailsService customUserDetailsService;
     @Autowired
-    public WebSecurityConfig(RestAuthenticationEntryPoint restAuthenticationEntryPoint,  TokenUtils tokenUtils) {
+    public WebSecurityConfig(RestAuthenticationEntryPoint restAuthenticationEntryPoint,  TokenUtils tokenUtils, CustomUserDetailsService customUserDetailsService) {
         this.restAuthenticationEntryPoint = restAuthenticationEntryPoint;
         this.tokenUtils = tokenUtils;
-    }
-
-    @Bean
-    public UserDetailsService userDetailsService() {
-        return new CustomUserDetailsService();
+        this.customUserDetailsService = customUserDetailsService;
     }
 
     @Bean
@@ -46,20 +42,19 @@ public class WebSecurityConfig {
 
     @Bean
     public DaoAuthenticationProvider authenticationProvider() {
-        DaoAuthenticationProvider authenticationProvider = new DaoAuthenticationProvider(userDetailsService());
-        authenticationProvider.setPasswordEncoder(passwordEncoder());
-        return authenticationProvider;
+        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(customUserDetailsService);
+        authProvider.setPasswordEncoder(passwordEncoder());
+        return authProvider;
     }
 
     @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration authConfig) {
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration authConfig) throws Exception {
         return authConfig.getAuthenticationManager();
     }
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) {
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-//                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(exceptionHandling ->
@@ -67,12 +62,11 @@ public class WebSecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/**").permitAll()
                         .requestMatchers("/api/v1/auth/**").permitAll()
-//                        .requestMatchers("/api/v1/files/profiles/**").permitAll()
+                        .requestMatchers("/images/**").permitAll()
                         .requestMatchers(HttpMethod.GET).permitAll()
                         .requestMatchers("/error").permitAll()
                         .anyRequest().authenticated())
-                // .authorizeHttpRequests(auth ->auth.anyRequest().permitAll())
-                .addFilterBefore(new TokenAuthenticationFilter(tokenUtils, userDetailsService()),
+                .addFilterBefore(new TokenAuthenticationFilter(tokenUtils),
                         UsernamePasswordAuthenticationFilter.class)
                 .authenticationProvider(authenticationProvider());
 

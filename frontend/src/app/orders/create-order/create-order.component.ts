@@ -68,8 +68,8 @@ export class CreateOrderComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadProducts();
-    this.companyService.getAllCompanies(0, 100).subscribe((p: any) => {
-      this.companies = p.content;
+    this.companyService.getActiveCompanies(0, 100).subscribe((p: any) => {
+      this.companies = p.content.filter((c: Company) => c.status === 'ACTIVE');
       this.cdr.detectChanges();
     });
 

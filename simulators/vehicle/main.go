@@ -147,8 +147,8 @@ func sendHealthChecks(ch *amqp.Channel, statusID int, ticker *time.Ticker) {
 }
 
 func setupRabbit() (*amqp.Connection, *amqp.Channel) {
-	rmqURL := fmt.Sprintf("amqp://%s:%s@localhost:5672/",
-		os.Getenv("RABBITMQ_USER"), os.Getenv("RABBITMQ_PASS"))
+	rmqURL := fmt.Sprintf("amqp://%s:%s@%s/",
+		os.Getenv("RABBITMQ_USER"), os.Getenv("RABBITMQ_PASS"), os.Getenv("RABBITMQ_HOST"))
 	conn, err := amqp.Dial(rmqURL)
 	if err != nil {
 		log.Fatalf("Conn error: %v", err)

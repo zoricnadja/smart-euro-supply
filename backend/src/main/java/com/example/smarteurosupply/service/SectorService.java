@@ -66,10 +66,11 @@ public class SectorService {
         if(!warehouse.getSectors().contains(oldSector)) {
             throw new IllegalArgumentException(String.format("Sector %s not in Warehouse %s", oldSector.getId(), warehouseId));
         }
+        sector.setVersion(oldSector.getVersion());
         sectorRepository.save(sector);
         warehouse.getSectors().remove(oldSector);
         warehouse.getSectors().add(sector);
-        return warehouse;
+        return warehouseRepository.save(warehouse);
     }
 
     @CacheEvict(value = "warehouse", key = "#warehouseId")
@@ -82,10 +83,6 @@ public class SectorService {
         return warehouseRepository.save(warehouse);
     }
 
-    @Cacheable(
-            value = "sector-temperature",
-            key = "#sector_id + ':' + #from.toLocalDate() + ':' + #to.toLocalDate()"
-    )
     public List<TemperaturePointDTO> getSectorTemperature(String sector_id, LocalDateTime from, LocalDateTime to) {
         if (sector_id == null || !sector_id.matches("^[a-zA-Z0-9_-]+$")) {
             throw new IllegalArgumentException("Invalid sector_id format");
