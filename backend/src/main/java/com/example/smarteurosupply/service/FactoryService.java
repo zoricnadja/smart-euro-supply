@@ -159,7 +159,7 @@ public class FactoryService {
         return ImageUtils.saveImages(images, dir, url);
     }
 
-    @Cacheable(value = "factory-images", key = "#factoryId")
+    @Cacheable(value = "factory-images", key = "#factoryId", unless = "#result == null || #result.isEmpty()")
     public List<String> getImages(int factoryId, String url) throws IOException {
         Path dir = Paths.get(factoryDir, String.valueOf(factoryId));
         return ImageUtils.getImages(dir, url);
