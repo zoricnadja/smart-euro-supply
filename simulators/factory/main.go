@@ -2,7 +2,7 @@ package main
 
 import (
 	"encoding/json"
-	// "flag"
+	"flag"
 	"fmt"
 	"log"
 	"math/rand"
@@ -106,33 +106,33 @@ func sendHealthCheck(ch *amqp.Channel, factory Factory, status string) {
 }
 
 func main() {
-	// factoryID := flag.Int("id", 1, "Factory ID to simulate")
-	// flag.Parse()
+	factoryID := flag.Int("id", 1, "Factory ID to simulate")
+	flag.Parse()
 
 	config, err := loadConfig("config.json")
 	if err != nil {
 		log.Fatalf("Failed to load config: %v", err)
 	}
 
-	// var selectedFactory *Factory
-	// for _, factory := range config.Factories {
-	// 	if factory.ID == *factoryID {
-	// 		selectedFactory = &factory
-	// 		break
-	// 	}
-	// }
-	// if selectedFactory == nil {
-	// 	log.Fatalf("Factory with ID %d not found", *factoryID)
-	// }
+	var selectedFactory *Factory
+	for _, factory := range config.Factories {
+		if factory.ID == *factoryID {
+			selectedFactory = &factory
+			break
+		}
+	}
+	if selectedFactory == nil {
+		log.Fatalf("Factory with ID %d not found", *factoryID)
+	}
 
-	ticker := time.NewTicker(12 * time.Hour)
+	ticker := time.NewTicker(30 * time.Second)
 	defer ticker.Stop()
 
-	healthTicker := time.NewTicker(15 * time.Minute)
+	healthTicker := time.NewTicker(1 * time.Minute)
 	defer healthTicker.Stop()
 
-	rmqURL := fmt.Sprintf("amqp://%s:%s@rabbitmq-smarteurosupply:5672/",
-		os.Getenv("RABBITMQ_USER"), os.Getenv("RABBITMQ_PASS"))
+	rmqURL := fmt.Sprintf("amqp://%s:%s@%s",
+		os.Getenv("RABBITMQ_USER"), os.Getenv("RABBITMQ_PASS"), os.Getenv("RABBITMQ_HOST"))
 	conn, err := amqp.Dial(rmqURL)
 	if err != nil {
 		log.Fatalf("Failed to connect to RabbitMQ: %v", err)
@@ -149,23 +149,20 @@ func main() {
 	go func() {
 		for range ticker.C {
 			log.Println("Sending data...")
-			for _, factory := range config.Factories {
-				// for _, product := range selectedFactory.Products {}
-				for _, product := range factory.Products {
-					quantity := generateProduction(product)
-					message := FactoryMessage{
-						FactoryID: factory.ID,
-						ProductID: product.ID,
-						Quantity:  quantity,
-						Timestamp: time.Now().Format(time.RFC3339),
-					}
-					err := sendToRabbitMQ(ch, message)
-					if err != nil {
-						log.Printf("Failed to send message: %v", err)
-					} else {
-						messageJSON, _ := json.Marshal(message)
-						log.Printf("Sent message: %s", messageJSON)
-					}
+			for _, product := range selectedFactory.Products {
+				quantity := generateProduction(product)
+				message := FactoryMessage{
+					FactoryID: selectedFactory.ID,
+					ProductID: product.ID,
+					Quantity:  quantity,
+					Timestamp: time.Now().Format(time.RFC3339),
+				}
+				err := sendToRabbitMQ(ch, message)
+				if err != nil {
+					log.Printf("Failed to send message: %v", err)
+				} else {
+					messageJSON, _ := json.Marshal(message)
+					log.Printf("Sent message: %s", messageJSON)
 				}
 			}
 		}
@@ -173,15 +170,12 @@ func main() {
 
 	for range healthTicker.C {
 		log.Println("Sending health checks...")
-		for _, factory := range config.Factories {
-			// 10% chance for a factory to be down
-			if rand.Intn(100) < 10 {
-				log.Printf("Factory with ID %d is down", factory.ID)
-				// sendHealthCheck(ch, factory, "down")
-			} else {
-				// sendHealthCheck(ch, *selectedFactory, "up")
-				sendHealthCheck(ch, factory, "up")
-			}
+		// 10% chance for a factory to be down
+		if rand.Intn(100) < 10 {
+			log.Printf("Factory with ID %d is down", selectedFactory.ID)
+			// sendHealthCheck(ch, factory, "down")
+		} else {
+			sendHealthCheck(ch, *selectedFactory, "up")
 		}
 	}
 }
