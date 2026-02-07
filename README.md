@@ -149,6 +149,9 @@ $env:RABBITMQ_USER="guest"; $env:RABBITMQ_PASS="guest"; $env:RABBITMQ_HOST="192.
 $env:RABBITMQ_USER="guest"; $env:RABBITMQ_PASS="guest"; $env:RABBITMQ_HOST="192.168.1.10:5672"; go run main.go -id=2
 ```
 
+## Load Testing Reports
+- Reports are in the load-testing folder.
+
 ## Team and Contribution
 - Nadja Zoric SV35/2022
 - Mijat Krivokapic SV41/2022
